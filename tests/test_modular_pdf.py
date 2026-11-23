@@ -138,7 +138,7 @@ def test_fictitious_documents(scenario, tmp_path, monkeypatch, rendered):
         monkeypatch.setattr(internal_ticket_reports, 'get_or_404', lambda *_: ticket)
         monkeypatch.setattr(internal_ticket_reports, 'list_updates', lambda *_, **__: updates)
         monkeypatch.setattr(internal_ticket_reports, 'list_escalations', lambda *_, **__: [escalation])
-        session = SimpleNamespace(scalar=lambda *_: 3, execute=lambda *_: [
+        session = SimpleNamespace(scalar=lambda query, *_: None if 'branding_config' in str(query) else 3, execute=lambda *_: [
             (f'CLI-DEMO-{i:03}', 'Cliente ficticio', f'Incidencia relacionada {i}', 'CLOSED') for i in range(3)])
         internal_ticket_reports.internal_ticket_pdf(session, 42, output, ZoneInfo('America/Guatemala'), ticket.end_at)
     else:

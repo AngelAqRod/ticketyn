@@ -93,11 +93,11 @@ Permite ubicar rápidamente archivos, dependencias y reglas críticas por domini
 | Campo | Información |
 |---|---|
 | **Dominio** | Mantenimiento de tablas maestras y configuración de numeración secuencial |
-| **Backend** | `src/ticketyn/api/crud.py`, `src/ticketyn/api/positions.py`, `src/ticketyn/api/settings.py`, `src/ticketyn/api/ticket_numbers.py`, `src/ticketyn/models/` (sector, node, department, position, etc.), `src/ticketyn/schemas/position.py`, `src/ticketyn/schemas/` |
-| **Frontend** | `frontend/src/pages/Catalogs.tsx`, `frontend/src/pages/Settings.tsx`, `frontend/src/components/SideNavLayout.tsx`, `frontend/src/components/ReceptionFiltersSettings.tsx`, `frontend/src/components/PortNomenclatureAdmin.tsx`, `frontend/src/components/CatalogAdmin.tsx`, `frontend/src/components/QuickCatalogCreate.tsx` |
+| **Backend** | `src/ticketyn/api/crud.py`, `src/ticketyn/api/positions.py`, `src/ticketyn/api/settings.py`, `src/ticketyn/api/ticket_numbers.py`, `src/ticketyn/models/` (sector, node, department, position, etc.), `src/ticketyn/schemas/position.py`, `src/ticketyn/schemas/`, `src/ticketyn/api/branding.py`, `src/ticketyn/branding.py`, `src/ticketyn/models/branding.py` (branding de PDF y correos, migración `0048_branding`) |
+| **Frontend** | `frontend/src/pages/Catalogs.tsx`, `frontend/src/pages/Settings.tsx`, `frontend/src/components/SideNavLayout.tsx`, `frontend/src/components/ReceptionFiltersSettings.tsx`, `frontend/src/components/PortNomenclatureAdmin.tsx`, `frontend/src/components/CatalogAdmin.tsx`, `frontend/src/components/QuickCatalogCreate.tsx`, `frontend/src/components/BrandingSettings.tsx`, `frontend/src/api/branding.ts` |
 | **Dependencias** | Entidades operativas de todos los dominios |
 | **Reglas críticas** | Desactivación lógica preserva integridad histórica. Puestos con configuración opcional «Escala a» (modalidades General vs Individual con umbrales en minutos), validación de ciclos (BFS) y auto-escalamiento prohibido. Nomenclaturas de puertos globales con prefijos únicos y formatos múltiples; Admin administra, Auditor consulta y Operador usa lookup. Numeraciones con bloqueo de fila `FOR UPDATE`; la vista previa no consume secuencia. |
-| **Pruebas** | `tests/test_catalog_api.py`, `tests/test_catalog_deletion.py`, `tests/test_escalation_recommendations.py`, `frontend/src/pages/Catalogs.test.tsx`, `frontend/src/components/CatalogAdmin.test.tsx`, `frontend/src/pages/Settings.test.tsx` |
+| **Pruebas** | `tests/test_catalog_api.py`, `tests/test_catalog_deletion.py`, `tests/test_escalation_recommendations.py`, `frontend/src/pages/Catalogs.test.tsx`, `frontend/src/components/CatalogAdmin.test.tsx`, `frontend/src/pages/Settings.test.tsx`, `tests/test_branding.py`, `frontend/src/components/BrandingSettings.test.tsx` |
 
 ### 9. Reportería y Exportaciones
 | Campo | Información |

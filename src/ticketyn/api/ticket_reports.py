@@ -15,7 +15,7 @@ from starlette.background import BackgroundTask
 
 from ticketyn.api.crud import DBSession
 from ticketyn.api.escalation_data import list_escalations
-from ticketyn.api.documents import build_pdf, duration_text, fonts, modern_table, paragraph, section, MUTED, BLUE, PURPLE, EMERALD, AMBER, CYAN, MODULAR_WIDTH, MODULAR_HEIGHT, ModularHeading, identification, metadata_modules, timeline_entry
+from ticketyn.api.documents import build_branded_pdf, duration_text, fonts, modern_table, paragraph, section, MUTED, BLUE, PURPLE, EMERALD, AMBER, CYAN, MODULAR_WIDTH, MODULAR_HEIGHT, ModularHeading, identification, metadata_modules, timeline_entry
 from ticketyn.api.reports import read_snapshot
 from ticketyn.api.ticket_data import get_ticket
 from ticketyn.api.ticket_update_data import list_updates
@@ -170,7 +170,7 @@ def internal_pdf(session, ticket_id, output, zone, issued):
             section_heading=history_heading if index == 0 else None))
     escalations = list_escalations(session, ticket_id)
     append_escalations(story, escalations, zone, modular=True)
-    build_pdf(output, 'Reporte técnico interno', str(zone), story, issued_at=date_text(issued, zone), modular=True, reference=ticket.reference)
+    build_branded_pdf(session, output, 'Reporte técnico interno', str(zone), story, issued_at=date_text(issued, zone), modular=True, reference=ticket.reference)
 
 
 def append_escalations(story, escalations, zone, *, modular=False, accent=AMBER):
@@ -211,7 +211,7 @@ def customer_pdf(session, ticket_id, output, zone, issued):
     for index, update in enumerate(ticket.interventions):
         story.append(timeline_entry(date_text(update.occurred_at, zone), update.content,
             variant='customer', section_heading=history_heading if index == 0 else None))
-    build_pdf(output, 'Reporte para cliente', str(zone), story, issued_at=date_text(issued, zone),
+    build_branded_pdf(session, output, 'Reporte para cliente', str(zone), story, issued_at=date_text(issued, zone),
               modular=True, reference=ticket.reference)
 
 

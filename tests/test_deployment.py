@@ -67,7 +67,7 @@ def test_alembic_cli_from_empty_database(postgres_engine, tmp_path):
             with engine.connect() as connection:
                 assert connection.scalar(text('SELECT version_num FROM alembic_version')) == head
                 for table in Base.metadata.tables:
-                    assert connection.scalar(text(f'SELECT count(*) FROM "{table}"')) == {'change_types': 8, 'deactivation_reasons': 5, 'change_completion_types': 5, 'activation_number_config': 1, 'mail_transport_config': 1, 'mail_event_config': 1, 'mail_processor_control': 1, 'security_roles': 4, 'security_config': 1, 'security_permissions': len(PERMISSIONS)}.get(table, 0)
+                    assert connection.scalar(text(f'SELECT count(*) FROM "{table}"')) == {'change_types': 8, 'deactivation_reasons': 5, 'change_completion_types': 5, 'activation_number_config': 1, 'mail_transport_config': 1, 'mail_event_config': 1, 'mail_processor_control': 1, 'branding_config': 1, 'security_roles': 4, 'security_config': 1, 'security_permissions': len(PERMISSIONS)}.get(table, 0)
         finally:
             if engine is not None:
                 engine.dispose()

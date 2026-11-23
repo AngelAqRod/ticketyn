@@ -60,7 +60,7 @@ register('catalogs.port_nomenclatures', ('view', 'create', 'edit', 'lookup', 'de
 register('catalogs.admin_request_types', ('view', 'create', 'edit', 'lookup'))
 for module in ('tickets', 'internal_tickets', 'changes', 'activations', 'capacity_changes', 'lifecycle', 'escalations'):
     register('reports.' + module, ('view', 'export') if module != 'escalations' else ('view',))
-for module in ('ticket_number', 'internal_ticket_number', 'activation_number', 'change_number', 'admin_request_number'):
+for module in ('ticket_number', 'internal_ticket_number', 'activation_number', 'change_number', 'admin_request_number', 'branding'):
     register('settings.' + module, ('view', 'edit'))
 for module, actions in (('transport', ('view', 'edit', 'test')), ('oauth', ('view', 'edit', 'authorize')),
                         ('events', ('view', 'edit')), ('templates', ('view', 'edit', 'preview')),
@@ -115,7 +115,7 @@ ADMIN_MODULES = frozenset({
     *('catalogs.' + key for key in (*CATALOGS, 'admin_request_types')),
     *('context.' + key for key in ('customers', 'circuits', 'nodes')),
     *('reports.' + key for key in ('tickets', 'internal_tickets', 'changes', 'activations', 'capacity_changes', 'lifecycle', 'escalations')),
-    *('settings.' + key for key in ('ticket_number', 'internal_ticket_number', 'activation_number', 'change_number', 'admin_request_number')),
+    *('settings.' + key for key in ('ticket_number', 'internal_ticket_number', 'activation_number', 'change_number', 'admin_request_number', 'branding')),
     *('mail.' + key for key in ('transport', 'oauth', 'events', 'templates', 'processor')),
 })
 DEFAULT_GRANTS = {

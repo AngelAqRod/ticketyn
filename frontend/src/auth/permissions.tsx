@@ -46,7 +46,7 @@ export function routeAllowed(path: string, access: Access): boolean {
   if (root === 'security-sessions') return access.can('sessions.manage')
   if (root === 'security-audit') return access.can('audit.view')
   if (root === 'catalogs') return access.any(...catalogs.map(key => `catalogs.${key}.view`))
-  if (root === 'settings') return access.any('incoming_mail.manage', ...['ticket_number', 'internal_ticket_number', 'activation_number', 'change_number', 'admin_request_number'].map(key => `settings.${key}.view`))
+  if (root === 'settings') return access.any('incoming_mail.manage', ...['ticket_number', 'internal_ticket_number', 'activation_number', 'change_number', 'admin_request_number', 'branding'].map(key => `settings.${key}.view`))
   if (root === 'mail-notifications') return access.any('mail.transport.view', 'mail.oauth.view', 'mail.events.view', 'mail.processor.view')
   if (root === 'mail-templates') return access.can('mail.templates.view')
   if (root === 'reports') return access.any(...['tickets', 'internal_tickets', 'changes'].flatMap(key => [`reports.${key}.view`, `reports.${key}.export`]))

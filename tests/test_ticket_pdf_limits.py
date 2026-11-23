@@ -72,7 +72,7 @@ def test_volume_limits_reject_complete_set_before_rendering(
     monkeypatch.setattr(limits, 'MAX_TICKETS', 1)
     # The renderer must never see an oversized result, regardless of pagination.
     build = Mock(side_effect=AssertionError('rendered excessive PDF'))
-    target = 'reports.export_pdf' if statistical else 'internal_ticket_exports.build_pdf' if internal else 'ticket_exports.build_pdf'
+    target = 'reports.export_pdf' if statistical else 'internal_ticket_exports.build_branded_pdf' if internal else 'ticket_exports.build_branded_pdf'
     monkeypatch.setattr(f'ticketyn.api.{target}', build)
     rejected = api_client.get(path + '/export/pdf', params={'limit': 1, 'offset': 1} if not statistical else {})
     assert rejected.status_code == 413, rejected.text
@@ -148,7 +148,7 @@ def test_render_error_closes_output_and_releases_admission(api_client, monkeypat
     monkeypatch.setattr('tempfile.SpooledTemporaryFile', lambda **kwargs: output)
     def fail(*args, **kwargs):
         raise ValueError('render failed')
-    monkeypatch.setattr(ticket_exports, 'build_pdf', fail)
+    monkeypatch.setattr(ticket_exports, 'build_branded_pdf', fail)
     with pytest.raises(ValueError, match='render failed'):
         api_client.get('/api/tickets/export/pdf')
     assert output.closed

@@ -14,7 +14,7 @@ from reportlab.lib.pagesizes import A4, landscape
 from reportlab.platypus import Spacer
 from sqlalchemy import func, select
 from ticketyn.api.documents import (
-    EMERALD, build_pdf, fonts, modern_table, modular_metric_strip, paragraph,
+    EMERALD, build_branded_pdf, fonts, modern_table, modular_metric_strip, paragraph,
     report_identification,
 )
 from ticketyn.api.fms_data import operation_query, distribution_labels
@@ -183,7 +183,7 @@ def export_pdf(session, model, kind, filters, output):
         modular_metric_strip(metrics, width, accent=EMERALD),
         table,
     ]
-    build_pdf(
+    build_branded_pdf(session, 
         output,
         title,
         filters.timezone,

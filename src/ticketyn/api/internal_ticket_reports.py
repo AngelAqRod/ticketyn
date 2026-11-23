@@ -3,7 +3,7 @@ from functools import partial
 
 from sqlalchemy import select, func
 from ticketyn.api.crud import get_or_404
-from ticketyn.api.documents import build_pdf, fonts, modern_table, paragraph, section, MUTED, PURPLE, BLUE, EMERALD, AMBER, CYAN, MODULAR_WIDTH, ModularHeading, identification, metadata_modules, timeline_entry
+from ticketyn.api.documents import build_branded_pdf, fonts, modern_table, paragraph, section, MUTED, PURPLE, BLUE, EMERALD, AMBER, CYAN, MODULAR_WIDTH, ModularHeading, identification, metadata_modules, timeline_entry
 from ticketyn.api.ticket_reports import date_text, timing_rows, intervention_block, append_escalations
 from ticketyn.api.ticket_update_data import list_updates
 from ticketyn.api.escalation_data import list_escalations
@@ -47,4 +47,4 @@ def internal_ticket_pdf(session, ticket_id, output, zone, issued):
             [MODULAR_WIDTH * part for part in (.22, .24, .40, .14)], reference=True, light=True))
     else:
         story.append(paragraph('Sin tickets de clientes relacionados', size=10))
-    build_pdf(output, 'Reporte interno de incidencia', str(zone), story, issued_at=date_text(issued, zone), modular=True, reference=ticket.reference, accent=PURPLE)
+    build_branded_pdf(session, output, 'Reporte interno de incidencia', str(zone), story, issued_at=date_text(issued, zone), modular=True, reference=ticket.reference, accent=PURPLE)

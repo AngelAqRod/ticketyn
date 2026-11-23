@@ -292,6 +292,8 @@ def test_both_formats_reuse_the_same_resolved_values_and_capacity_query():
     calls = []
     class CapacitySession:
         def scalar(self, query):
+            if 'branding_config' in str(query):
+                return None  # company branding is unrelated to the capacity query under test
             calls.append(query)
             return NS(new_capacity=Decimal('300'), new_unit='Mbps')
     template = MailTemplate.model_validate({'subject': [field('circuit.current_capacity')],

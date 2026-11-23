@@ -11,7 +11,7 @@ from sqlalchemy import func, select
 
 from ticketyn.models import Node, Responsible
 from ticketyn.api.documents import (
-    AMBER, BLUE, EMERALD, build_pdf, duration_text, fonts,
+    AMBER, BLUE, EMERALD, build_branded_pdf, duration_text, fonts,
     modular_metric_strip, paragraph, report_identification, ticket_pdf_table,
 )
 from ticketyn.api.ticket_data import RELATED_MODELS, ticket_rows, ticket_statement
@@ -103,7 +103,7 @@ def export_ticket_pdf(session, filters, output):
         modular_metric_strip(metrics, width, accent=BLUE),
         ticket_pdf_table(ticket_rows(session, values), zone, width, light=True, accent=BLUE),
     ]
-    build_pdf(output, 'Listado de tickets', filters.timezone, story,
+    build_branded_pdf(session, output, 'Listado de tickets', filters.timezone, story,
               issued_at=generated.strftime('%d/%m/%Y %H:%M'),
               subtitle='GESTIÓN DE INCIDENCIAS · CLIENTES',
               modular=True, landscape_mode=True, reference='Listado general', accent=BLUE)

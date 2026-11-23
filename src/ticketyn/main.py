@@ -121,6 +121,8 @@ def create_app(*, start_notifications=True, notification_engine=None, security_s
     app.include_router(circuits_router)
     from ticketyn.api.admin_requests import router as admin_requests_router
     app.include_router(admin_requests_router)
+    from ticketyn.api.branding import router as branding_router
+    app.include_router(branding_router)
     app.include_router(installation_orders_router)
     app.include_router(installation_requests_router)
     app.include_router(installation_documents_router)

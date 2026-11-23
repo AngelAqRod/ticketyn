@@ -9,16 +9,18 @@ import { PageHeading } from '../components/PageHeading'
 import { FormField } from '../components/FormField'
 import { getTicketNumberConfig, updateTicketNumberConfig } from '../api/settings'
 import { ReceptionFiltersSettings } from '../components/ReceptionFiltersSettings'
+import { BrandingSettings } from '../components/BrandingSettings'
 import { SideNavLayout, type SideNavGroup } from '../components/SideNavLayout'
 import type { TicketNumberConfig, TicketNumberChanges } from '../types/settings'
 
-type Section = 'tickets' | 'admin-requests' | 'changes' | 'internals' | 'activations' | 'reception'
+type Section = 'tickets' | 'admin-requests' | 'changes' | 'internals' | 'activations' | 'reception' | 'branding'
 
 export function Settings() {
   const access = usePermissions()
   const numbering: [Section, string, string][] = [['tickets', 'Tickets', 'settings.ticket_number.view'], ['changes', 'Cambios', 'settings.change_number.view'], ['admin-requests', 'Solicitudes administrativas', 'settings.admin_request_number.view'], ['internals', 'Tickets internos', 'settings.internal_ticket_number.view'], ['activations', 'Activaciones', 'settings.activation_number.view']]
   const all: SideNavGroup<Section>[] = [
     { label: 'Numeración', items: numbering.filter(([, , permission]) => access.can(permission)).map(([id, label]) => ({ id, label })) },
+    { label: 'Identidad', items: access.can('settings.branding.view') ? [{ id: 'branding', label: 'Branding de documentos' }] : [] },
     { label: 'Correo entrante', items: access.can('incoming_mail.manage') ? [{ id: 'reception', label: 'Filtros de recepción' }] : [] },
   ]
   const groups = all.filter(group => group.items.length)
@@ -28,7 +30,7 @@ export function Settings() {
     <div className="noc-settings space-y-5">
       <PageHeading
         title="Configuración"
-        description="Numeración de tickets, cambios, solicitudes administrativas, incidencias internas y activaciones, y filtros de recepción de correo."
+        description="Numeración de tickets, cambios, solicitudes administrativas, incidencias internas y activaciones, filtros de recepción de correo e identidad de la empresa en PDF y correos."
         telemetry={
           <span className="heading-telemetry">
             <span>Módulo:</span>
@@ -47,6 +49,7 @@ export function Settings() {
           {section === 'internals' && <NumberingSettings internal />}
           {section === 'activations' && <NumberingSettings activation />}
           {section === 'reception' && <ReceptionFiltersSettings />}
+          {section === 'branding' && <BrandingSettings />}
         </section>
       </SideNavLayout>
     </div>

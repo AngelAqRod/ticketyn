@@ -6,7 +6,7 @@ from decimal import Decimal
 from fastapi import HTTPException
 from sqlalchemy import select
 
-from ticketyn.api.documents import EMERALD, ModularHeading, build_pdf, fonts, identification, metadata_modules, paragraph
+from ticketyn.api.documents import EMERALD, ModularHeading, build_branded_pdf, fonts, identification, metadata_modules, paragraph
 from ticketyn.api.fms_exports import capacity_text
 from ticketyn.api.ticket_reports import date_text, intervention_block
 from ticketyn.models.fms import Activation
@@ -36,7 +36,7 @@ def customer_activation_report(session, activation_id):
     return CustomerActivationReport(**row._mapping)
 
 
-def customer_activation_pdf(report: CustomerActivationReport, output, zone, issued):
+def customer_activation_pdf(session, report: CustomerActivationReport, output, zone, issued):
     fonts()
     title = 'Constancia de activación de servicio'
     fields = [('Cliente', report.customer_name or 'No registrado'), ('Código del circuito', report.circuit_code or 'No registrado'),
@@ -50,5 +50,5 @@ def customer_activation_pdf(report: CustomerActivationReport, output, zone, issu
         ModularHeading('Información del servicio', accent=EMERALD), metadata_modules(fields)]
     story.extend(intervention_block(ModularHeading('Información de entrega del servicio', accent=EMERALD),
         paragraph(report.customer_activation_notes or 'Sin información de entrega registrada.', size=10), modular=True))
-    build_pdf(output, title, str(zone), story, issued_at=date_text(issued, zone),
+    build_branded_pdf(session, output, title, str(zone), story, issued_at=date_text(issued, zone),
         modular=True, reference=report.reference, accent=EMERALD)

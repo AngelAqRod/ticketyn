@@ -109,6 +109,12 @@ for resource, consumer in [('ticket-number', 'tickets'), ('internal-ticket-numbe
     route('GET', '/api/settings/' + resource, module + '.view')
     route('PATCH', '/api/settings/' + resource, module + '.edit')
 
+route('GET', '/api/settings/branding', 'settings.branding.view')
+route('GET', '/api/settings/branding/logo', 'settings.branding.view')
+route('PATCH', '/api/settings/branding', 'settings.branding.edit')
+route('PUT', '/api/settings/branding/logo', 'settings.branding.edit')
+route('DELETE', '/api/settings/branding/logo', 'settings.branding.edit')
+
 for resource, module in [('activations', 'activations'), ('capacity-changes', 'capacity_changes'), ('circuit-lifecycle', 'lifecycle')]:
     route('GET', '/api/' + resource, any_of=(module + '.view', 'reports.' + module + '.view', *(['mail.templates.preview'] if module == 'activations' else [])))
     route('POST', '/api/' + resource, any_of=('lifecycle.deactivate', 'lifecycle.reactivate') if module == 'lifecycle' else (module + ('.create' if module == 'activations' else '.execute'),))

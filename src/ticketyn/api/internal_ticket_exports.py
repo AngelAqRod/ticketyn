@@ -6,7 +6,7 @@ from reportlab.platypus import Spacer
 from sqlalchemy import func, select
 from ticketyn.api import internal_ticket_data as data
 from ticketyn.api.documents import (
-    AMBER, EMERALD, PURPLE, build_pdf, duration_text, fonts,
+    AMBER, EMERALD, PURPLE, build_branded_pdf, duration_text, fonts,
     modern_table, modular_metric_strip, paragraph, report_identification,
 )
 from ticketyn.api.ticket_exports import write_export_xlsx
@@ -122,7 +122,7 @@ def export_pdf(session, filters, output):
         modular_metric_strip(metrics, width, accent=PURPLE),
         table,
     ]
-    build_pdf(output, 'Tickets internos', filters.timezone, story,
+    build_branded_pdf(session, output, 'Tickets internos', filters.timezone, story,
               issued_at=generated.strftime('%d/%m/%Y %H:%M'),
               subtitle='GESTIÓN DE INCIDENCIAS · NOC INTERNO',
               modular=True, landscape_mode=True, reference='Tickets internos', accent=PURPLE)

@@ -72,3 +72,5 @@
 
 ## Mantenimiento
 Este documento debe actualizarse ante cualquier cambio en el motor de despacho, adición de nuevos disparadores de eventos operativos o modificaciones en las integraciones OAuth2 de Microsoft o Google.
+
+- Branding: con una empresa configurada el HTML añade su logo (CID inline) y nombre al encabezado y el pie dice «Generado con Ticketyn»; ver [Branding de documentos](catalogos-configuracion.md#branding-de-documentos).

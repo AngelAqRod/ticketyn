@@ -114,7 +114,7 @@ def test_limits_fail_explicitly_and_generation_errors_are_controlled(api_client,
     assert api_client.get(BASE + 'activations/export/pdf').status_code == 413
     monkeypatch.setattr(exports, 'MAX_TEXT_CHARACTERS', 2_000_000)
     def fail(*args, **kwargs): raise RuntimeError('PRIVATE DATABASE_URL')
-    monkeypatch.setattr(exports, 'build_pdf', fail)
+    monkeypatch.setattr(exports, 'build_branded_pdf', fail)
     response = api_client.get(BASE + 'activations/export/pdf')
     assert response.status_code == 500 and 'PRIVATE' not in response.text
 

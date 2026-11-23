@@ -13,7 +13,7 @@ from ticketyn.api.reports import read_snapshot
 from ticketyn.api.report_data import trend, granularity
 from ticketyn.api.ticket_exports import stream_ticket_export, write_export_xlsx
 from ticketyn.api.ticket_reports import TicketReportOptions, report_response, intervention_block, date_text
-from ticketyn.api.documents import build_pdf, paragraph, section, modern_table, fonts, duration_text, TrendGraphic, BarsGraphic, analytical_block
+from ticketyn.api.documents import build_branded_pdf, paragraph, section, modern_table, fonts, duration_text, TrendGraphic, BarsGraphic, analytical_block
 from ticketyn.models import MaintenanceChange as Change, ChangeSupport, ChangeUpdate, ChangeType, ChangeCompletionType, Responsible, Sector, Node
 from ticketyn.schemas.change import ChangeFilters
 from ticketyn.schemas.report import ReportFilters
@@ -112,7 +112,7 @@ def list_pdf(session,filters,output,statistical=False):
         story.extend(analytical_block(section('Eficiencia · solo evaluables'),BarsGraphic(efficiency,width),modern_table(['Clasificación','Porcentaje'],[[r.label,summary['kpis']['percentages'][field]] for r,field in zip(efficiency,['better','on_time','exceeded'])],[width*.7,width*.3]),width))
         story.extend([paragraph('Duraciones: reales de cambios finalizados. Eficiencia: solo elegibles históricos y planificación positiva. Participación no es una calificación de desempeño.',size=8),PageBreak()])
     story.extend([section('Cambios filtrados',keep=False),modern_table(HEADERS,export_rows(session,filters),[width*w/sum(WIDTHS) for w in WIDTHS],reference=True)])
-    build_pdf(output,title,filters.timezone,story)
+    build_branded_pdf(session, output,title,filters.timezone,story)
 
 
 def individual_pdf(session,id,output,zone,issued):
@@ -124,7 +124,7 @@ def individual_pdf(session,id,output,zone,issued):
     if not updates:story.append(paragraph('Sin intervenciones registradas.',size=10))
     for update in updates:story.extend(intervention_block(paragraph(f'{date_text(update.occurred_at,zone)} · {update.responsible_name}',size=9,bold=True),paragraph(update.content,size=10)))
     if item.tickets:story.extend([section('Tickets internos relacionados'),modern_table(['Correlativo','Incidencia'],[[link.ticket.reference,link.ticket.title] for link in item.tickets],[170,610])])
-    build_pdf(output,'Control de cambios · Reporte interno',str(zone),story,issued_at=date_text(issued,zone))
+    build_branded_pdf(session, output,'Control de cambios · Reporte interno',str(zone),story,issued_at=date_text(issued,zone))
 
 @router.get('/api/change-reports/summary')
 def summary(session:DBSession,filters:Annotated[ChangeFilters,Query()]):

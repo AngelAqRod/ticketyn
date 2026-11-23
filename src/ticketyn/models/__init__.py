@@ -45,3 +45,4 @@ from .distribution import DistributionDeviceTemplate, DistributionDeviceTemplate
 from ticketyn.models.installation_orders import InstallationOrder, InstallationRequest, InstallationRequestDraft, InstallationDocument, InstallationEvent
 
 from ticketyn.models.admin_request import AdminRequestType, AdminRequestNumberConfig, AdminRequest, AdminRequestLink, AdminRequestEvent
+from ticketyn.models.branding import BrandingConfig

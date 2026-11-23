@@ -118,7 +118,7 @@ def export_pdf(session, filters, summary, output):
     from reportlab.platypus import KeepTogether, PageBreak, Spacer
     from ticketyn.api.documents import (
         AMBER, BLUE, EMERALD, MUTED, PURPLE, ActivityGraphic, BarsGraphic,
-        ModularHeading, TrendGraphic, analytical_block, build_pdf, fonts,
+        ModularHeading, TrendGraphic, analytical_block, build_branded_pdf, fonts,
         modern_table, modular_metric_strip, paragraph, report_identification,
         ticket_pdf_table,
     )
@@ -244,7 +244,7 @@ def export_pdf(session, filters, summary, output):
     else:
         table = ticket_pdf_table(report_tickets(session, filters), zone, width, light=True, accent=BLUE)
     story.extend([PageBreak(), ModularHeading('Detalle de tickets — todos los iniciados en el período', accent=accent, size=11, keep=False), table])
-    build_pdf(output, title, filters.timezone, story,
+    build_branded_pdf(session, output, title, filters.timezone, story,
               issued_at=generated_str,
               subtitle=category,
               modular=True, landscape_mode=True, reference=title, accent=accent)

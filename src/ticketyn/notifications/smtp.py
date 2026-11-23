@@ -6,6 +6,7 @@ from email.policy import SMTP
 from email.utils import formatdate, make_msgid
 import smtplib
 import ssl
+from ticketyn.branding import LOGO_CID
 from ticketyn.schemas.mail_notifications import email_address
 
 MESSAGES = {
@@ -58,7 +59,7 @@ def header_text(value):
     return value
 
 
-def build_message(*, sender_email, sender_name, to, cc=(), bcc=(), subject, body, html_body=None):
+def build_message(*, sender_email, sender_name, to, cc=(), bcc=(), subject, body, html_body=None, logo=None):
     """CCO belongs only to the envelope. Content is already safely rendered."""
     try:
         sender = email_address(sender_email)
@@ -84,6 +85,9 @@ def build_message(*, sender_email, sender_name, to, cc=(), bcc=(), subject, body
         message.set_content(body, charset='utf-8')
         if html_body is not None:
             message.add_alternative(html_body, subtype='html', charset='utf-8')
+            if logo and f'cid:{LOGO_CID}' in html_body:
+                # Inline CID part: shown without the client's "load remote images" prompt.
+                message.get_body(('html',)).add_related(logo, 'image', 'png', cid=f'<{LOGO_CID}>', disposition='inline')
         return message, sender, envelope
     except (ValueError, TypeError, AttributeError):
         raise MailFailure('CONFIGURATION_ERROR') from None

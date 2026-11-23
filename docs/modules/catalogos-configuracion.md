@@ -94,3 +94,15 @@ Este documento debe actualizarse ante cualquier incorporación de nuevos catálo
   - Destinos inactivos rechazados para nuevas configuraciones; referencias existentes preservadas.
   - La desactivación lógica de un puesto o la modificación de destinos no altera asignaciones históricas ni tickets anteriores.
 - **Persistencia:** Tabla `position_escalation_destinations` con clave foránea a `positions` (cascada de eliminación en relación de configuración) y campos `escalation_mode`, `general_escalation_time_minutes` en `positions`. Migración `0040_escalation_recommend_ack`.
+
+## Branding de documentos
+
+- Administración → Configuración → Identidad → «Branding de documentos» (`BrandingSettings.tsx`). Nombre de la empresa (opcional, hasta 80 caracteres) y logotipo (subir, reemplazar, eliminar). Configuración global por instalación, sin multiempresa.
+- API: `GET`/`PATCH /api/settings/branding`, `PUT`/`DELETE`/`GET /api/settings/branding/logo` (`src/ticketyn/api/branding.py`). El logo viaja en base64 dentro de JSON (sin `multipart`) y la vista previa lo baja con `fetch` autenticado, porque la sesión usa cabecera `Authorization` y no cookie.
+- Validación solo en backend: PNG o JPG reales (se comprueba con Pillow, no el `content-type`), máximo 512 KB, entre 16 y 2000 px por lado (las dimensiones se leen de la cabecera antes de decodificar, contra bombas de descompresión). Se normaliza a PNG; esto descarta metadatos y bytes añadidos. SVG y GIF se rechazan.
+- Persistencia: tabla `branding_config` (fila única `id = 1`, migración `0048_branding`) con el logo en `bytea`. Va en el `pg_dump` de `backup.sh` y no depende del release (`/opt/ticketyn/releases`), por lo que sobrevive a actualizaciones y restauraciones.
+- Permisos `settings.branding.{view,edit}`: solo Superadministrador y Administrador por defecto; el resto de roles, incluidos Operador y Auditor, no los reciben.
+- Aplicación: `ticketyn.branding.load(session)` devuelve `None` si no hay nombre ni logo, y entonces PDF y correos conservan exactamente el diseño anterior. Con branding, el nombre y el logo se añaden al encabezado, Ticketyn sigue visible y el pie dice «Generado con Ticketyn».
+  - PDF: `documents.build_branded_pdf(session, …)` pasa `branding` a `NumberedCanvas`/`ModularCanvas` (`company_mark`). Los generadores que antes llamaban `build_pdf` ahora llaman `build_branded_pdf`.
+  - Correo: `render_html(..., branding=)` pone el logo como `cid:ticketyn-company-logo` y el nombre como texto (`alt` y texto visible si el cliente bloquea imágenes). `build_message(..., logo=)` lo adjunta como parte `multipart/related` inline, no como imagen externa.
+- Pruebas: `tests/test_branding.py`, `frontend/src/components/BrandingSettings.test.tsx`.

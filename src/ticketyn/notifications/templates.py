@@ -12,6 +12,7 @@ from ticketyn.api.fms_data import distribution_labels
 from ticketyn.api.fms_exports import capacity_text
 from ticketyn.models.fms import CapacityChange
 from ticketyn.notifications.fields import EVENTS, FIELD_REGISTRY, EVENT_METADATA
+from ticketyn.branding import load as load_branding
 from ticketyn.notifications.html import BodyBlock, render_html
 from ticketyn.schemas.mail_templates import MailTemplate, PreviewResponse
 
@@ -134,5 +135,6 @@ def render_template(session, event_key, template, activation):
         event_description=meta['description'],
         badge_color=meta['badge_color'],
         badge_bg=meta['badge_bg'],
+        branding=load_branding(session),
     )
     return PreviewResponse(subject=subject, body=body, html_body=html_body)

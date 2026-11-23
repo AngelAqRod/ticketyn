@@ -100,7 +100,7 @@ def test_only_two_queries_for_complete_history(api_client, activation, db_sessio
     # Authentication reads are separate from the unchanged two-query report.
     auth_queries = [sql for sql in statements if 'security_roles' in sql or 'security_config' in sql]
     assert len(auth_queries) == 2
-    assert len(statements) - len(auth_queries) == 2
+    assert len(statements) - len(auth_queries) == 3  # two history queries plus the single branding_config lookup
 
 
 def test_failure_is_controlled_and_temporary_file_closed(api_client, monkeypatch):

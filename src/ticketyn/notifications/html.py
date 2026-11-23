@@ -13,6 +13,8 @@ Technical Split — Opción 3 layout for Ticketyn v0.8.0.
 from dataclasses import dataclass
 from html import escape
 
+from ticketyn.branding import LOGO_CID
+
 
 @dataclass(frozen=True)
 class BodyBlock:
@@ -79,6 +81,7 @@ def render_html(
     event_description: str | None = None,
     badge_color: str | None = None,
     badge_bg: str | None = None,
+    branding=None,
 ) -> str:
     heading = escape('Registro de activación' if title == 'Registro de activación FMS' else title, quote=True)
 
@@ -191,10 +194,23 @@ def render_html(
 
     escaped_badge = escape(event_badge, quote=True)
 
+    company_html, footer, brand_size, brand_color = '', 'Ticketyn · Gestión operativa', '24px;line-height:28px', '#1768D5'
+    if branding:
+        company = escape(branding.name or '', quote=True)
+        logo = ''
+        if branding.logo:
+            scale = min(40 / branding.height, 140 / branding.width, 1)
+            logo = (f'<img src="cid:{LOGO_CID}" alt="{company}" width="{round(branding.width * scale)}" height="{round(branding.height * scale)}" '
+                    'style="display:block;border:0;outline:none;">')
+        name = (f'<div style="font-family:Arial,Helvetica,sans-serif;font-size:20px;line-height:24px;font-weight:bold;color:#102744;'
+                f'margin-top:{10 if logo else 0}px;">{company}</div>') if company else ''
+        company_html = f'<div style="margin-bottom:10px;">{logo}{name}</div>'
+        footer, brand_size, brand_color = 'Generado con Ticketyn · Gestión operativa', '12px;line-height:16px', '#64748B'
     return (
         '<!doctype html><html lang="es"><head><meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width, initial-scale=1">'
         '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; '
+        f'{"img-src cid:; " if branding and branding.logo else ""}'
         'style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'">'
         f'<title>Ticketyn — {heading}</title>'
         '<style>@media screen and (max-width:480px){'
@@ -214,7 +230,8 @@ def render_html(
         '<tr><td bgcolor="#FFFFFF" class="ticketyn-header" style="padding:22px 28px 18px;background-color:#FFFFFF;border-left:4px solid #1768D5;border-bottom:1px solid #E2E8F0;">'
         '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;table-layout:fixed;">'
         '<tr><td align="left" valign="top" style="vertical-align:top;width:50%;">'
-        '<div style="font-family:Arial,Helvetica,sans-serif;font-size:24px;line-height:28px;font-weight:bold;color:#1768D5;letter-spacing:-0.5px;">Ticketyn</div>'
+        f'{company_html}'
+        f'<div style="font-family:Arial,Helvetica,sans-serif;font-size:{brand_size};font-weight:bold;color:{brand_color};letter-spacing:{'0' if branding else '-0.5px'};">Ticketyn</div>'
         '<div style="font-family:Arial,Helvetica,sans-serif;font-size:10px;line-height:16px;font-weight:bold;letter-spacing:1px;color:#64748B;text-transform:uppercase;margin-top:4px;">NOTIFICACIÓN OPERATIVA</div>'
         '</td>'
         '<td align="right" valign="top" style="vertical-align:top;width:50%;text-align:right;">'
@@ -226,7 +243,7 @@ def render_html(
         '<tr><td class="ticketyn-content" style="padding:16px 28px 24px;background-color:#FFFFFF;">'
         '<table class="ticketyn-blocks" role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;table-layout:fixed;">'
         f'{content}</table></td></tr>'
-        '<tr><td align="center" bgcolor="#F8FAFC" style="padding:14px 20px;background-color:#F8FAFC;font-family:Arial,Helvetica,sans-serif;font-size:11px;line-height:18px;color:#64748B;border-top:1px solid #E2E8F0;">Ticketyn · Gestión operativa</td></tr></table>'
+        f'<tr><td align="center" bgcolor="#F8FAFC" style="padding:14px 20px;background-color:#F8FAFC;font-family:Arial,Helvetica,sans-serif;font-size:11px;line-height:18px;color:#64748B;border-top:1px solid #E2E8F0;">{footer}</td></tr></table>'
         '<!--[if mso]></td></tr></table><![endif]-->'
         '</td></tr></table></body></html>'
     )

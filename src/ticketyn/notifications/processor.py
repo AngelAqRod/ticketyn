@@ -21,6 +21,7 @@ from ticketyn.notifications.coordination import reserve_transport, release_test,
 from ticketyn.notifications.delivery import transport_settings, transport_credentials
 from ticketyn.notifications.requests import control_row, recover_interrupted, transition
 from ticketyn.notifications.smtp import build_message, send_message, MailFailure
+from ticketyn.branding import Branding, load as load_branding
 from ticketyn.notifications.templates import render_template
 from ticketyn.schemas.mail_templates import MailTemplate
 
@@ -132,7 +133,7 @@ class NotificationProcessor:
                     try:
                         row, lease = reserve_transport(session)
                         settings = transport_settings(row)
-                        message, sender, recipients = build_message(sender_email=row.sender_email, sender_name=row.sender_name, to=to, cc=cc, bcc=bcc, subject=content.subject, body=content.body, html_body=content.html_body)
+                        message, sender, recipients = build_message(sender_email=row.sender_email, sender_name=row.sender_name, to=to, cc=cc, bcc=bcc, subject=content.subject, body=content.body, html_body=content.html_body, logo=(load_branding(session) or Branding(None, None, None, None)).logo)
                         credentials = transport_credentials(row)
                         session.commit()
                     except MailFailure as error:

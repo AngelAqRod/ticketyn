@@ -10,7 +10,7 @@ from sqlalchemy import select
 from starlette.background import BackgroundTask
 
 from ticketyn.api.documents import (
-    EMERALD, MUTED, ModularHeading, build_pdf, fonts, identification,
+    EMERALD, MUTED, ModularHeading, build_branded_pdf, fonts, identification,
     metadata_modules, paragraph, timeline_entry,
 )
 from ticketyn.api.fms_exports import capacity_text
@@ -90,7 +90,7 @@ def activation_pdf(session, activation_id, output, zone, issued):
         ModularHeading('Metadatos', accent=EMERALD),
         paragraph(f'Fecha de creación: {date_text(activation.created_at, zone)}', size=8.5, color=MUTED),
     ])
-    build_pdf(
+    build_branded_pdf(session, 
         output,
         f'Activación · {activation.reference}',
         str(zone),
@@ -109,7 +109,7 @@ def activation_report_response(session, activation_id, options, *, customer=Fals
         read_snapshot(session)
         if customer:
             from ticketyn.api.customer_activation_reports import customer_activation_report, customer_activation_pdf
-            customer_activation_pdf(customer_activation_report(session, activation_id), output,
+            customer_activation_pdf(session, customer_activation_report(session, activation_id), output,
                 ZoneInfo(options.timezone), datetime.now(timezone.utc))
         else:
             activation_pdf(session, activation_id, output, ZoneInfo(options.timezone), datetime.now(timezone.utc))

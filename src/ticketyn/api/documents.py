@@ -1,12 +1,14 @@
 """Elementos visuales compartidos para los documentos PDF de Ticketyn."""
 from functools import partial
 from html import escape
+from io import BytesIO
 from pathlib import Path
 
 import reportlab
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4, landscape
 from reportlab.lib.styles import ParagraphStyle
+from reportlab.lib.utils import ImageReader
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.pdfgen.canvas import Canvas
@@ -66,9 +68,35 @@ def analytical_block(heading, graphic, table, width):
     return [KeepTogether(items[:-1]), table] if graphic is not None else [heading, table]
 
 
+def company_mark(canvas, branding, right, bottom, height, *, color, plate=False, left=None):
+    """Draws the company logo and name right-aligned at `right` (or starting at `left`); returns the width used (0 if nothing)."""
+    name = branding.name
+    while name and len(name) > 1 and pdfmetrics.stringWidth(name, BOLD, 11) > 160:
+        name = name[:-2].rstrip() + '…'
+    if left is not None:
+        logo_w = min(height / branding.height, 90 / branding.width) * branding.width if branding.logo else 0
+        right = left + (logo_w + 8 if logo_w else 0) + (pdfmetrics.stringWidth(name, BOLD, 11) if name else 0)
+    x = right
+    if name:
+        canvas.setFont(BOLD, 11)
+        canvas.setFillColor(color)
+        canvas.drawRightString(x, bottom + height / 2 - 4, name)
+        x -= pdfmetrics.stringWidth(name, BOLD, 11) + 8
+    if branding.logo:
+        scale = min(height / branding.height, 90 / branding.width)
+        width, tall = branding.width * scale, branding.height * scale
+        if plate:
+            canvas.setFillColor(colors.white)
+            canvas.roundRect(x - width - 3, bottom + (height - tall) / 2 - 3, width + 6, tall + 6, 3, fill=1, stroke=0)
+        canvas.drawImage(ImageReader(BytesIO(branding.logo)), x - width, bottom + (height - tall) / 2, width=width, height=tall, mask='auto')
+        x -= width + 8
+    return right - x - 8 if x < right else 0
+
+
 class NumberedCanvas(Canvas):
-    def __init__(self, *args, document_title, zone, issued_at=None, subtitle='GESTIÓN DE INCIDENCIAS', **kwargs):
+    def __init__(self, *args, document_title, zone, issued_at=None, subtitle='GESTIÓN DE INCIDENCIAS', branding=None, **kwargs):
         super().__init__(*args, **kwargs)
+        self.branding = branding
         self.states = []
         self.document_title, self.zone = document_title, zone
         self.issued_at = issued_at
@@ -104,11 +132,15 @@ class NumberedCanvas(Canvas):
         self.drawRightString(width - 30, height - 30, self.document_title)
         self.setFont(FONT, 7)
         self.drawRightString(width - 30, height - 46, f'Zona horaria: {self.zone}')
+        if self.branding:
+            title_width = max(pdfmetrics.stringWidth(self.document_title, BOLD, 10), pdfmetrics.stringWidth(f'Zona horaria: {self.zone}', FONT, 7))
+            company_mark(self, self.branding, width - 30 - title_width - 24, height - 62, 44, color=colors.white, plate=True)
         self.setStrokeColor(BORDER)
         self.line(30, 31, width - 30, 31)
         self.setFillColor(MUTED)
         self.setFont(FONT, 7)
-        self.drawString(30, 19, f'Emitido: {self.issued_at}' if self.issued_at else f'Ticketyn · {self.document_title}')
+        footer = f'Emitido: {self.issued_at}' if self.issued_at else f'Ticketyn · {self.document_title}'
+        self.drawString(30, 19, f'Generado con Ticketyn · {footer}' if self.branding else footer)
         self.drawRightString(width - 30, 19, f'Página {self._pageNumber} / {total}')
         self.restoreState()
 
@@ -123,6 +155,9 @@ def branding_logo():
     raise FileNotFoundError('No se encontró el logotipo local de Ticketyn.')
 
 
+BRAND_W = 78
+
+
 class ModularCanvas(NumberedCanvas):
     def __init__(self, *args, reference, accent=BLUE, margin=None, **kwargs):
         super().__init__(*args, **kwargs)
@@ -135,21 +170,29 @@ class ModularCanvas(NumberedCanvas):
         margin = self.margin if self.margin is not None else (30 if is_landscape else MODULAR_MARGIN)
         self.saveState()
         logo_y = height - 58 if is_landscape else height - 65
-        self.drawImage(str(branding_logo()), margin, logo_y, width=112, height=35,
-                       preserveAspectRatio=True, mask='auto')
+        used = right_used = 0
+        if self.branding:  # company on the left, a smaller Ticketyn mark on the right
+            self.drawImage(str(branding_logo()), width - margin - BRAND_W, logo_y + 5, width=BRAND_W, height=BRAND_W * 35 / 112,
+                           preserveAspectRatio=True, mask='auto')
+            used = company_mark(self, self.branding, 0, logo_y + 2.5, 30, color=NAVY, left=margin)
+            used += 14 if used else 0
+            right_used = BRAND_W + 14
+        else:
+            self.drawImage(str(branding_logo()), margin, logo_y, width=112, height=35, preserveAspectRatio=True, mask='auto')
         if is_landscape:
             self.setFont(BOLD, 10.5)
             self.setFillColor(self.accent)
-            self.drawRightString(width - margin, height - 37, self.document_title)
+            self.drawRightString(width - margin - right_used, height - 37, self.document_title)
             if self.subtitle:
                 self.setFont(FONT, 7)
                 self.setFillColor(MUTED)
-                self.drawRightString(width - margin, height - 49, self.subtitle)
+                self.drawRightString(width - margin - right_used, height - 49, self.subtitle)
         else:
             heading = paragraph(self.document_title, size=9, color=self.accent, bold=True, space_after=0)
             heading.style.alignment = 2
-            _, h = heading.wrap(width - 2 * margin - 145, 50)
-            heading.drawOn(self, margin + 145, height - 39 - h)
+            start = used if self.branding else 145
+            _, h = heading.wrap(width - 2 * margin - start - right_used, 50)
+            heading.drawOn(self, margin + start, height - 39 - h)
         header_line_y = height - 68 if is_landscape else height - 78
         self.setStrokeColor(self.accent)
         self.setLineWidth(.8)
@@ -158,7 +201,8 @@ class ModularCanvas(NumberedCanvas):
         self.setStrokeColor(BORDER)
         self.setLineWidth(.4)
         self.line(margin, footer_line_y, width - margin, footer_line_y)
-        ref_text = f'Ticketyn · {self.reference}' if self.reference else 'Ticketyn'
+        brand = 'Generado con Ticketyn' if self.branding else 'Ticketyn'
+        ref_text = f'{brand} · {self.reference}' if self.reference else brand
         reference = paragraph(ref_text, size=7, color=MUTED, space_after=0)
         _, h = reference.wrap(width - 2 * margin - 100, 30)
         reference.drawOn(self, margin, (35 - h) if is_landscape else (39 - h))
@@ -173,7 +217,7 @@ class ModularCanvas(NumberedCanvas):
 
 
 def build_pdf(output, title, zone, story, *, issued_at=None, subtitle='GESTIÓN DE INCIDENCIAS',
-              modular=False, reference='', accent=BLUE, landscape_mode=False, pagesize=None):
+              modular=False, reference='', accent=BLUE, landscape_mode=False, pagesize=None, branding=None):
     fonts()
     if modular:
         if landscape_mode or (pagesize is not None and pagesize[0] > pagesize[1]):
@@ -192,7 +236,12 @@ def build_pdf(output, title, zone, story, *, issued_at=None, subtitle='GESTIÓN 
         document = SimpleDocTemplate(output, pagesize=landscape(A4), rightMargin=30,
             leftMargin=30, topMargin=90, bottomMargin=43, pageCompression=1)
         canvas = NumberedCanvas
-    document.build(story, canvasmaker=partial(canvas, document_title=title, zone=zone, issued_at=issued_at, subtitle=subtitle))
+    document.build(story, canvasmaker=partial(canvas, document_title=title, zone=zone, issued_at=issued_at, subtitle=subtitle, branding=branding))
+
+
+def build_branded_pdf(session, *args, **kwargs):
+    from ticketyn.branding import load
+    return build_pdf(*args, branding=load(session), **kwargs)
 
 
 class ModularHeading(Paragraph):

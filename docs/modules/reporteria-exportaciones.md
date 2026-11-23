@@ -182,3 +182,5 @@ Este documento debe actualizarse ante cualquier cambio en las fórmulas de cálc
 `customer_activation_reports.py` genera «Constancia de activación de servicio» mediante una proyección positiva inmutable: referencia, identidad histórica capturada al crear, servicio/fecha/capacidad de la activación y notas públicas explícitas. Nunca recibe el ORM, notas internas, descripción del circuito, topología, distribución, IP de gestión CPE o bitácora. Datos desconocidos anteriores a 0036 no se reconstruyen desde el circuito vivo.
 
 El PDF interno conserva sus campos y distingue «Notas internas de activación» de «Información para el cliente». Ambas rutas siguen autenticadas con `activations.export`, descarga diferenciada y `Cache-Control: no-store`. No hay cambios en listados, XLSX ni otras familias PDF. Véase `docs/customer-activation-certificate-v0.8.0.md` para contratos y validación.
+
+- Branding: los PDF usan `build_branded_pdf`, que añade logo y nombre de la empresa al encabezado y cambia el pie a «Generado con Ticketyn»; sin configuración el diseño no cambia. Ver [Branding de documentos](catalogos-configuracion.md#branding-de-documentos).

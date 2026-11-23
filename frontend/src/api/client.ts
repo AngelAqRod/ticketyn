@@ -115,6 +115,27 @@ export async function downloadFile(path: string, filename: string): Promise<void
   } finally { URL.revokeObjectURL(url) }
 }
 
+export function putJson<T>(path: string, body: unknown, signal?: AbortSignal): Promise<T> {
+  return requestJson<T>(path, { method: 'PUT', signal, headers: { Accept: 'application/json', 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+}
+
+/** Authenticated binary read (an <img src> cannot send the Authorization header). Resolves null on 404. */
+export async function getBlob(path: string, signal?: AbortSignal): Promise<Blob | null> {
+  const headers = authHeaders()
+  const sentToken = headers.get('Authorization')?.replace(/^Bearer /, '') ?? null
+  let response: Response
+  try { response = await fetch(path, { headers, signal }) } catch (error) {
+    if (signal?.aborted) throw error
+    throw new ApiError('No se pudo conectar con la API.')
+  }
+  if (response.status === 404) return null
+  if (!response.ok) {
+    if (response.status === 401) expiredSession(sentToken)
+    throw new ApiError(`La API devolvió un error HTTP ${response.status}.`, response.status)
+  }
+  return response.blob()
+}
+
 export function deleteResource(path: string, signal?: AbortSignal): Promise<void> {
   return requestJson<void>(path, { method: 'DELETE', signal, headers: { Accept: 'application/json' } })
 }

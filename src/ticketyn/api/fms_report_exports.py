@@ -12,7 +12,7 @@ from sqlalchemy import func, select
 from starlette.background import BackgroundTask
 
 from ticketyn.api.documents import (
-    EMERALD, MUTED, ModularHeading, build_pdf, fonts, paragraph,
+    EMERALD, MUTED, ModularHeading, build_branded_pdf, fonts, paragraph,
     modular_metric_strip, modern_table, TrendGraphic, ActivityGraphic,
     BarsGraphic, analytical_block, report_identification,
 )
@@ -126,7 +126,7 @@ def statistical_pdf(session, kind, filters, output):
     pdf_columns = [x.replace('Fecha y hora efectiva', 'Fecha/hora\nefectiva').replace('Capacidad anterior', 'Capacidad\nanterior').replace('Capacidad nueva', 'Capacidad\nnueva').replace('Equipo de distribución', 'Equipo de\ndistribución') for x in columns]
     story.append(ModularHeading(f'Detalle de operaciones · {count} registros', accent=EMERALD))
     story.append(modern_table(pdf_columns, rows, [width * x / sum(weights) for x in weights], compact=True, reference=kind == 'activations', word_wrap='LTR', light=True, accent=EMERALD, status_colors=True) if rows else paragraph('Sin resultados.'))
-    build_pdf(
+    build_branded_pdf(session, 
         output,
         title,
         filters.timezone,
