@@ -6,8 +6,20 @@ from sqlalchemy import func, select
 from ticketyn.api.crud import DBSession, get_or_404
 from ticketyn.api.ticket_data import ticket_statement
 from ticketyn.api.report_data import trend, granularity
-from ticketyn.models import Ticket, TicketEscalation, Responsible, Sector, Node, Department, EscalationReason
-from ticketyn.schemas.escalation_stats import EscalationFilters, EscalationSummary, EscalationTicketFilters
+from ticketyn.models import (
+    Ticket,
+    TicketEscalation,
+    Responsible,
+    Sector,
+    Node,
+    Department,
+    EscalationReason,
+)
+from ticketyn.schemas.escalation_stats import (
+    EscalationFilters,
+    EscalationSummary,
+    EscalationTicketFilters,
+)
 from ticketyn.schemas.report import ReportFilters
 
 router = APIRouter(prefix='/api/escalations', tags=['escalation-statistics'])

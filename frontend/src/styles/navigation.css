@@ -5,9 +5,21 @@
   --nav-text: white;
 }
 .nav-link[data-theme="purple"] { --nav-fill: #7c3aed; --nav-accent: #c084fc; }
-.nav-link[data-theme="amber"] { --nav-fill: #d97706; --nav-accent: #fbbf24; --nav-text: #040812; }
-.nav-link[data-theme="cyan"] { --nav-fill: #22d3ee; --nav-accent: #67e8f9; --nav-text: #040812; }
-.nav-link[data-theme="emerald"] { --nav-fill: #059669; --nav-accent: #34d399; --nav-text: #040812; }
+.nav-link[data-theme="amber"] {
+  --nav-fill: #d97706;
+  --nav-accent: #fbbf24;
+  --nav-text: #040812;
+}
+.nav-link[data-theme="cyan"] {
+  --nav-fill: #22d3ee;
+  --nav-accent: #67e8f9;
+  --nav-text: #040812;
+}
+.nav-link[data-theme="emerald"] {
+  --nav-fill: #059669;
+  --nav-accent: #34d399;
+  --nav-text: #040812;
+}
 .nav-link[data-theme="slate"] { --nav-fill: #475569; --nav-accent: #cbd5e1; }
 .nav-link[aria-current="page"] {
   background: var(--nav-fill);
@@ -18,5 +30,9 @@
 .nav-link[aria-current="page"]:hover { border-color: var(--nav-accent); }
 .nav-link[aria-current="page"]:focus-visible { outline-color: var(--nav-accent); }
 @media (forced-colors: active) {
-  .nav-link[aria-current="page"] { color: Highlight; border-color: Highlight; box-shadow: none; }
+  .nav-link[aria-current="page"] {
+    color: Highlight;
+    border-color: Highlight;
+    box-shadow: none;
+  }
 }

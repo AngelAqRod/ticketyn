@@ -8,8 +8,23 @@ import { PageHeading } from '../components/PageHeading'
 import { FormField } from '../components/FormField'
 import { FeedbackMessage } from '../components/FeedbackMessage'
 import { RequestState } from '../components/RequestState'
-import { getMailEvents, getMailFields, getSmtpConfig, updateMailEvent, updateSmtpConfig } from '../api/mailNotifications'
-import type { MailAuth, MailEvent, MailField, MailMode, MailProvider, MailSecurity, SmtpChanges, SmtpConfig } from '../api/mailNotifications'
+import {
+  getMailEvents,
+  getMailFields,
+  getSmtpConfig,
+  updateMailEvent,
+  updateSmtpConfig,
+} from '../api/mailNotifications'
+import type {
+  MailAuth,
+  MailEvent,
+  MailField,
+  MailMode,
+  MailProvider,
+  MailSecurity,
+  SmtpChanges,
+  SmtpConfig,
+} from '../api/mailNotifications'
 import { Bell, FileText, Info, Layers, Mail, Save, Server } from 'lucide-react'
 
 const providers: [MailProvider, string][] = [['GMAIL', 'Gmail'], ['GOOGLE_WORKSPACE', 'Google Workspace'], ['OUTLOOK_COM', 'Outlook.com'], ['MICROSOFT_365', 'Microsoft 365']]
@@ -19,7 +34,9 @@ export function MailNotifications({ section = 'configuration' }: { section?: 'co
   const templates = section === 'templates'
   const access=usePermissions(), mayTransport=access.can('mail.transport.view'), mayEvents=access.can('mail.events.view')
   const [data, setData] = useState<{ smtp: SmtpConfig | null; events: MailEvent[]; fields: MailField[] } | null>(null)
-  const [loading, setLoading] = useState(true), [error, setError] = useState<string | null>(null), [retry, setRetry] = useState(0)
+  const [loading, setLoading] = useState(true),
+    [error, setError] = useState<string | null>(null),
+    [retry, setRetry] = useState(0)
   useEffect(() => {
     const controller = new AbortController(); setLoading(true); setError(null)
     Promise.all([templates||!mayTransport ? Promise.resolve(null) : getSmtpConfig(controller.signal), templates||mayEvents ? getMailEvents(controller.signal) : Promise.resolve([])]).then(async ([smtp, events]) => {
@@ -119,9 +136,13 @@ export function MailNotifications({ section = 'configuration' }: { section?: 'co
 
 function SmtpSettings({ initial }: { initial: SmtpConfig }) {
   const editable=usePermissions().can("mail.transport.edit")
-  const [config, setConfig] = useState(initial), [saved, setSaved] = useState(initial)
-  const [password, setPassword] = useState(''), [clear, setClear] = useState(false)
-  const [saving, setSaving] = useState(false), [error, setError] = useState<string | null>(null), [success, setSuccess] = useState(false)
+  const [config, setConfig] = useState(initial),
+    [saved, setSaved] = useState(initial)
+  const [password, setPassword] = useState(''),
+    [clear, setClear] = useState(false)
+  const [saving, setSaving] = useState(false),
+    [error, setError] = useState<string | null>(null),
+    [success, setSuccess] = useState(false)
   const sending = useRef(false), alive = useRef(true)
   useEffect(() => { alive.current = true; return () => { alive.current = false } }, [])
   const oauth = config.auth_method.startsWith('OAUTH2')
@@ -160,19 +181,82 @@ function SmtpSettings({ initial }: { initial: SmtpConfig }) {
         {saved.configured ? 'Configurado' : 'Sin configurar'}
       </span>
     </div>
-    <form aria-label="Configuración SMTP" aria-busy={saving} aria-describedby={error ? 'mail-smtp-error' : undefined} onSubmit={submit} noValidate>
+    <form
+      aria-label="Configuración SMTP"
+      aria-busy={saving}
+      aria-describedby={error ? 'mail-smtp-error' : undefined}
+      onSubmit={submit}
+      noValidate
+    >
       <fieldset disabled={saving||!editable} className="grid gap-4 sm:grid-cols-2">
-        <FormField id="mail-host" label="Servidor SMTP" required><input id="mail-host" className="form-input font-mono" maxLength={253} value={config.host ?? ''} onChange={e => change('host', e.target.value)} /></FormField>
-        <FormField id="mail-port" label="Puerto" required><input id="mail-port" className="form-input font-mono" type="number" min={1} max={65535} value={config.port} onChange={e => change('port', Number(e.target.value))} /></FormField>
-        <FormField id="mail-security" label="Seguridad de conexión"><select id="mail-security" className="form-input font-mono" value={config.security} onChange={e => { change('security', e.target.value as MailSecurity); change('allow_unencrypted', false) }}><option value="STARTTLS">STARTTLS</option><option value="IMPLICIT_TLS">TLS implícito</option><option value="NONE">Sin cifrado (relé local o confiable)</option></select></FormField>
-        <FormField id="mail-auth" label="Método de autenticación"><select id="mail-auth" className="form-input font-mono" value={config.auth_method} onChange={e => { change('auth_method', e.target.value as MailAuth); setPassword(''); setClear(false) }}><option value="NONE">Sin autenticación</option><option value="PASSWORD">Usuario y contraseña</option><option value="OAUTH2_DELEGATED">OAuth2 delegado</option><option value="OAUTH2_APPLICATION">OAuth2 de aplicación</option></select></FormField>
-        <FormField id="mail-from" label="Dirección del remitente" required><input id="mail-from" className="form-input font-mono" type="email" maxLength={254} value={config.sender_email ?? ''} onChange={e => change('sender_email', e.target.value)} /></FormField>
-        <FormField id="mail-from-name" label="Nombre visible del remitente"><input id="mail-from-name" className="form-input" maxLength={200} value={config.sender_name} onChange={e => change('sender_name', e.target.value)} /></FormField>
-        {(config.auth_method === 'PASSWORD' || oauth) && <FormField id="mail-user" label="Usuario SMTP" required><input id="mail-user" className="form-input font-mono" autoComplete="off" maxLength={254} value={config.username ?? ''} onChange={e => change('username', e.target.value)} /></FormField>}
+        <FormField id="mail-host" label="Servidor SMTP" required><input
+          id="mail-host"
+          className="form-input font-mono"
+          maxLength={253}
+          value={config.host ?? ''}
+          onChange={e => change('host', e.target.value)}
+        /></FormField>
+        <FormField id="mail-port" label="Puerto" required><input
+          id="mail-port"
+          className="form-input font-mono"
+          type="number"
+          min={1}
+          max={65535}
+          value={config.port}
+          onChange={e => change('port', Number(e.target.value))}
+        /></FormField>
+        <FormField id="mail-security" label="Seguridad de conexión"><select
+          id="mail-security"
+          className="form-input font-mono"
+          value={config.security}
+          onChange={e => { change('security', e.target.value as MailSecurity); change('allow_unencrypted', false) }}
+        ><option value="STARTTLS">STARTTLS</option><option value="IMPLICIT_TLS">TLS implícito</option><option value="NONE">Sin cifrado (relé local o confiable)</option></select></FormField>
+        <FormField id="mail-auth" label="Método de autenticación"><select
+          id="mail-auth"
+          className="form-input font-mono"
+          value={config.auth_method}
+          onChange={e => { change('auth_method', e.target.value as MailAuth); setPassword(''); setClear(false) }}
+        ><option value="NONE">Sin autenticación</option><option value="PASSWORD">Usuario y contraseña</option><option value="OAUTH2_DELEGATED">OAuth2 delegado</option><option value="OAUTH2_APPLICATION">OAuth2 de aplicación</option></select></FormField>
+        <FormField id="mail-from" label="Dirección del remitente" required><input
+          id="mail-from"
+          className="form-input font-mono"
+          type="email"
+          maxLength={254}
+          value={config.sender_email ?? ''}
+          onChange={e => change('sender_email', e.target.value)}
+        /></FormField>
+        <FormField id="mail-from-name" label="Nombre visible del remitente"><input
+          id="mail-from-name"
+          className="form-input"
+          maxLength={200}
+          value={config.sender_name}
+          onChange={e => change('sender_name', e.target.value)}
+        /></FormField>
+        {(config.auth_method === 'PASSWORD' || oauth) && <FormField id="mail-user" label="Usuario SMTP" required><input
+          id="mail-user"
+          className="form-input font-mono"
+          autoComplete="off"
+          maxLength={254}
+          value={config.username ?? ''}
+          onChange={e => change('username', e.target.value)}
+        /></FormField>}
         {config.auth_method === 'PASSWORD' && <>
-          <FormField id="mail-password" label="Contraseña SMTP" required={!saved.password_configured}><input id="mail-password" className="form-input font-mono" type="password" autoComplete="new-password" value={password} onChange={e => setPassword(e.target.value)} placeholder={saved.password_configured ? 'Dejar vacío para conservar la contraseña guardada' : ''} /></FormField>
+          <FormField id="mail-password" label="Contraseña SMTP" required={!saved.password_configured}><input
+            id="mail-password"
+            className="form-input font-mono"
+            type="password"
+            autoComplete="new-password"
+            value={password}
+            onChange={e => setPassword(e.target.value)}
+            placeholder={saved.password_configured ? 'Dejar vacío para conservar la contraseña guardada' : ''}
+          /></FormField>
         </>}
-        {oauth && <FormField id="mail-provider" label="Proveedor OAuth2" required><select id="mail-provider" className="form-input font-mono" value={config.provider ?? ''} onChange={e => change('provider', (e.target.value || null) as MailProvider | null)}><option value="">Selecciona un proveedor</option>{providers.filter(([key]) => config.auth_method !== 'OAUTH2_APPLICATION' || key === 'GOOGLE_WORKSPACE' || key === 'MICROSOFT_365').map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select></FormField>}
+        {oauth && <FormField id="mail-provider" label="Proveedor OAuth2" required><select
+          id="mail-provider"
+          className="form-input font-mono"
+          value={config.provider ?? ''}
+          onChange={e => change('provider', (e.target.value || null) as MailProvider | null)}
+        ><option value="">Selecciona un proveedor</option>{providers.filter(([key]) => config.auth_method !== 'OAUTH2_APPLICATION' || key === 'GOOGLE_WORKSPACE' || key === 'MICROSOFT_365').map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select></FormField>}
         {config.security === 'NONE' && <label className="flex items-center gap-2.5 text-xs text-amber-300 font-mono bg-amber-950/20 border border-amber-900/50 rounded-xl p-3 sm:col-span-2"><input type="checkbox" checked={config.allow_unencrypted} onChange={e => change('allow_unencrypted', e.target.checked)} />Autorizo un relé local o confiable sin cifrado</label>}
         {saved.password_configured && config.auth_method !== 'PASSWORD' && <label className="flex items-center gap-2.5 text-xs text-slate-300 font-mono bg-slate-900/40 border border-slate-800 rounded-xl p-3 sm:col-span-2"><input type="checkbox" checked={clear} onChange={e => setClear(e.target.checked)} />Eliminar explícitamente la contraseña SMTP guardada</label>}
       </fieldset>
@@ -187,7 +271,11 @@ function SmtpSettings({ initial }: { initial: SmtpConfig }) {
       </div>
       {error && <FeedbackMessage variant="error" id="mail-smtp-error" className="mt-3">{error}</FeedbackMessage>}
       {success && <FeedbackMessage variant="success" className="mt-3">Configuración SMTP guardada. No se realizó ninguna conexión.</FeedbackMessage>}
-      <div className="mt-5 flex justify-end">{editable&&<button type="submit" className="button-primary button-primary--slate rounded-full shadow-sm font-mono text-xs px-5 py-2 inline-flex items-center gap-2" disabled={saving}><Save size={14} /><span>{saving ? 'Guardando...' : 'Guardar configuración SMTP'}</span></button>}</div>
+      <div className="mt-5 flex justify-end">{editable&&<button
+        type="submit"
+        className="button-primary button-primary--slate rounded-full shadow-sm font-mono text-xs px-5 py-2 inline-flex items-center gap-2"
+        disabled={saving}
+      ><Save size={14} /><span>{saving ? 'Guardando...' : 'Guardar configuración SMTP'}</span></button>}</div>
     </form>
     <MailTransportControls key={`${saved.auth_method}:${saved.provider}:${saved.username}`} config={saved} />
   </section>
@@ -195,8 +283,13 @@ function SmtpSettings({ initial }: { initial: SmtpConfig }) {
 
 function EventSettings({ initial }: { initial: MailEvent }) {
   const editable=usePermissions().can("mail.events.edit")
-  const [mode, setMode] = useState(initial.mode), [to, setTo] = useState(initial.to.join('\n')), [cc, setCc] = useState(initial.cc.join('\n')), [bcc, setBcc] = useState(initial.bcc.join('\n'))
-  const [saving, setSaving] = useState(false), [error, setError] = useState<string | null>(null), [success, setSuccess] = useState(false)
+  const [mode, setMode] = useState(initial.mode),
+    [to, setTo] = useState(initial.to.join('\n')),
+    [cc, setCc] = useState(initial.cc.join('\n')),
+    [bcc, setBcc] = useState(initial.bcc.join('\n'))
+  const [saving, setSaving] = useState(false),
+    [error, setError] = useState<string | null>(null),
+    [success, setSuccess] = useState(false)
   const sending = useRef(false), alive = useRef(true)
   useEffect(() => { alive.current = true; return () => { alive.current = false } }, [])
   async function submit(event: FormEvent) {
@@ -230,18 +323,51 @@ function EventSettings({ initial }: { initial: MailEvent }) {
         {mode === 'AUTOMATIC' ? 'Automático' : mode === 'MANUAL' ? 'Manual' : 'Desactivado'}
       </span>
     </div>
-    <form aria-label="Configuración del evento de activación" aria-busy={saving} aria-describedby={error ? 'mail-event-error' : undefined} onSubmit={submit} noValidate>
+    <form
+      aria-label="Configuración del evento de activación"
+      aria-busy={saving}
+      aria-describedby={error ? 'mail-event-error' : undefined}
+      onSubmit={submit}
+      noValidate
+    >
       <fieldset disabled={saving||!editable} className="grid gap-4 sm:grid-cols-3">
-        <FormField id="mail-event-mode" label="Modalidad"><select id="mail-event-mode" className="form-input font-mono" value={mode} onChange={e => { setMode(e.target.value as MailMode); setSuccess(false) }}><option value="DISABLED">Desactivado</option><option value="MANUAL">Manual</option><option value="AUTOMATIC">Automático</option></select></FormField>
+        <FormField id="mail-event-mode" label="Modalidad"><select
+          id="mail-event-mode"
+          className="form-input font-mono"
+          value={mode}
+          onChange={e => { setMode(e.target.value as MailMode); setSuccess(false) }}
+        ><option value="DISABLED">Desactivado</option><option value="MANUAL">Manual</option><option value="AUTOMATIC">Automático</option></select></FormField>
         <div className="sm:col-span-3 text-xs font-mono text-slate-400 bg-slate-900/40 p-3 rounded-xl border border-slate-800">Una dirección por línea; también puedes separarlas mediante comas o punto y coma. Cada grupo se guarda independientemente.</div>
-        <FormField id="mail-event-to" label="Para"><textarea id="mail-event-to" className="form-input font-mono" rows={3} value={to} onChange={e => { setTo(e.target.value); setSuccess(false) }} /></FormField>
-        <FormField id="mail-event-cc" label="CC"><textarea id="mail-event-cc" className="form-input font-mono" rows={3} value={cc} onChange={e => { setCc(e.target.value); setSuccess(false) }} /></FormField>
-        <FormField id="mail-event-bcc" label="CCO"><textarea id="mail-event-bcc" className="form-input font-mono" rows={3} value={bcc} onChange={e => { setBcc(e.target.value); setSuccess(false) }} /></FormField>
+        <FormField id="mail-event-to" label="Para"><textarea
+          id="mail-event-to"
+          className="form-input font-mono"
+          rows={3}
+          value={to}
+          onChange={e => { setTo(e.target.value); setSuccess(false) }}
+        /></FormField>
+        <FormField id="mail-event-cc" label="CC"><textarea
+          id="mail-event-cc"
+          className="form-input font-mono"
+          rows={3}
+          value={cc}
+          onChange={e => { setCc(e.target.value); setSuccess(false) }}
+        /></FormField>
+        <FormField id="mail-event-bcc" label="CCO"><textarea
+          id="mail-event-bcc"
+          className="form-input font-mono"
+          rows={3}
+          value={bcc}
+          onChange={e => { setBcc(e.target.value); setSuccess(false) }}
+        /></FormField>
       </fieldset>
       <p className="mt-3 text-xs font-mono text-slate-400">Los envíos utilizan los destinatarios y la plantilla vigentes al procesar la solicitud.</p>
       {error && <FeedbackMessage variant="error" id="mail-event-error" className="mt-3">{error}</FeedbackMessage>}
       {success && <FeedbackMessage variant="success" className="mt-3">Modalidad y destinatarios guardados.</FeedbackMessage>}
-      <div className="mt-5 flex justify-end">{editable&&<button type="submit" className="button-primary button-primary--slate rounded-full shadow-sm font-mono text-xs px-5 py-2 inline-flex items-center gap-2" disabled={saving}><Save size={14} /><span>{saving ? 'Guardando...' : 'Guardar evento'}</span></button>}</div>
+      <div className="mt-5 flex justify-end">{editable&&<button
+        type="submit"
+        className="button-primary button-primary--slate rounded-full shadow-sm font-mono text-xs px-5 py-2 inline-flex items-center gap-2"
+        disabled={saving}
+      ><Save size={14} /><span>{saving ? 'Guardando...' : 'Guardar evento'}</span></button>}</div>
     </form>
   </section>
 }

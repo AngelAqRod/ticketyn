@@ -1,7 +1,12 @@
 import { useEffect, useId, useState } from 'react'
 import { listDistributionDevices, listDistributionPorts } from '../api'
 import { usePermissions } from '../auth/permissions'
-import type { Circuit, DistributionDevice, DistributionPort, DistributionSummary } from '../types/catalog'
+import type {
+  Circuit,
+  DistributionDevice,
+  DistributionPort,
+  DistributionSummary,
+} from '../types/catalog'
 import { FormField } from './FormField'
 import { QuickDistributionCreate } from './QuickDistributionCreate'
 import { PortCreateDialog } from './PortCreateDialog'
@@ -30,7 +35,8 @@ export function CircuitDistributionFields({ nodeId, nodeName, deviceId, portId, 
   const editable = access.any('circuits.create', 'context.circuits.create', 'circuits.edit')
   const [devices, setDevices] = useState<Catalog<DistributionDevice>>(empty)
   const [ports, setPorts] = useState<Catalog<DistributionPort>>(empty)
-  const [deviceRetry, setDeviceRetry] = useState(0), [portRetry, setPortRetry] = useState(0)
+  const [deviceRetry, setDeviceRetry] = useState(0),
+    [portRetry, setPortRetry] = useState(0)
   const [quick, setQuick] = useState<{ kind: 'device' | 'port'; node: string; device: string } | null>(null)
   const historicalDevice = original?.node_id === Number(nodeId) && original?.distribution_device_id === Number(deviceId) ? original.distribution_device : null
   const historicalPort = historicalDevice && original?.distribution_port_id === Number(portId) ? original.distribution_port : null
@@ -75,7 +81,15 @@ export function CircuitDistributionFields({ nodeId, nodeName, deviceId, portId, 
         disabled={disabled || !editable || !nodeId || !readDevices || !access.can('distribution_devices.create') || currentDevices.loading || Boolean(currentDevices.error)} onClick={() => setQuick({ kind: 'device', node: nodeId, device: deviceId })}>+</button></div>
       {!readDevices && <p className="mt-1 text-xs text-slate-300">Sin permiso para consultar equipos.</p>}
       {selectedDevice?.active === false && <p className="mt-1 text-xs text-slate-300">Equipo asignado inactivo. Puedes conservarlo o retirar la asignación.</p>}
-      <RequestState compact loading={currentDevices.loading} loadingText="Cargando equipos del nodo..." error={currentDevices.error} errorTitle="" retryText="Reintentar equipos" onRetry={() => setDeviceRetry(value => value + 1)} />
+      <RequestState
+        compact
+        loading={currentDevices.loading}
+        loadingText="Cargando equipos del nodo..."
+        error={currentDevices.error}
+        errorTitle=""
+        retryText="Reintentar equipos"
+        onRetry={() => setDeviceRetry(value => value + 1)}
+      />
     </FormField>
     <FormField id={`${id}-port`} label="Puerto de distribución" invalid={invalidFields.includes('distribution_port_id')}>
       <div className="flex gap-2"><div className="min-w-0 flex-1">
@@ -86,7 +100,15 @@ export function CircuitDistributionFields({ nodeId, nodeName, deviceId, portId, 
         disabled={disabled || !editable || !deviceId || selectedDevice?.active !== true || !readPorts || !access.can('distribution_ports.create') || currentPorts.loading || Boolean(currentPorts.error)} onClick={() => setQuick({ kind: 'port', node: nodeId, device: deviceId })}>+</button></div>
       {!readPorts && <p className="mt-1 text-xs text-slate-300">Sin permiso para consultar puertos.</p>}
       {selectedPort?.active === false && <p className="mt-1 text-xs text-slate-300">Puerto asignado inactivo. Puedes conservarlo o retirar la asignación.</p>}
-      <RequestState compact loading={currentPorts.loading} loadingText="Cargando puertos del equipo..." error={currentPorts.error} errorTitle="" retryText="Reintentar puertos" onRetry={() => setPortRetry(value => value + 1)} />
+      <RequestState
+        compact
+        loading={currentPorts.loading}
+        loadingText="Cargando puertos del equipo..."
+        error={currentPorts.error}
+        errorTitle=""
+        retryText="Reintentar puertos"
+        onRetry={() => setPortRetry(value => value + 1)}
+      />
     </FormField>
     {quickValid && quick.kind === 'device' && <QuickDistributionCreate key={`device-${quick.node}`} kind="device" parentId={Number(nodeId)} parentName={nodeName || `#${nodeId}`}
       onCancel={() => setQuick(null)} onCreated={item => {

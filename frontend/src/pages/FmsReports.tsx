@@ -2,7 +2,17 @@ import { Can, usePermissions } from '../auth/permissions'
 import { FilterHeading } from '../components/FilterHeading'
 import { PaginationBar } from '../components/PaginationBar'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { FileText, RefreshCw, Zap, Users, Network, Gauge, Power, TrendingUp, TrendingDown } from 'lucide-react'
+import {
+  FileText,
+  RefreshCw,
+  Zap,
+  Users,
+  Network,
+  Gauge,
+  Power,
+  TrendingUp,
+  TrendingDown,
+} from 'lucide-react'
 import { listSectors, listNodes, listResponsibles } from '../api'
 import { FeedbackMessage } from '../components/FeedbackMessage'
 import { downloadFile, getJson } from '../api/client'
@@ -13,7 +23,11 @@ import { SearchableSelect } from '../components/SearchableSelect'
 import { RequestState } from '../components/RequestState'
 import { SectionHeading } from '../components/SectionHeading'
 import { MetricStrip, type MetricItem } from '../components/MetricStrip'
-import { TrendChart, ActivityChart, DistributionChart } from '../components/ReportCharts'
+import {
+  TrendChart,
+  ActivityChart,
+  DistributionChart,
+} from '../components/ReportCharts'
 import { chartPalette } from '../components/chartTheme'
 import { RankingSection } from '../components/RankingSection'
 import { OperationsTable } from '../components/OperationsTable'
@@ -111,20 +125,62 @@ export function FmsReports({ kind }: { kind: FmsKind }) {
       telemetry={<span className="heading-telemetry"><span className="telemetry-value--emerald font-mono font-bold">{totalCount}</span> {totalLabel}</span>}
       action={<div className="flex flex-wrap gap-2">
         <button type="button" className="button-secondary rounded-full shadow-xs" onClick={() => setRetry(retry + 1)} disabled={loading}><RefreshCw size={14} aria-hidden="true" />Actualizar</button>
-        <Can permission={module+".export"}><button type="button" className="button-secondary rounded-full shadow-xs" disabled={Boolean(invalid) || loading || (mayView&&!summary) || exporting} onClick={exportPdf}><FileText size={14} aria-hidden="true" />{exporting ? 'Generando PDF...' : 'Exportar PDF'}</button></Can>
+        <Can permission={module+".export"}><button
+          type="button"
+          className="button-secondary rounded-full shadow-xs"
+          disabled={Boolean(invalid) || loading || (mayView&&!summary) || exporting}
+          onClick={exportPdf}
+        ><FileText size={14} aria-hidden="true" />{exporting ? 'Generando PDF...' : 'Exportar PDF'}</button></Can>
       </div>}
     />
     <section className="filter-toolbar filter-toolbar--emerald mb-5" aria-label="Filtros de reportería FMS">
       <FilterHeading title="Filtros del reporte" theme="emerald" />
       <div className="mb-3 period-shortcuts--emerald">
-        <PeriodShortcuts includeAll label="Período del reporte" value={selection.period} onChange={(period) => change({ period, from: period === 'custom' ? selection.from : '', to: period === 'custom' ? selection.to : '' })} />
+        <PeriodShortcuts
+          includeAll
+          label="Período del reporte"
+          value={selection.period}
+          onChange={(period) => change({ period, from: period === 'custom' ? selection.from : '', to: period === 'custom' ? selection.to : '' })}
+        />
       </div>
-      <div className="segmented-control segmented-control--soft segmented-control--emerald max-w-full flex-wrap" role="group" aria-label="Tipo de reporte">
-        {[['general', 'General'], ['sector', 'Por Sector'], ['node', 'Por Nodo'], ['responsible', 'Por Responsable']].map(([value, label]) => <button key={value} type="button" className="segment-button" aria-pressed={view === value} onClick={() => change({ view: value, sector_id: '', node_id: '', responsible_id: '' })}>{label}</button>)}
+      <div
+        className="segmented-control segmented-control--soft segmented-control--emerald max-w-full flex-wrap"
+        role="group"
+        aria-label="Tipo de reporte"
+      >
+        {[['general', 'General'], ['sector', 'Por Sector'], ['node', 'Por Nodo'], ['responsible', 'Por Responsable']].map(([value, label]) => <button
+          key={value}
+          type="button"
+          className="segment-button"
+          aria-pressed={view === value}
+          onClick={() => change({ view: value, sector_id: '', node_id: '', responsible_id: '' })}
+        >{label}</button>)}
       </div>
       <div className="mt-3 grid gap-2 sm:grid-cols-2 xl:grid-cols-5">
-        {scoped && <FormField id="fms-dimension" label={dimension.label}><SearchableSelect id="fms-dimension" label={dimension.label} value={params.get(dimension.key) ?? ''} options={catalogs[view === 'node' ? 1 : view === 'responsible' ? 2 : 0].map((row) => ({ value: String(row.id), label: row.name }))} onChange={(value) => change({ [dimension.key]: value })} placeholder={`Selecciona un ${dimension.label.toLowerCase()}`} disabled={Boolean(catalogError)} emptyMessage="No hay registros disponibles." noMatchMessage="No se encontraron registros." /></FormField>}
-        {selection.period === 'custom' && <><FormField id="fms-from" label="Desde"><input className="form-input" id="fms-from" type="date" value={params.get('from') ?? selection.from} onChange={(event) => change({ from: event.target.value })} /></FormField><FormField id="fms-to" label="Hasta"><input className="form-input" id="fms-to" type="date" value={params.get('to') ?? selection.to} onChange={(event) => change({ to: event.target.value })} /></FormField></>}
+        {scoped && <FormField id="fms-dimension" label={dimension.label}><SearchableSelect
+          id="fms-dimension"
+          label={dimension.label}
+          value={params.get(dimension.key) ?? ''}
+          options={catalogs[view === 'node' ? 1 : view === 'responsible' ? 2 : 0].map((row) => ({ value: String(row.id), label: row.name }))}
+          onChange={(value) => change({ [dimension.key]: value })}
+          placeholder={`Selecciona un ${dimension.label.toLowerCase()}`}
+          disabled={Boolean(catalogError)}
+          emptyMessage="No hay registros disponibles."
+          noMatchMessage="No se encontraron registros."
+        /></FormField>}
+        {selection.period === 'custom' && <><FormField id="fms-from" label="Desde"><input
+          className="form-input"
+          id="fms-from"
+          type="date"
+          value={params.get('from') ?? selection.from}
+          onChange={(event) => change({ from: event.target.value })}
+        /></FormField><FormField id="fms-to" label="Hasta"><input
+          className="form-input"
+          id="fms-to"
+          type="date"
+          value={params.get('to') ?? selection.to}
+          onChange={(event) => change({ to: event.target.value })}
+        /></FormField></>}
       </div>
       <p className="mt-2 text-xs text-muted">{selection.period === 'all' ? 'Todo el período' : `${selection.from} — ${selection.to}`} · {ticketynTimezone}</p>
       {catalogError && <RequestState compact error={catalogError} onRetry={() => setRetry(retry + 1)} />}
@@ -136,12 +192,41 @@ export function FmsReports({ kind }: { kind: FmsKind }) {
       <SectionHeading number="02" title="Resumen" /><MetricStrip variant="light" items={metrics.map((item) => ({ ...item, value: <span className="[overflow-wrap:anywhere]">{item.value}</span> }))} />
       <p className="my-3 text-[11px] leading-4 workspace-caption">Fecha efectiva y Sector/Nodo registrados en cada operación. {kind === 'activations' ? 'Circuitos activados durante el período; no representa su estado administrativo actual.' : kind === 'capacity-changes' ? `${k?.unknown_variations ?? 0} operaciones sin capacidad anterior conocida cuentan como operaciones, pero no aportan variación. Las capacidades muestran únicamente variaciones conocidas.` : 'Bajas y reactivaciones son eventos; su diferencia no representa circuitos actualmente fuera de servicio.'}</p>
       {summary.trend.every((row) => row.count === 0) && <RequestState compact empty emptyTitle="No hay operaciones en este período." emptyDescription="" />}
-      <section className="report-section analytics-card chart-card chart-card--emerald mb-5"><SectionHeading number="03" title={trendTitle} />{kind === 'activations' ? <TrendChart trend={summary.trend} granularity={summary.period.granularity} title={trendTitle} countLabel="Activaciones" timeZone={ticketynTimezone} /> : <ActivityChart secondColor={chartPalette[1]} rows={summary.trend.map((row) => ({ start_at: row.start_at, started: row.first, closed: row.second }))} title={trendTitle} firstLabel={kind === 'capacity-changes' ? 'Incrementos' : 'Bajas'} secondLabel={kind === 'capacity-changes' ? 'Decrementos' : 'Reactivaciones'} timeZone={ticketynTimezone} granularity={summary.period.granularity} />}</section>
-      {kind === 'activations' && !scoped && <div className="mb-5"><RankingSection className="chart-card--emerald" title="Clientes con más circuitos distintos activados" rows={summary.customers} countLabel="Circuitos distintos" emptyText="Sin activaciones." destination={(row) => `/activations?${new URLSearchParams({ customer_id: String(row.id), period: selection.period, ...(selection.period === 'custom' ? { from: selection.from, to: selection.to } : {}) })}`} /></div>}
+      <section className="report-section analytics-card chart-card chart-card--emerald mb-5"><SectionHeading number="03" title={trendTitle} />{kind === 'activations' ? <TrendChart
+        trend={summary.trend}
+        granularity={summary.period.granularity}
+        title={trendTitle}
+        countLabel="Activaciones"
+        timeZone={ticketynTimezone}
+      /> : <ActivityChart
+        secondColor={chartPalette[1]}
+        rows={summary.trend.map((row) => ({ start_at: row.start_at, started: row.first, closed: row.second }))}
+        title={trendTitle}
+        firstLabel={kind === 'capacity-changes' ? 'Incrementos' : 'Bajas'}
+        secondLabel={kind === 'capacity-changes' ? 'Decrementos' : 'Reactivaciones'}
+        timeZone={ticketynTimezone}
+        granularity={summary.period.granularity}
+      />}</section>
+      {kind === 'activations' && !scoped && <div className="mb-5"><RankingSection
+        className="chart-card--emerald"
+        title="Clientes con más circuitos distintos activados"
+        rows={summary.customers}
+        countLabel="Circuitos distintos"
+        emptyText="Sin activaciones."
+        destination={(row) => `/activations?${new URLSearchParams({ customer_id: String(row.id), period: selection.period, ...(selection.period === 'custom' ? { from: selection.from, to: selection.to } : {}) })}`}
+      /></div>}
       {kind === 'circuit-lifecycle' && <section className="report-section analytics-card chart-card chart-card--emerald mb-5"><SectionHeading number="04" title="Distribución de bajas por motivo" /><DistributionChart title="Motivos de baja" rows={summary.reasons} /></section>}
       <SectionHeading number={kind === 'activations' && scoped || kind === 'capacity-changes' ? '04' : '05'} title="Detalle de operaciones" />
       {items.length ? <OperationsTable kind={kind} items={items} /> : <RequestState compact empty emptyTitle="No hay operaciones en esta página." emptyDescription="" />}
-      <PaginationBar className="mt-4" page={Math.floor(offset / 50) + 1} info={<span className="text-xs">Página {Math.floor(offset / 50) + 1}</span>} previousDisabled={!offset} nextDisabled={items.length < 50} onPrevious={() => change({ offset: String(Math.max(0, offset - 50)) }, false)} onNext={() => change({ offset: String(offset + 50) }, false)} />
+      <PaginationBar
+        className="mt-4"
+        page={Math.floor(offset / 50) + 1}
+        info={<span className="text-xs">Página {Math.floor(offset / 50) + 1}</span>}
+        previousDisabled={!offset}
+        nextDisabled={items.length < 50}
+        onPrevious={() => change({ offset: String(Math.max(0, offset - 50)) }, false)}
+        onNext={() => change({ offset: String(offset + 50) }, false)}
+      />
     </>}
   </>
 }

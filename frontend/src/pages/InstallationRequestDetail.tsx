@@ -3,11 +3,28 @@ import { Link, useNavigate, useParams } from 'react-router'
 import { usePermissions } from '../auth/permissions'
 import { PageHeading } from '../components/PageHeading'
 import { RequestState } from '../components/RequestState'
-import { InstallationDocuments, InstallationHistory } from '../components/installation/Documents'
-import { OrderFields, orderPayload, orderValues } from '../components/installation/OrderFields'
-import { discardInstallationRequest, getInstallationRequest, installationError, processInstallationRequest, reviewInstallationRequest, saveInstallationDraft } from '../api/installationOrders'
+import {
+  InstallationDocuments,
+  InstallationHistory,
+} from '../components/installation/Documents'
+import {
+  OrderFields,
+  orderPayload,
+  orderValues,
+} from '../components/installation/OrderFields'
+import {
+  discardInstallationRequest,
+  getInstallationRequest,
+  installationError,
+  processInstallationRequest,
+  reviewInstallationRequest,
+  saveInstallationDraft,
+} from '../api/installationOrders'
 import { installationStates } from '../types/installationOrders'
-import type { InstallationOrderInput, InstallationRequest } from '../types/installationOrders'
+import type {
+  InstallationOrderInput,
+  InstallationRequest,
+} from '../types/installationOrders'
 import { formatDate } from '../lib/format'
 import { ticketynTimezone } from '../lib/datetime'
 import '../styles/installationOrders.css'
@@ -19,7 +36,12 @@ export function InstallationRequestDetail(){
  if(!request || sending.current || conflict)return;sending.current=true;setBusy(true);setError(null);setNotice(null)
  try{if(kind==='review'){setRequest(await reviewInstallationRequest(id));setNotice('Revisión iniciada.')}else if(kind==='draft'){setRequest(await saveInstallationDraft(id,orderPayload(values,true),version));setNotice('Borrador guardado.')}else if(kind==='process'){const row=await processInstallationRequest(id,orderPayload(values) as InstallationOrderInput,version);navigate(`/installation-orders/${row.id}`)}else{if(!reason.trim())throw new Error('Indica el motivo del descarte.');setRequest(await discardInstallationRequest(id,reason.trim()));setDiscard(false)}}catch(cause){setError(installationError(cause));if(cause && typeof cause==='object' && 'status' in cause && cause.status===409)setConflict(true)}finally{sending.current=false;setBusy(false)}}
  if(!request)return <RequestState loading={!error} error={error} onRetry={()=>setRetry(v=>v+1)}/>
- return <><PageHeading title={request.subject || 'Solicitud sin asunto'} description={`Solicitud de instalación · ${installationStates[request.state]}`} theme="emerald" action={<Link to="/installation-orders" className="button-secondary">Volver a solicitudes</Link>}/>
+ return <><PageHeading
+   title={request.subject || 'Solicitud sin asunto'}
+   description={`Solicitud de instalación · ${installationStates[request.state]}`}
+   theme="emerald"
+   action={<Link to="/installation-orders" className="button-secondary">Volver a solicitudes</Link>}
+ />
  <p className="mb-4 text-sm text-slate-300">Recibir un correo no crea una orden automáticamente. Es necesaria la validación humana.</p>
  <RequestState compact error={error}/>{notice && <p role="status" className="mb-4 text-emerald-300">{notice}</p>}
  {conflict && <p role="alert" className="mb-4">La solicitud cambió en otra sesión. Tus campos se conservan; recarga para revisar la versión vigente antes de guardar. <button className="button-secondary" onClick={()=>{if(window.confirm('Se reemplazarán los campos locales con el borrador guardado. ¿Recargar?'))setRetry(v=>v+1)}}>Recargar solicitud</button></p>}

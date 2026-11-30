@@ -17,7 +17,11 @@ from ticketyn.models.mail_notifications import MailEventConfig
 from ticketyn.models.fms import Activation
 from ticketyn.api.fms_data import operation_query
 from ticketyn.api.reports import read_snapshot
-from ticketyn.notifications.coordination import reserve_transport, release_test, locked_transport
+from ticketyn.notifications.coordination import (
+    reserve_transport,
+    release_test,
+    locked_transport,
+)
 from ticketyn.notifications.delivery import transport_settings, transport_credentials
 from ticketyn.notifications.requests import control_row, recover_interrupted, transition
 from ticketyn.notifications.smtp import build_message, send_message, MailFailure

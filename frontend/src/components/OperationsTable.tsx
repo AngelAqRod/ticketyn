@@ -1,7 +1,12 @@
 import { Can } from '../auth/permissions'
 import { Link } from 'react-router'
 import type { FmsKind, Operation } from '../types/fms'
-import { capacityLabel, fmsTitles, operationLabel, activationDistributionLabel } from '../types/fms'
+import {
+  capacityLabel,
+  fmsTitles,
+  operationLabel,
+  activationDistributionLabel,
+} from '../types/fms'
 import { formatDate } from '../lib/format'
 import { ticketynTimezone } from '../lib/datetime'
 export function OperationsTable({ kind, items, showAssignments = true }: { kind: FmsKind; items: Operation[]; showAssignments?: boolean }) {

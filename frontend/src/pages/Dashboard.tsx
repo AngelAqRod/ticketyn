@@ -154,7 +154,12 @@ function DashboardContent() {
       <section className="mt-6" aria-labelledby="age-heading" aria-busy={overviewLoading}>
         <SectionHeading number="02" title="Abiertos por antigüedad" id="age-heading" />
         {overviewError ? (
-          <RequestState error={overviewError} errorTitle="Error al cargar la antigüedad" retryText="Reintentar" onRetry={() => setRefresh(refresh + 1)} />
+          <RequestState
+            error={overviewError}
+            errorTitle="Error al cargar la antigüedad"
+            retryText="Reintentar"
+            onRetry={() => setRefresh(refresh + 1)}
+          />
         ) : (
           <>
             <div className="age-grid">
@@ -215,7 +220,15 @@ function DashboardContent() {
       <section className="mt-6" aria-labelledby="sectors-heading">
         <SectionHeading number="04" title="Abiertos por sector" id="sectors-heading" />
         {overviewError || overviewLoading || !overview || overview.sectors.length === 0 ? (
-          <RequestState loading={overviewLoading} error={overviewError} errorTitle="Error al cargar los sectores" empty={!overviewError && !overviewLoading} emptyTitle="Sin tickets abiertos" emptyDescription="No hay tickets abiertos en este momento." onRetry={() => setRefresh(refresh + 1)} />
+          <RequestState
+            loading={overviewLoading}
+            error={overviewError}
+            errorTitle="Error al cargar los sectores"
+            empty={!overviewError && !overviewLoading}
+            emptyTitle="Sin tickets abiertos"
+            emptyDescription="No hay tickets abiertos en este momento."
+            onRetry={() => setRefresh(refresh + 1)}
+          />
         ) : (
           <div className="panel sector-panel">
             <ul className="sector-list">

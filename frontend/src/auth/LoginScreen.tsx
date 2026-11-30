@@ -1,5 +1,15 @@
 import type { FormEvent } from 'react'
-import { ChevronRight, CircleAlert, Clock3, Eye, EyeOff, Info, Lock, ShieldCheck, User } from 'lucide-react'
+import {
+  ChevronRight,
+  CircleAlert,
+  Clock3,
+  Eye,
+  EyeOff,
+  Info,
+  Lock,
+  ShieldCheck,
+  User,
+} from 'lucide-react'
 import { identityFor } from '../components/moduleIdentity'
 import { OperationalClock } from './OperationalClock'
 
@@ -14,7 +24,12 @@ function Constellation({ id, corners = false, className = '' }: { id: string; co
   const lines = corners ? LINES.filter((_, i) => [3, 4, 11, 12].includes(i)) : LINES
   const nodes = corners ? NODES.filter((_, i) => [4, 5, 6, 15, 16, 17].includes(i)) : NODES
   return (
-    <svg className={`absolute inset-0 h-full w-full pointer-events-none ${className}`} xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+    <svg
+      className={`absolute inset-0 h-full w-full pointer-events-none ${className}`}
+      xmlns="http://www.w3.org/2000/svg"
+      aria-hidden="true"
+      focusable="false"
+    >
       <defs>
         <linearGradient id={id} x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stopColor="#0879F8" stopOpacity="0.4" /><stop offset="100%" stopColor="#00D1FF" stopOpacity="0.15" /></linearGradient>
       </defs>
@@ -57,9 +72,18 @@ export function LoginScreen({ notice, busy, showPassword, onTogglePassword, onSu
               <circle cx="68" cy="48" r="2" fill="#0879F8" opacity="0.7" />
               <line x1="32" y1="188" x2="188" y2="32" stroke="rgba(0, 209, 255, 0.16)" strokeWidth="1" strokeDasharray="3,4" />
             </svg>
-            <img src="/branding/isotipo_oscuro.svg" alt="" aria-hidden="true" className="relative z-10 h-20 w-20 md:h-[130px] md:w-[130px] drop-shadow-[0_0_30px_rgba(0,209,255,0.45)]" />
+            <img
+              src="/branding/isotipo_oscuro.svg"
+              alt=""
+              aria-hidden="true"
+              className="relative z-10 h-20 w-20 md:h-[130px] md:w-[130px] drop-shadow-[0_0_30px_rgba(0,209,255,0.45)]"
+            />
           </div>
-          <img src="/branding/logotipo_oscuro.svg" alt="Ticketyn" className="mt-1 h-11 w-auto md:mt-2 md:h-[62px] drop-shadow-[0_4px_18px_rgba(8,121,248,0.4)]" />
+          <img
+            src="/branding/logotipo_oscuro.svg"
+            alt="Ticketyn"
+            className="mt-1 h-11 w-auto md:mt-2 md:h-[62px] drop-shadow-[0_4px_18px_rgba(8,121,248,0.4)]"
+          />
           <p className="mt-3 flex items-center justify-center gap-2 font-mono text-[11px] uppercase tracking-[0.2em] text-slate-400 md:text-xs">
             <span className="h-1.5 w-1.5 rounded-full bg-cyan-400 shadow-[0_0_6px_#00D1FF]" aria-hidden="true" />
             <span>Centro de Operaciones de Red</span>
@@ -117,8 +141,19 @@ export function LoginScreen({ notice, busy, showPassword, onTogglePassword, onSu
                   Contraseña
                   <div className="relative mt-1 flex items-center">
                     <span className="absolute left-4 pointer-events-none text-slate-400" aria-hidden="true"><Lock size={16} /></span>
-                    <input className={`${inputClass} pr-11`} name="password" type={showPassword ? 'text' : 'password'} autoComplete="current-password" required />
-                    <button type="button" aria-label={showPassword ? 'Ocultar contraseña' : 'Ver contraseña'} onClick={onTogglePassword} className="absolute right-3.5 text-slate-400 transition hover:text-slate-200">
+                    <input
+                      className={`${inputClass} pr-11`}
+                      name="password"
+                      type={showPassword ? 'text' : 'password'}
+                      autoComplete="current-password"
+                      required
+                    />
+                    <button
+                      type="button"
+                      aria-label={showPassword ? 'Ocultar contraseña' : 'Ver contraseña'}
+                      onClick={onTogglePassword}
+                      className="absolute right-3.5 text-slate-400 transition hover:text-slate-200"
+                    >
                       {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
                     </button>
                   </div>

@@ -3,7 +3,12 @@ from datetime import datetime, timezone
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, field_validator
 
 from ticketyn.core.enums import TicketUpdateVisibility
-from ticketyn.schemas.common import AssignmentSummary, InputSchema, NonEmptyString, PositiveId
+from ticketyn.schemas.common import (
+    AssignmentSummary,
+    InputSchema,
+    NonEmptyString,
+    PositiveId,
+)
 
 
 class TicketUpdateCreate(InputSchema):

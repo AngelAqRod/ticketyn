@@ -31,9 +31,16 @@ export function SessionsPanel({
   onStatsChange?: (stats: SessionsStats) => void
 }) {
   const auth = useAuth(), base = administrative ? '/api/security/sessions' : '/api/auth/sessions'
-  const [rows, setRows] = useState<ActiveSession[]>([]), [loading, setLoading] = useState(true), [error, setError] = useState<string | null>(null)
-  const [notice, setNotice] = useState(''), [busy, setBusy] = useState(false), [retry, setRetry] = useState(0)
-  const [person, setPerson] = useState(''), [username, setUsername] = useState(''), [ip, setIp] = useState(''), [recent, setRecent] = useState('')
+  const [rows, setRows] = useState<ActiveSession[]>([]),
+    [loading, setLoading] = useState(true),
+    [error, setError] = useState<string | null>(null)
+  const [notice, setNotice] = useState(''),
+    [busy, setBusy] = useState(false),
+    [retry, setRetry] = useState(0)
+  const [person, setPerson] = useState(''),
+    [username, setUsername] = useState(''),
+    [ip, setIp] = useState(''),
+    [recent, setRecent] = useState('')
   const sending = useRef(false)
 
   useEffect(() => {

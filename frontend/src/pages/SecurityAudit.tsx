@@ -6,7 +6,11 @@ import { PaginationBar } from '../components/PaginationBar'
 import { RequestState } from '../components/RequestState'
 import { AuditRetentionSettings } from '../components/AuditRetentionSettings'
 import { useUrlFilters } from '../hooks/useUrlFilters'
-import { ticketynDateTimeToIso, ticketynDateTimeValue, ticketynTimezone } from '../lib/datetime'
+import {
+  ticketynDateTimeToIso,
+  ticketynDateTimeValue,
+  ticketynTimezone,
+} from '../lib/datetime'
 import { Filter, RotateCw } from 'lucide-react'
 
 const filterKeys = ['username', 'from_at', 'to_at', 'event', 'result']
@@ -20,10 +24,15 @@ export function SecurityAudit() {
   const { params, change, clear } = useUrlFilters(filterKeys)
   const key = params.toString(), permissionKey = access.permissions.join('\0')
   const [data, setData] = useState<AuditPage | null>(null)
-  const [loading, setLoading] = useState(true), [error, setError] = useState<string | null>(null)
-  const [retry, setRetry] = useState(0), [validation, setValidation] = useState<string | null>(null)
-  const [username, setUsername] = useState(''), [event, setEvent] = useState(''), [result, setResult] = useState('ALL')
-  const [from, setFrom] = useState(''), [to, setTo] = useState('')
+  const [loading, setLoading] = useState(true),
+    [error, setError] = useState<string | null>(null)
+  const [retry, setRetry] = useState(0),
+    [validation, setValidation] = useState<string | null>(null)
+  const [username, setUsername] = useState(''),
+    [event, setEvent] = useState(''),
+    [result, setResult] = useState('ALL')
+  const [from, setFrom] = useState(''),
+    [to, setTo] = useState('')
   useEffect(() => {
     const selected = new URLSearchParams(key)
     setUsername(selected.get('username') ?? ''); setEvent(selected.get('event') ?? '')
@@ -87,7 +96,11 @@ export function SecurityAudit() {
       }
     />
     <AuditRetentionSettings onSaved={() => setRetry(value => value + 1)} />
-    <form className="panel mb-4 p-4 sm:p-6 rounded-2xl border border-slate-700/60 bg-[#0b1426] shadow-xl" aria-label="Filtros de auditoría" onSubmit={submit}>
+    <form
+      className="panel mb-4 p-4 sm:p-6 rounded-2xl border border-slate-700/60 bg-[#0b1426] shadow-xl"
+      aria-label="Filtros de auditoría"
+      onSubmit={submit}
+    >
       <div className="flex items-center gap-2 mb-4 pb-3 border-b border-slate-800/80">
         <span className="flex h-7 w-7 items-center justify-center rounded-lg border border-slate-700 bg-slate-800/60 text-slate-300">
           <Filter size={14} />
@@ -97,26 +110,51 @@ export function SecurityAudit() {
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         <label className="text-xs font-mono font-semibold text-slate-300">
           Usuario o responsable
-          <input className="form-input font-mono mt-1 text-xs py-2 bg-[#070d1a] border-[#1e2c4a] focus:border-slate-500" value={username} maxLength={100} onChange={e => setUsername(e.target.value)} />
+          <input
+            className="form-input font-mono mt-1 text-xs py-2 bg-[#070d1a] border-[#1e2c4a] focus:border-slate-500"
+            value={username}
+            maxLength={100}
+            onChange={e => setUsername(e.target.value)}
+          />
         </label>
         <label className="text-xs font-mono font-semibold text-slate-300">
           Desde ({ticketynTimezone})
-          <input className="form-input font-mono mt-1 text-xs py-2 bg-[#070d1a] border-[#1e2c4a] focus:border-slate-500" type="datetime-local" step="1" value={from} onChange={e => setFrom(e.target.value)} />
+          <input
+            className="form-input font-mono mt-1 text-xs py-2 bg-[#070d1a] border-[#1e2c4a] focus:border-slate-500"
+            type="datetime-local"
+            step="1"
+            value={from}
+            onChange={e => setFrom(e.target.value)}
+          />
         </label>
         <label className="text-xs font-mono font-semibold text-slate-300">
           Hasta, excluido ({ticketynTimezone})
-          <input className="form-input font-mono mt-1 text-xs py-2 bg-[#070d1a] border-[#1e2c4a] focus:border-slate-500" type="datetime-local" step="1" value={to} onChange={e => setTo(e.target.value)} />
+          <input
+            className="form-input font-mono mt-1 text-xs py-2 bg-[#070d1a] border-[#1e2c4a] focus:border-slate-500"
+            type="datetime-local"
+            step="1"
+            value={to}
+            onChange={e => setTo(e.target.value)}
+          />
         </label>
         <label className="text-xs font-mono font-semibold text-slate-300">
           Tipo de evento
-          <select className="form-input font-mono mt-1 text-xs py-2 bg-[#070d1a] border-[#1e2c4a] focus:border-slate-500" value={event} onChange={e => setEvent(e.target.value)}>
+          <select
+            className="form-input font-mono mt-1 text-xs py-2 bg-[#070d1a] border-[#1e2c4a] focus:border-slate-500"
+            value={event}
+            onChange={e => setEvent(e.target.value)}
+          >
             <option value="">Todos los eventos</option>
             {data?.events.map(option => <option key={option.code} value={option.code}>{option.label}</option>)}
           </select>
         </label>
         <label className="text-xs font-mono font-semibold text-slate-300">
           Resultado
-          <select className="form-input font-mono mt-1 text-xs py-2 bg-[#070d1a] border-[#1e2c4a] focus:border-slate-500" value={result} onChange={e => setResult(e.target.value)}>
+          <select
+            className="form-input font-mono mt-1 text-xs py-2 bg-[#070d1a] border-[#1e2c4a] focus:border-slate-500"
+            value={result}
+            onChange={e => setResult(e.target.value)}
+          >
             <option value="ALL">Todos</option>
             <option value="SUCCESS">Exitoso</option>
             <option value="FAILURE">Fallido</option>
@@ -127,7 +165,11 @@ export function SecurityAudit() {
         <button className="button-primary button-primary--slate rounded-full shadow-sm font-mono text-xs px-5 py-2" disabled={loading}>
           Aplicar filtros
         </button>
-        <button className="button-secondary rounded-full shadow-xs font-mono text-xs px-4 py-2" type="button" onClick={() => { setValidation(null); setUsername(''); setEvent(''); setResult('ALL'); setFrom(''); setTo(''); clear() }}>
+        <button
+          className="button-secondary rounded-full shadow-xs font-mono text-xs px-4 py-2"
+          type="button"
+          onClick={() => { setValidation(null); setUsername(''); setEvent(''); setResult('ALL'); setFrom(''); setTo(''); clear() }}
+        >
           Limpiar filtros
         </button>
       </div>

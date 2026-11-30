@@ -39,14 +39,25 @@ export function FilterBar({ label, theme = 'blue', search, quick, primary, panel
     <div className="filter-bar-row">
       {search && <div className="filter-bar-search">{search}</div>}
       {quick}
-      {panel && <button ref={toggle} type="button" className={`button-secondary rounded-full filter-bar-toggle ${panelCount > 0 ? 'filter-bar-toggle--active' : ''}`} aria-expanded={open} aria-controls={panelId} onClick={() => setOpen(!open)}>
+      {panel && <button
+        ref={toggle}
+        type="button"
+        className={`button-secondary rounded-full filter-bar-toggle ${panelCount > 0 ? 'filter-bar-toggle--active' : ''}`}
+        aria-expanded={open}
+        aria-controls={panelId}
+        onClick={() => setOpen(!open)}
+      >
         Filtros{panelCount > 0 ? ` (${panelCount})` : ''}
         <ChevronDown size={14} className={`transition-transform duration-200 ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
       </button>}
     </div>
     {primary && <div className="filter-bar-row filter-bar-row--primary">{primary}</div>}
     {panel && <div id={panelId} role="group" aria-label="Filtros avanzados" hidden={!open} className="filter-bar-panel" onKeyDown={onPanelKey}>{panel}</div>}
-    <FilterChips items={chips} theme={theme} action={chips.length > 0 ? <button type="button" className="filter-bar-clear" onClick={onClear}>Limpiar todo</button> : undefined} />
+    <FilterChips
+      items={chips}
+      theme={theme}
+      action={chips.length > 0 ? <button type="button" className="filter-bar-clear" onClick={onClear}>Limpiar todo</button> : undefined}
+    />
   </section>
 }
 
@@ -56,7 +67,11 @@ export function FilterPanelGroup({ title, children }: { title: string; children:
 
 /** Segmentado de un solo valor (p. ej. Estado) con el color del módulo; el valor activo se anuncia con aria-pressed. */
 export function FilterSegment({ label, options, value, onChange, theme }: { label: string; options: readonly (readonly [string, string])[]; value: string; onChange: (value: string) => void; theme?: FilterBarTheme }) {
-  return <div className={`segmented-control segmented-control--soft filter-bar-segment${theme ? ` segmented-control--${theme}` : ''}`} role="group" aria-label={label}>
+  return <div
+    className={`segmented-control segmented-control--soft filter-bar-segment${theme ? ` segmented-control--${theme}` : ''}`}
+    role="group"
+    aria-label={label}
+  >
     {options.map(([option, text]) => <button key={text} type="button" className="segment-button" aria-pressed={value === option} onClick={() => onChange(option)}>{text}</button>)}
   </div>
 }

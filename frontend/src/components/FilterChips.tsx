@@ -44,7 +44,12 @@ export function FilterChips({
             {label}: {value}
           </span>
           {onRemove && (
-            <button type="button" className="-mr-1 rounded-full p-0.5 hover:bg-white/10" aria-label={`Quitar filtro ${label}: ${value}`} onClick={onRemove}>
+            <button
+              type="button"
+              className="-mr-1 rounded-full p-0.5 hover:bg-white/10"
+              aria-label={`Quitar filtro ${label}: ${value}`}
+              onClick={onRemove}
+            >
               <X size={12} aria-hidden="true" />
             </button>
           )}

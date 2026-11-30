@@ -4,7 +4,11 @@ from fastapi import APIRouter, Path, Query
 
 from ticketyn.api.crud import DBSession, get_or_404, list_items, save_item, update_item
 from ticketyn.models import ServiceType
-from ticketyn.schemas.service_type import ServiceTypeCreate, ServiceTypeResponse, ServiceTypeUpdate
+from ticketyn.schemas.service_type import (
+    ServiceTypeCreate,
+    ServiceTypeResponse,
+    ServiceTypeUpdate,
+)
 
 router = APIRouter(prefix="/api/service-types", tags=["service-types"])
 

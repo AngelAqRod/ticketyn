@@ -1,5 +1,9 @@
 import { getJson } from './client'
-import type { MyTicketsFilterParams, MyTicketsListResponse, MyTicketsSummaryResponse } from '../types/myTickets'
+import type {
+  MyTicketsFilterParams,
+  MyTicketsListResponse,
+  MyTicketsSummaryResponse,
+} from '../types/myTickets'
 
 export function getMyTickets(params: MyTicketsFilterParams = {}, signal?: AbortSignal): Promise<MyTicketsListResponse> {
   const query = new URLSearchParams()

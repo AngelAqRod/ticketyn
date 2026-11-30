@@ -6,9 +6,25 @@ from sqlalchemy.orm import Session, contains_eager
 
 from ticketyn.api.crud import save_item
 from ticketyn.api.ticket_age import age_condition
-from ticketyn.api.circuit_sector import locked_circuit, resolve_sector, validate_sector, resolve_node, validate_node
+from ticketyn.api.circuit_sector import (
+    locked_circuit,
+    resolve_sector,
+    validate_sector,
+    resolve_node,
+    validate_node,
+)
 from ticketyn.api.ticket_numbers import format_reference, locked_number_config
-from ticketyn.models import Circuit, Customer, Department, IncidentType, Sector, Ticket, Node, Responsible, TicketUpdate
+from ticketyn.models import (
+    Circuit,
+    Customer,
+    Department,
+    IncidentType,
+    Sector,
+    Ticket,
+    Node,
+    Responsible,
+    TicketUpdate,
+)
 from ticketyn.schemas.ticket import TicketListResponse, TicketResponse
 
 RELATED_MODELS = {

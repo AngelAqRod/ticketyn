@@ -191,31 +191,97 @@ def test_existing_installation_operator_gets_new_grants_without_touching_custom_
     assert role_grants(db_session, custom) == {'tickets.view'}
 
 
-def test_status_defaults_transitions_and_history(ctx):
+def move(ctx, item, status, **extra):
+    return ctx['client'].post(f"{BASE}/{item['id']}/status", json={'status': status, **extra})
+
+
+def test_assignment_drives_status_and_is_logged(ctx, db_session):
     c = ctx['client']
     item = make(ctx)
     url = f"{BASE}/{item['id']}"
-    assert item['status'] == 'REGISTERED'
-    assert c.post(f'{url}/status', json={'status': 'COMPLETED'}).status_code == 422  # skipping IN_PROGRESS
-    assert c.post(f'{url}/status', json={'status': 'REGISTERED'}).status_code == 422  # same status
-    assert c.post(f'{url}/status', json={'status': 'BOGUS'}).status_code == 422
-    for new in ('IN_PROGRESS', 'REGISTERED', 'IN_PROGRESS', 'COMPLETED', 'IN_PROGRESS', 'CANCELLED', 'REGISTERED'):
-        r = c.post(f'{url}/status', json={'status': new})
-        assert r.status_code == 200 and r.json()['status'] == new, new
-    assert c.patch(url, json={'status': 'COMPLETED'}).status_code == 422  # status only changes through its route
-    events = [e for e in c.get(url).json()['events'] if e['action'] == 'STATUS']
-    assert events[0]['detail'] == {'from': 'REGISTERED', 'to': 'IN_PROGRESS'} and len(events) == 7
+    assert item['status'] == 'REGISTERED' and item['executor'] is None and item['allowed_statuses'] == ['CANCELLED']
+    born = make(ctx, executor_id=ctx['person'])
+    assert born['status'] == 'ASSIGNED' and born['executor']['name'] == 'Solicitante sin portal'
+    assert c.post(BASE, json={**ctx['body'], 'executor_id': 999999}).status_code == 422
+    assert c.patch(url, json={'executor_id': 999999}).status_code == 422
+    assigned = c.patch(url, json={'executor_id': ctx['person']}).json()
+    assert assigned['status'] == 'ASSIGNED' and assigned['executor']['id'] == ctx['person']
+    assert [(e['action'], e['detail']) for e in assigned['events'][1:]] == [
+        ('ASSIGN', {'executor': 'Solicitante sin portal'}), ('STATUS', {'from': 'REGISTERED', 'to': 'ASSIGNED'})]
+    removed = c.patch(url, json={'executor_id': None}).json()
+    assert removed['status'] == 'REGISTERED' and removed['executor'] is None
+    assert removed['events'][-2]['detail'] == {'executor': None}
+
+
+def test_reassignment_keeps_status_and_is_blocked_when_closed_or_started(ctx):
+    c = ctx['client']
+    other = c.post('/api/responsibles', json={'name': 'Otra persona', 'department_id': ctx['tp']['department_id']}).json()['id']
+    item = make(ctx, executor_id=ctx['person'])
+    url = f"{BASE}/{item['id']}"
+    assert move(ctx, item, 'IN_PROGRESS').status_code == 200
+    assert c.patch(url, json={'executor_id': None}).status_code == 422  # return it first
+    assert c.patch(url, json={'executor_id': other}).json()['status'] == 'IN_PROGRESS'
+    for closed in ('CANCELLED',):
+        assert move(ctx, item, closed).status_code == 200
+        assert c.patch(url, json={'executor_id': ctx['person']}).status_code == 422
+        assert c.patch(url, json={'executor_id': other, 'notes': 'ok'}).status_code == 200  # unchanged executor
+
+
+def test_start_return_complete_with_note_and_reopen(ctx):
+    item = make(ctx, executor_id=ctx['person'])
+    for status in ('IN_PROGRESS', 'ASSIGNED', 'IN_PROGRESS'):
+        assert move(ctx, item, status).json()['status'] == status
+    for bad in ({}, {'note': ' '}, {'note': None}):
+        assert move(ctx, item, 'COMPLETED', **bad).status_code == 422, bad
+    assert move(ctx, item, 'CANCELLED', note='sobra').status_code == 422
+    done = move(ctx, item, 'COMPLETED', note='IP asignada').json()
+    assert done['allowed_statuses'] == ['IN_PROGRESS']
+    assert done['events'][-1]['detail'] == {'from': 'IN_PROGRESS', 'to': 'COMPLETED', 'note': 'IP asignada'}
+    assert move(ctx, item, 'ASSIGNED').status_code == 422
+    reopened = move(ctx, item, 'IN_PROGRESS').json()
+    assert reopened['status'] == 'IN_PROGRESS' and 'IP asignada' in [e['detail'].get('note') for e in reopened['events']]
+
+
+def test_completing_without_starting_reopens_to_assigned(ctx):
+    item = make(ctx, executor_id=ctx['person'])
+    done = move(ctx, item, 'COMPLETED', note='Hecho').json()
+    assert done['status'] == 'COMPLETED' and done['allowed_statuses'] == ['ASSIGNED']
+    assert move(ctx, item, 'IN_PROGRESS').status_code == 422
+    assert move(ctx, item, 'ASSIGNED').json()['status'] == 'ASSIGNED'
+
+
+def test_cancel_reopens_by_executor_and_status_only_moves_through_actions(ctx):
+    c = ctx['client']
+    free, owned = make(ctx), make(ctx, executor_id=ctx['person'])
+    for bad in ('ASSIGNED', 'IN_PROGRESS', 'COMPLETED', 'REGISTERED', 'BOGUS'):
+        assert move(ctx, free, bad).status_code == 422, bad
+    for item, back in ((free, 'REGISTERED'), (owned, 'ASSIGNED')):
+        assert move(ctx, item, 'CANCELLED').json()['allowed_statuses'] == [back]
+        assert move(ctx, item, back).json()['status'] == back
+    assert c.patch(f"{BASE}/{free['id']}", json={'status': 'COMPLETED'}).status_code == 422
+    events = [e for e in c.get(f"{BASE}/{free['id']}").json()['events'] if e['action'] == 'STATUS']
     assert events[0]['actor_id'] == c.app.state.test_security_account_id and events[0]['created_at']
 
 
-def test_status_filter(ctx):
+def test_legacy_requests_without_executor_keep_a_way_forward(ctx, db_session):
+    item = make(ctx)
+    db_session.get(AdminRequest, item['id']).status = 'IN_PROGRESS'
+    db_session.commit()
+    url = f"{BASE}/{item['id']}"
+    assert ctx['client'].get(url).json()['allowed_statuses'] == ['REGISTERED', 'CANCELLED']
+    assert move(ctx, item, 'COMPLETED', note='x').status_code == 422
+    assert ctx['client'].patch(url, json={'executor_id': ctx['person']}).json()['status'] == 'IN_PROGRESS'
+    assert move(ctx, item, 'COMPLETED', note='x').status_code == 200
+
+
+def test_status_and_executor_filters(ctx):
     c = ctx['client']
-    a, b = make(ctx), make(ctx)
-    c.post(f"{BASE}/{b['id']}/status", json={'status': 'IN_PROGRESS'})
-    assert [i['id'] for i in c.get(BASE, params={'status': 'IN_PROGRESS'}).json()['items']] == [b['id']]
-    assert [i['id'] for i in c.get(BASE, params={'status': 'REGISTERED'}).json()['items']] == [a['id']]
+    a, b = make(ctx), make(ctx, executor_id=ctx['person'])
+    ids = lambda **p: [i['id'] for i in c.get(BASE, params=p).json()['items']]
+    assert ids(status='ASSIGNED') == [b['id']] and ids(status='REGISTERED') == [a['id']]
+    assert ids(executor_id=ctx['person']) == [b['id']] and ids(executor_id=2147000000) == []
     assert c.get(BASE, params={'status': 'X'}).status_code == 422
-    assert len(c.get(BASE).json()['items']) == 2
+    assert len(ids()) == 2
 
 
 def test_application_period_is_optional_informative_and_validated(ctx):
@@ -231,9 +297,8 @@ def test_application_period_is_optional_informative_and_validated(ctx):
     assert c.patch(url, json={'application_start': '2026-11-21'}).status_code == 422
     assert c.patch(url, json={'application_start': None, 'application_end': None}).json()['application_end'] is None
     # period and status are independent: completing never needs the period to finish
-    done = make(ctx, application_start='2999-01-01', application_end='2999-01-31')
-    for new in ('IN_PROGRESS', 'COMPLETED'):
-        assert c.post(f"{BASE}/{done['id']}/status", json={'status': new}).json()['status'] == new
+    done = make(ctx, application_start='2999-01-01', application_end='2999-01-31', executor_id=ctx['person'])
+    assert move(ctx, done, 'COMPLETED', note='Antes del período').json()['status'] == 'COMPLETED'
 
 
 def test_status_route_permission():

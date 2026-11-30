@@ -184,3 +184,11 @@ Este documento debe actualizarse ante cualquier cambio en las fórmulas de cálc
 El PDF interno conserva sus campos y distingue «Notas internas de activación» de «Información para el cliente». Ambas rutas siguen autenticadas con `activations.export`, descarga diferenciada y `Cache-Control: no-store`. No hay cambios en listados, XLSX ni otras familias PDF. Véase `docs/customer-activation-certificate-v0.8.0.md` para contratos y validación.
 
 - Branding: los PDF usan `build_branded_pdf`, que añade logo y nombre de la empresa al encabezado y cambia el pie a «Generado con Ticketyn»; sin configuración el diseño no cambia. Ver [Branding de documentos](catalogos-configuracion.md#branding-de-documentos).
+
+## Acta de visita técnica (PDF)
+
+`src/ticketyn/api/technical_visit_pdf.py` genera el acta con `build_branded_pdf(modular=True)`; se renderiza únicamente desde el `snapshot` guardado en la visita. El nombre de archivo se sanea (`[A-Za-z0-9._-]`) porque el prefijo de numeración es configurable. Permiso `technical_visits.export`.
+
+## Reporte general de visitas técnicas (PDF)
+
+`src/ticketyn/api/technical_visit_reports.py` (`GET /api/technical-visits/export/pdf`, `technical_visits.export`) es distinto del acta individual: usa `build_branded_pdf(modular=True, landscape_mode=True)` con `report_identification`, `modular_metric_strip` y `modern_table`, igual que el listado de tickets. Contiene título «Reporte de visitas técnicas», período, filtros aplicados (con nombres), total de visitas, clientes distintos y la tabla número, fecha, cliente, circuito, ticket y responsable técnico. Incluye todas las visitas que coinciden (no solo la página) y usa `visit_statement`, la misma consulta que el listado en pantalla. Pruebas: `tests/test_technical_visit_list.py`.

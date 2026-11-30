@@ -9,10 +9,17 @@ import { Shield } from 'lucide-react'
 
 export function ResponsibleAccess({ id, onClose, onSaved }: { id: number; onClose: () => void; onSaved: () => void }) {
   const own = useAuth()?.identity.responsible_id === id
-  const [person, setPerson] = useState<Account | null>(null), [roles, setRoles] = useState<SecurityRole[]>([])
-  const [username, setUsername] = useState(''), [role, setRole] = useState(''), [granted, setGranted] = useState(false)
-  const [password, setPassword] = useState(''), [manual, setManual] = useState(false), [temporary, setTemporary] = useState('')
-  const [error, setError] = useState<string | null>(null), [busy, setBusy] = useState(false), [notice, setNotice] = useState('')
+  const [person, setPerson] = useState<Account | null>(null),
+    [roles, setRoles] = useState<SecurityRole[]>([])
+  const [username, setUsername] = useState(''),
+    [role, setRole] = useState(''),
+    [granted, setGranted] = useState(false)
+  const [password, setPassword] = useState(''),
+    [manual, setManual] = useState(false),
+    [temporary, setTemporary] = useState('')
+  const [error, setError] = useState<string | null>(null),
+    [busy, setBusy] = useState(false),
+    [notice, setNotice] = useState('')
   const sending = useRef(false)
   useEffect(() => {
     const c = new AbortController()
@@ -75,12 +82,25 @@ export function ResponsibleAccess({ id, onClose, onSaved }: { id: number; onClos
       </div>
     )}
     {person && <form onSubmit={submit} className="grid gap-4"><fieldset disabled={busy} className="grid gap-3 sm:grid-cols-2">
-      <label className="block text-xs font-semibold text-slate-300 mb-1">Nombre de usuario<input className="form-input mt-1" required maxLength={100} value={username} autoComplete="off" onChange={e => setUsername(e.target.value)} /></label>
+      <label className="block text-xs font-semibold text-slate-300 mb-1">Nombre de usuario<input
+        className="form-input mt-1"
+        required
+        maxLength={100}
+        value={username}
+        autoComplete="off"
+        onChange={e => setUsername(e.target.value)}
+      /></label>
       <label className="block text-xs font-semibold text-slate-300 mb-1">Rol de seguridad<select className="form-input mt-1" required value={role} onChange={e => setRole(e.target.value)}><option value="">Selecciona un rol</option>{roles.map(r => <option key={r.id} value={r.id}>{r.name}</option>)}</select></label>
       <label className="flex items-center gap-2 text-sm text-slate-200"><input type="checkbox" checked={granted} disabled={!person.active && !granted} onChange={e => setGranted(e.target.checked)} />Habilitar acceso a Ticketyn</label>
       <p className="text-xs text-slate-400 font-mono">{!person.active ? 'Responsable inactivo: el acceso efectivo está bloqueado. Se conserva la autorización previa.' : person.effective_access ? 'Acceso efectivo habilitado.' : 'Acceso efectivo deshabilitado.'}</p>
       {!own && <label className="flex items-center gap-2 text-sm text-slate-200"><input type="checkbox" checked={manual} onChange={e => { setManual(e.target.checked); setPassword('') }} />Establecer contraseña temporal manualmente</label>}
-      {manual && !own && <label className="block text-xs font-semibold text-slate-300 mb-1">Contraseña temporal<input className="form-input mt-1" type="password" autoComplete="new-password" value={password} onChange={e => setPassword(e.target.value)} /></label>}
+      {manual && !own && <label className="block text-xs font-semibold text-slate-300 mb-1">Contraseña temporal<input
+        className="form-input mt-1"
+        type="password"
+        autoComplete="new-password"
+        value={password}
+        onChange={e => setPassword(e.target.value)}
+      /></label>}
       {!manual && !own && <p className="text-xs text-slate-400 font-mono">La contraseña temporal se generará de forma segura al configurar o restablecer el acceso.</p>}
     </fieldset>{own && <p className="text-xs text-slate-400 font-mono">Cambia tu propia contraseña desde <Link to="/profile" className="text-sky-400 hover:text-sky-300 underline">Mi perfil</Link> para conservar esta sesión.</p>}<div className="flex flex-wrap gap-2 pt-2 border-t border-slate-800/80"><button className="button-primary button-primary--slate rounded-full shadow-sm" disabled={busy}>{busy ? 'Guardando…' : person.account_exists ? 'Guardar acceso' : 'Configurar acceso'}</button>{person.account_exists && !own && <button type="button" className="button-secondary rounded-full shadow-xs" disabled={busy} onClick={() => void execute(true)}>Restablecer contraseña</button>}<button type="button" className="button-secondary rounded-full shadow-xs" disabled={busy} onClick={onClose}>Cerrar</button></div></form>}
     {!person && <button className="button-secondary rounded-full shadow-xs mt-3" onClick={onClose}>Cerrar</button>}

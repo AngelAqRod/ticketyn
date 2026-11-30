@@ -30,7 +30,7 @@ def get_processor(session: DBSession):
 
 
 @router.get('/requests')
-def list_requests(session: DBSession, state: Literal['PENDING','PREPARING','SENDING','ACCEPTED','FAILED','PARTIAL','UNCERTAIN','CANCELLED'] | None = None,
+def list_requests(session: DBSession, state: Literal['PENDING', 'PREPARING', 'SENDING', 'ACCEPTED', 'FAILED', 'PARTIAL', 'UNCERTAIN', 'CANCELLED'] | None = None,
                   limit: int = Query(50, ge=1, le=100), offset: int = Query(0, ge=0)):
     statement = select(MailNotificationRequest)
     if state is not None: statement = statement.where(MailNotificationRequest.state == state)

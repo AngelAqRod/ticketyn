@@ -16,6 +16,7 @@ from ticketyn.branding import load as load_branding
 from ticketyn.notifications.html import BodyBlock, render_html
 from ticketyn.schemas.mail_templates import MailTemplate, PreviewResponse
 
+
 def join_subject_elements(elements):
     """One space at block boundaries; omit blank values and preserve separators."""
     return ' '.join(value for element in elements if (value := ' '.join(element.split())))
@@ -33,7 +34,6 @@ def normalize_management_ip(value):
         return str(ipaddress.ip_address(raw))
     except ValueError:
         return str(value).strip()
-
 
 
 def validate_template(event_key: str, template: MailTemplate):

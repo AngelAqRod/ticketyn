@@ -24,7 +24,9 @@
   box-shadow: 0 0 0 3px var(--distribution-hover);
 }
 .distribution-theme input[type="checkbox"] { accent-color: var(--primary); }
-.distribution-theme .heading-emblem .seven-segment-number { color: var(--distribution-accent); }
+.distribution-theme .heading-emblem .seven-segment-number {
+  color: var(--distribution-accent);
+}
 
 .distribution-theme .page-heading .button-ghost,
 .distribution-theme .button-ghost:not(.text-red-400):not(.text-amber-400):not(.text-emerald-400) {
@@ -54,18 +56,30 @@
   --distribution-metric-accent: var(--distribution-accent);
   border-color: color-mix(in srgb, var(--distribution-metric-accent) 35%, transparent);
 }
-.distribution-theme .distribution-metric--blue { --distribution-metric-accent: var(--sidebar-light); }
-.distribution-theme .distribution-metric--cyan { --distribution-metric-accent: #22d3ee; }
-.distribution-theme .distribution-metric--green { --distribution-metric-accent: #34d399; }
-.distribution-theme .distribution-metric:hover { border-color: var(--distribution-metric-accent); }
-.distribution-theme .distribution-metric .stat-card-value { color: var(--distribution-metric-accent); }
+.distribution-theme .distribution-metric--blue {
+  --distribution-metric-accent: var(--sidebar-light);
+}
+.distribution-theme .distribution-metric--cyan {
+  --distribution-metric-accent: #22d3ee;
+}
+.distribution-theme .distribution-metric--green {
+  --distribution-metric-accent: #34d399;
+}
+.distribution-theme .distribution-metric:hover {
+  border-color: var(--distribution-metric-accent);
+}
+.distribution-theme .distribution-metric .stat-card-value {
+  color: var(--distribution-metric-accent);
+}
 .distribution-theme .pagination-current { background: var(--primary); }
 .distribution-theme .pagination-bar .pagination-control:hover:not(:disabled) {
   background: var(--distribution-hover);
   border-color: var(--distribution-accent);
 }
 
-.distribution-theme .combobox-menu { border-color: var(--primary-border) !important; }
+.distribution-theme .combobox-menu {
+  border-color: var(--primary-border) !important;
+}
 .distribution-theme .combobox-menu [aria-selected="true"] {
   color: var(--distribution-highlight) !important;
   background: var(--primary-soft) !important;
@@ -75,7 +89,9 @@
 .distribution-theme .combobox-menu .bg-\[\#1e3a6d\]:not([aria-disabled="true"]) {
   background: var(--distribution-hover) !important;
 }
-.distribution-theme .combobox-menu .text-sky-400 { color: var(--distribution-accent); }
+.distribution-theme .combobox-menu .text-sky-400 {
+  color: var(--distribution-accent);
+}
 
 .port-create-dialog { color-scheme: dark; }
 .port-create-dialog,

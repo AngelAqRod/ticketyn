@@ -12,12 +12,17 @@ import { useUrlFilters } from '../hooks/useUrlFilters'
 import { ticketFilterKeys, ticketQuery } from '../lib/ticketFilters'
 import { TicketFilters } from '../components/TicketFilters'
 import { TicketTable } from '../components/TicketTable'
-import { loadHiddenColumns, saveHiddenColumns, optionalColumns } from '../lib/ticketColumns'
+import {
+  loadHiddenColumns,
+  saveHiddenColumns,
+  optionalColumns,
+} from '../lib/ticketColumns'
 import type { OptionalColumn } from '../components/TicketTable'
 import { pageInfo, pageText, rangeText, PAGE_SIZE } from '../lib/pagination'
 
 export function Tickets() {
   const location = useLocation()
+  // El formulario pasa la referencia por el estado de navegación, no por la URL.
   const navigationState: unknown = location.state
   const createdReference = navigationState && typeof navigationState === 'object'
     && 'createdReference' in navigationState && typeof navigationState.createdReference === 'string'
@@ -26,6 +31,7 @@ export function Tickets() {
   const rawOffset = Number(params.get('offset') ?? 0)
   const offset = Number.isInteger(rawOffset) && rawOffset >= 0 ? rawOffset : 0
   const { query, error: filterError } = ticketQuery(params)
+  // Al paginar, se conserva el nuevo offset; al cambiar filtros, se vuelve al inicio.
   const setOffset = (value: number) => change({ offset: value ? String(value) : '' }, false)
   const [refresh, setRefresh] = useState(0)
   const { loading, tickets, total: apiTotal, error } = useTickets(offset, refresh, query, filterError)
@@ -34,6 +40,7 @@ export function Tickets() {
   const info = pageInfo(offset, tickets.length, total)
   // Una página fuera de rango (p. ej. tras cambiar filtros o borrar registros) salta a la última existente.
   useEffect(() => { if (!loading && !error && apiTotal !== null && tickets.length === 0 && offset > 0) setOffset(apiTotal ? info.lastOffset : 0) }, [loading, error, apiTotal, tickets.length, offset]) // eslint-disable-line react-hooks/exhaustive-deps
+  // Las columnas visibles son una preferencia del navegador, no un filtro del listado.
   const [hidden, setHidden] = useState<OptionalColumn[]>(loadHiddenColumns)
   function toggleColumn(column: OptionalColumn) {
     const next = hidden.includes(column) ? hidden.filter((item) => item !== column) : [...hidden, column]
@@ -44,6 +51,7 @@ export function Tickets() {
   async function exportTickets(format: 'pdf' | 'xlsx') {
     if (exporting || filterError) return
     setExporting(true); setExportError(null)
+    // La exportación conserva los filtros, pero incluye todas las coincidencias.
     try { await downloadTickets(format, query) } catch (failure) { setExportError(failure instanceof Error ? failure.message : 'No se pudo exportar el listado.') } finally { setExporting(false) }
   }
   return <>
@@ -64,12 +72,22 @@ export function Tickets() {
             <RefreshCw size={14} aria-hidden="true" />Actualizar
           </button>
           <Can permission="tickets.export">
-            <button type="button" className="button-secondary rounded-full shadow-xs" disabled={exporting || Boolean(filterError)} onClick={() => exportTickets('pdf')}>
+            <button
+              type="button"
+              className="button-secondary rounded-full shadow-xs"
+              disabled={exporting || Boolean(filterError)}
+              onClick={() => exportTickets('pdf')}
+            >
               <FileText size={14} aria-hidden="true" />Exportar PDF
             </button>
           </Can>
           <Can permission="tickets.export">
-            <button type="button" className="button-secondary rounded-full shadow-xs" disabled={exporting || Boolean(filterError)} onClick={() => exportTickets('xlsx')}>
+            <button
+              type="button"
+              className="button-secondary rounded-full shadow-xs"
+              disabled={exporting || Boolean(filterError)}
+              onClick={() => exportTickets('xlsx')}
+            >
               <FileSpreadsheet size={14} aria-hidden="true" />Exportar Excel
             </button>
           </Can>
@@ -97,6 +115,13 @@ export function Tickets() {
       </span>
     </div>
     {loading || error || tickets.length === 0 ? <RequestState loading={loading} error={error} empty={tickets.length === 0} onRetry={() => setRefresh(refresh + 1)} /> : <TicketTable tickets={tickets} hidden={hidden} />}
-    <PaginationBar page={Math.floor(offset / 50) + 1} info={<p className="text-sm">{!loading && !error ? pageText(info) : `Página ${info.page}`}</p>} previousDisabled={offset === 0 || loading} nextDisabled={loading || Boolean(error) || (apiTotal === null ? tickets.length < PAGE_SIZE : offset + tickets.length >= apiTotal)} onPrevious={() => setOffset(Math.max(0, offset - 50))} onNext={() => setOffset(offset + 50)} />
+    <PaginationBar
+      page={Math.floor(offset / 50) + 1}
+      info={<p className="text-sm">{!loading && !error ? pageText(info) : `Página ${info.page}`}</p>}
+      previousDisabled={offset === 0 || loading}
+      nextDisabled={loading || Boolean(error) || (apiTotal === null ? tickets.length < PAGE_SIZE : offset + tickets.length >= apiTotal)}
+      onPrevious={() => setOffset(Math.max(0, offset - 50))}
+      onNext={() => setOffset(offset + 50)}
+    />
   </>
 }

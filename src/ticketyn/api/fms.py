@@ -1,18 +1,49 @@
-from ticketyn.api.activation_reports import ActivationReportOptions, activation_report_response
+from ticketyn.api.activation_reports import (
+    ActivationReportOptions,
+    activation_report_response,
+)
 from ticketyn.api.fms_exports import stream_export
-from ticketyn.schemas.fms_export import OperationExportFilters, CapacityExportFilters, LifecycleExportFilters
+from ticketyn.schemas.fms_export import (
+    ActivationExportFilters,
+    CapacityExportFilters,
+    LifecycleExportFilters,
+)
 from typing import Annotated, Literal
 from pydantic import AwareDatetime
 from fastapi import Request, APIRouter, HTTPException, Path, Query
 from sqlalchemy import func, select
 from ticketyn.api.crud import DBSession, get_or_404, list_items, save_item, update_item
-from ticketyn.api.fms_data import create_operation, locked_activation_config, operation_query, validate_active
+from ticketyn.api.fms_data import (
+    create_operation,
+    locked_activation_config,
+    operation_query,
+    validate_active,
+)
 from ticketyn.api.ticket_numbers import format_reference
 from ticketyn.models import Circuit, Responsible
-from ticketyn.models.fms import Activation, ActivationIntervention, CapacityChange, CircuitLifecycleOperation, DeactivationReason
-from ticketyn.schemas.fms import ActivationCreate, ActivationResponse, CapacityChangeCreate, CapacityChangeResponse, LifecycleCreate, LifecycleResponse, InterventionCreate, InterventionResponse, CircuitOperationalDetail
+from ticketyn.models.fms import (
+    Activation,
+    ActivationIntervention,
+    CapacityChange,
+    CircuitLifecycleOperation,
+    DeactivationReason,
+)
+from ticketyn.schemas.fms import (
+    ActivationCreate,
+    ActivationResponse,
+    CapacityChangeCreate,
+    CapacityChangeResponse,
+    LifecycleCreate,
+    LifecycleResponse,
+    InterventionCreate,
+    InterventionResponse,
+    CircuitOperationalDetail,
+)
 from ticketyn.schemas.escalation import ReasonCreate, ReasonUpdate, ReasonResponse
-from ticketyn.schemas.ticket_number_config import TicketNumberConfigResponse, TicketNumberConfigUpdate
+from ticketyn.schemas.ticket_number_config import (
+    TicketNumberConfigResponse,
+    TicketNumberConfigUpdate,
+)
 
 router = APIRouter(prefix='/api', tags=['fms'])
 Id = Annotated[int, Path(gt=0)]
@@ -21,10 +52,10 @@ Limit = Annotated[int, Query(ge=1, le=200)]
 Offset = Annotated[int, Query(ge=0)]
 
 
-def list_operations(session, model, circuit_id, customer_id, from_at, to_at, operation_type, limit, offset):
+def list_operations(session, model, circuit_id, customer_id, from_at, to_at, operation_type, limit, offset, *, sector_id=None):
     if from_at and to_at and from_at >= to_at:
         raise HTTPException(422, 'El inicio del período debe ser anterior al final')
-    return list(session.scalars(operation_query(model, circuit_id=circuit_id, customer_id=customer_id, from_at=from_at, to_at=to_at, operation_type=operation_type).limit(limit).offset(offset)))
+    return list(session.scalars(operation_query(model, circuit_id=circuit_id, customer_id=customer_id, from_at=from_at, to_at=to_at, operation_type=operation_type, sector_id=sector_id).limit(limit).offset(offset)))
 
 
 @router.post('/activations', response_model=ActivationResponse, status_code=201)
@@ -33,12 +64,12 @@ def create_activation(payload: ActivationCreate, session: DBSession):
 
 
 @router.get('/activations', response_model=list[ActivationResponse])
-def activations(session: DBSession, circuit_id: FilterId = None, customer_id: FilterId = None, from_at: AwareDatetime | None = None, to_at: AwareDatetime | None = None, limit: Limit = 50, offset: Offset = 0):
-    return list_operations(session, Activation, circuit_id, customer_id, from_at, to_at, None, limit, offset)
+def activations(session: DBSession, circuit_id: FilterId = None, customer_id: FilterId = None, from_at: AwareDatetime | None = None, to_at: AwareDatetime | None = None, limit: Limit = 50, offset: Offset = 0, sector_id: FilterId = None):
+    return list_operations(session, Activation, circuit_id, customer_id, from_at, to_at, None, limit, offset, sector_id=sector_id)
 
 
 @router.get('/activations/export/{format}')
-def export_activations(session: DBSession, format: Literal['pdf', 'xlsx'], filters: Annotated[OperationExportFilters, Query()]):
+def export_activations(session: DBSession, format: Literal['pdf', 'xlsx'], filters: Annotated[ActivationExportFilters, Query()]):
     return stream_export(session, Activation, 'activations', format, filters)
 
 

@@ -1,0 +1,1 @@
+function e(e,t,n,r=50){let i=Math.max(1,Math.ceil(n/r));return{page:Math.floor(e/r)+1,pages:i,total:n,first:t?e+1:0,last:t?e+t:0,lastOffset:(i-1)*r}}var t=({first:e,last:t,total:n})=>n===0?`Mostrando 0 de 0`:`Mostrando ${e}–${t} de ${n}`,n=e=>e.total===0?`Mostrando 0 de 0`:`Página ${e.page} de ${e.pages} · Registros ${e.first}–${e.last} de ${e.total}`;export{n,t as r,e as t};

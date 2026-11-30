@@ -1,5 +1,10 @@
 import { useEffect, useId, useState } from 'react'
-import { getDeviceTemplate, listDeviceTemplates, type DeviceTemplate, type TemplatePreview } from '../api/deviceTemplates'
+import {
+  getDeviceTemplate,
+  listDeviceTemplates,
+  type DeviceTemplate,
+  type TemplatePreview,
+} from '../api/deviceTemplates'
 import { FormField } from './FormField'
 import { SearchableSelect } from './SearchableSelect'
 import { FeedbackMessage } from './FeedbackMessage'
@@ -24,8 +29,11 @@ export function DeviceTemplateChoice({ value, onChange, disabled = false }: {
   value: TemplateChoice; onChange: (value: TemplateChoice) => void; disabled?: boolean
 }) {
   const id = useId()
-  const [rows, setRows] = useState<DeviceTemplate[]>([]), [preview, setPreview] = useState<DeviceTemplate | null>(null)
-  const [error, setError] = useState(''), [loading, setLoading] = useState(false), [retry, setRetry] = useState(0)
+  const [rows, setRows] = useState<DeviceTemplate[]>([]),
+    [preview, setPreview] = useState<DeviceTemplate | null>(null)
+  const [error, setError] = useState(''),
+    [loading, setLoading] = useState(false),
+    [retry, setRetry] = useState(0)
   useEffect(() => {
     if (value.mode !== 'template') return
     const controller = new AbortController()
@@ -54,7 +62,12 @@ export function DeviceTemplateChoice({ value, onChange, disabled = false }: {
       {loading && <p role="status">Consultando plantilla…</p>}
       {error && <FeedbackMessage variant="error">{error}</FeedbackMessage>}
       {preview && <><TemplateGroupsPreview preview={preview} />{!preview.usable && <FeedbackMessage variant="error">Esta plantilla no está habilitada para nuevos equipos. Regulariza sus nomenclaturas en Administración.</FeedbackMessage>}</>}
-      <button type="button" className="button-secondary" disabled={loading} onClick={() => { onChange({ ...value, template_token: undefined }); setRetry(n => n + 1) }}>Volver a comprobar</button>
+      <button
+        type="button"
+        className="button-secondary"
+        disabled={loading}
+        onClick={() => { onChange({ ...value, template_token: undefined }); setRetry(n => n + 1) }}
+      >Volver a comprobar</button>
       <p className="text-xs text-slate-400">Los puertos se crean junto con el equipo. Editar una plantilla posteriormente no modifica equipos existentes.</p>
     </>}
   </fieldset>

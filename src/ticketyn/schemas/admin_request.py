@@ -1,10 +1,15 @@
 from datetime import date
 from typing import Annotated, Literal
 from pydantic import BaseModel, ConfigDict, Field, model_validator
-from ticketyn.schemas.common import InputSchema, NonEmptyString, PositiveId, ResponseSchema
+from ticketyn.schemas.common import (
+    InputSchema,
+    NonEmptyString,
+    PositiveId,
+    ResponseSchema,
+)
 
 
-Status = Literal['REGISTERED', 'IN_PROGRESS', 'COMPLETED', 'CANCELLED']
+Status = Literal['REGISTERED', 'ASSIGNED', 'IN_PROGRESS', 'COMPLETED', 'CANCELLED']
 PERIOD_ERROR = 'El fin del período no puede ser anterior a su inicio'
 
 
@@ -28,9 +33,10 @@ class AdminRequestTypeResponse(ResponseSchema):
 
 
 class AdminRequestCreate(InputSchema):
-    nullable_fields = {'customer_id', 'circuit_id', 'notes', 'application_start', 'application_end'}
+    nullable_fields = {'executor_id', 'customer_id', 'circuit_id', 'notes', 'application_start', 'application_end'}
     request_date: date
     requester_id: PositiveId
+    executor_id: PositiveId | None = None
     customer_id: PositiveId | None = None
     circuit_id: PositiveId | None = None
     type_id: PositiveId
@@ -47,9 +53,10 @@ class AdminRequestCreate(InputSchema):
 
 
 class AdminRequestPatch(InputSchema):
-    nullable_fields = {'customer_id', 'circuit_id', 'notes', 'application_start', 'application_end'}
+    nullable_fields = {'executor_id', 'customer_id', 'circuit_id', 'notes', 'application_start', 'application_end'}
     request_date: date | None = None
     requester_id: PositiveId | None = None
+    executor_id: PositiveId | None = None
     customer_id: PositiveId | None = None
     circuit_id: PositiveId | None = None
     type_id: PositiveId | None = None
@@ -61,6 +68,13 @@ class AdminRequestPatch(InputSchema):
 
 class AdminRequestStatusChange(InputSchema):
     status: Status
+    note: NonEmptyString | None = Field(default=None, max_length=50000)
+
+    @model_validator(mode='after')
+    def completion_note(self):
+        if (self.status == 'COMPLETED') != (self.note is not None):
+            raise ValueError('La nota es obligatoria al completar y solo se admite en ese paso')
+        return self
 
 
 class AdminRequestFilters(BaseModel):
@@ -69,6 +83,7 @@ class AdminRequestFilters(BaseModel):
     date_to: date | None = None
     requester_id: PositiveId | None = None
     type_id: PositiveId | None = None
+    executor_id: PositiveId | None = None
     customer_id: PositiveId | None = None
     circuit_id: PositiveId | None = None
     status: Status | None = None

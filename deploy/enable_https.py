@@ -13,6 +13,7 @@ import shlex
 import subprocess
 import sys
 import tempfile
+import time
 from pathlib import Path
 
 CONF = Path('/etc/nginx/conf.d/ticketyn-https.conf')
@@ -225,11 +226,18 @@ def reload_nginx(runner):
     runner(['systemctl', 'reload', 'nginx'])
 
 
-def probe(domain, runner):
+def probe(domain, runner, attempts=10, delay=0.5):
     """HTTPS must answer, and the loopback HTTP path used by the updater must keep answering."""
     target = ['https://127.0.0.1/health'] if is_ipv4(domain) else ['--resolve', f'{domain}:443:127.0.0.1', f'https://{domain}/health']
-    https = runner(['curl', '-ksS', '--max-time', '5', *target])
-    local = runner(['curl', '-sS', '--max-time', '5', 'http://127.0.0.1/health'])
+    for attempt in range(attempts):
+        try:
+            https = runner(['curl', '-ksS', '--max-time', '5', *target])
+            local = runner(['curl', '-sS', '--max-time', '5', 'http://127.0.0.1/health'])
+            break
+        except subprocess.CalledProcessError:
+            if attempt == attempts - 1:
+                raise
+            time.sleep(delay)  # `systemctl reload` returns before Nginx has opened the new listeners
     if '"ok"' not in https or '"ok"' not in local:
         raise HttpsError('La verificación de /health falló.')
 

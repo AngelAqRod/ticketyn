@@ -1,6 +1,7 @@
 export interface AdminRequestInput {
   request_date: string
   requester_id: number
+  executor_id: number | null
   customer_id: number | null
   circuit_id: number | null
   type_id: number
@@ -11,15 +12,13 @@ export interface AdminRequestInput {
 }
 export interface LinkedRecord { id: number; reference: string; title: string; date: string; link_id?: number }
 export type LinkKind = 'ticket' | 'internal_ticket' | 'change'
-export type AdminRequestStatus = 'REGISTERED' | 'IN_PROGRESS' | 'COMPLETED' | 'CANCELLED'
-export const statusLabels: Record<AdminRequestStatus, string> = { REGISTERED: 'Registrada', IN_PROGRESS: 'En ejecución', COMPLETED: 'Completada', CANCELLED: 'Cancelada' }
-// Mirrors TRANSITIONS in src/ticketyn/api/admin_requests.py; the backend is the authority.
-export const statusTransitions: Record<AdminRequestStatus, AdminRequestStatus[]> = {
-  REGISTERED: ['IN_PROGRESS', 'CANCELLED'], IN_PROGRESS: ['REGISTERED', 'COMPLETED', 'CANCELLED'], COMPLETED: ['REGISTERED', 'IN_PROGRESS'], CANCELLED: ['REGISTERED', 'IN_PROGRESS'],
-}
+export type AdminRequestStatus = 'REGISTERED' | 'ASSIGNED' | 'IN_PROGRESS' | 'COMPLETED' | 'CANCELLED'
+export const statusLabels: Record<AdminRequestStatus, string> = { REGISTERED: 'Registrada', ASSIGNED: 'Asignada', IN_PROGRESS: 'En ejecución', COMPLETED: 'Completada', CANCELLED: 'Cancelada' }
 export interface AdminRequest extends AdminRequestInput {
   id: number
   status: AdminRequestStatus
+  allowed_statuses: AdminRequestStatus[]
+  executor: { id: number; name: string } | null
   reference: string
   created_at: string
   updated_at: string

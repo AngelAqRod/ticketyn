@@ -1,5 +1,10 @@
 import { getJson, postJson, patchJson } from './client'
-import type { Escalation, EscalationInput, EscalationSummary, EscalationTicket } from '../types/escalation'
+import type {
+  Escalation,
+  EscalationInput,
+  EscalationSummary,
+  EscalationTicket,
+} from '../types/escalation'
 export async function listEscalations(id: number, signal?: AbortSignal, scope = 'tickets') {
   const items: Escalation[] = []
   for (let offset = 0; ; offset += 200) {

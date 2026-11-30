@@ -1,6 +1,20 @@
-import { ApiError, getJson, getJsonWithTotal, patchJson, postJson, downloadFile } from './client'
+import {
+  ApiError,
+  getJson,
+  getJsonWithTotal,
+  patchJson,
+  postJson,
+  downloadFile,
+} from './client'
 import { authHeaders, expiredSession } from '../auth/session'
-import type { InstallationOrder, InstallationOrderInput, InstallationRequest, InstallationSummary, InstallationDocument, ReceptionFilters } from '../types/installationOrders'
+import type {
+  InstallationOrder,
+  InstallationOrderInput,
+  InstallationRequest,
+  InstallationSummary,
+  InstallationDocument,
+  ReceptionFilters,
+} from '../types/installationOrders'
 import type { CircuitInput } from '../types/catalog'
 export const ordersPath = '/api/installation-orders'
 export const requestsPath = '/api/installation-requests'

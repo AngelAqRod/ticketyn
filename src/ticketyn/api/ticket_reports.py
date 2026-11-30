@@ -15,11 +15,39 @@ from starlette.background import BackgroundTask
 
 from ticketyn.api.crud import DBSession
 from ticketyn.api.escalation_data import list_escalations
-from ticketyn.api.documents import build_branded_pdf, duration_text, fonts, modern_table, paragraph, section, MUTED, BLUE, PURPLE, EMERALD, AMBER, CYAN, MODULAR_WIDTH, MODULAR_HEIGHT, ModularHeading, identification, metadata_modules, timeline_entry
+from ticketyn.api.documents import (
+    build_branded_pdf,
+    duration_text,
+    fonts,
+    modern_table,
+    paragraph,
+    section,
+    MUTED,
+    BLUE,
+    PURPLE,
+    EMERALD,
+    AMBER,
+    CYAN,
+    MODULAR_WIDTH,
+    MODULAR_HEIGHT,
+    ModularHeading,
+    identification,
+    metadata_modules,
+    timeline_entry,
+)
 from ticketyn.api.reports import read_snapshot
 from ticketyn.api.ticket_data import get_ticket
 from ticketyn.api.ticket_update_data import list_updates
-from ticketyn.models import Circuit, Customer, Ticket, TicketUpdate, InternalTicket, Sector, Node, Provider
+from ticketyn.models import (
+    Circuit,
+    Customer,
+    Ticket,
+    TicketUpdate,
+    InternalTicket,
+    Sector,
+    Node,
+    Provider,
+)
 from ticketyn.schemas.report import ReportFilters
 
 router = APIRouter(prefix='/api/tickets', tags=['ticket-reports'])

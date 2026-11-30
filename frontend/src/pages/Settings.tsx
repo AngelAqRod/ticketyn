@@ -10,14 +10,15 @@ import { FormField } from '../components/FormField'
 import { getTicketNumberConfig, updateTicketNumberConfig } from '../api/settings'
 import { ReceptionFiltersSettings } from '../components/ReceptionFiltersSettings'
 import { BrandingSettings } from '../components/BrandingSettings'
+import { TechnicalVisitNumbering } from '../components/TechnicalVisitNumbering'
 import { SideNavLayout, type SideNavGroup } from '../components/SideNavLayout'
 import type { TicketNumberConfig, TicketNumberChanges } from '../types/settings'
 
-type Section = 'tickets' | 'admin-requests' | 'changes' | 'internals' | 'activations' | 'reception' | 'branding'
+type Section = 'tickets' | 'admin-requests' | 'changes' | 'internals' | 'activations' | 'technical-visits' | 'reception' | 'branding'
 
 export function Settings() {
   const access = usePermissions()
-  const numbering: [Section, string, string][] = [['tickets', 'Tickets', 'settings.ticket_number.view'], ['changes', 'Cambios', 'settings.change_number.view'], ['admin-requests', 'Solicitudes administrativas', 'settings.admin_request_number.view'], ['internals', 'Tickets internos', 'settings.internal_ticket_number.view'], ['activations', 'Activaciones', 'settings.activation_number.view']]
+  const numbering: [Section, string, string][] = [['tickets', 'Tickets', 'settings.ticket_number.view'], ['changes', 'Cambios', 'settings.change_number.view'], ['admin-requests', 'Solicitudes administrativas', 'settings.admin_request_number.view'], ['internals', 'Tickets internos', 'settings.internal_ticket_number.view'], ['activations', 'Activaciones', 'settings.activation_number.view'], ['technical-visits', 'Visitas técnicas', 'settings.technical_visit_number.view']]
   const all: SideNavGroup<Section>[] = [
     { label: 'Numeración', items: numbering.filter(([, , permission]) => access.can(permission)).map(([id, label]) => ({ id, label })) },
     { label: 'Identidad', items: access.can('settings.branding.view') ? [{ id: 'branding', label: 'Branding de documentos' }] : [] },
@@ -30,7 +31,7 @@ export function Settings() {
     <div className="noc-settings space-y-5">
       <PageHeading
         title="Configuración"
-        description="Numeración de tickets, cambios, solicitudes administrativas, incidencias internas y activaciones, filtros de recepción de correo e identidad de la empresa en PDF y correos."
+        description="Numeración de tickets, cambios, solicitudes administrativas, incidencias internas, activaciones y visitas técnicas, filtros de recepción de correo e identidad de la empresa en PDF y correos."
         telemetry={
           <span className="heading-telemetry">
             <span>Módulo:</span>
@@ -48,6 +49,7 @@ export function Settings() {
           {section === 'admin-requests' && <NumberingSettings adminRequest />}
           {section === 'internals' && <NumberingSettings internal />}
           {section === 'activations' && <NumberingSettings activation />}
+          {section === 'technical-visits' && <TechnicalVisitNumbering />}
           {section === 'reception' && <ReceptionFiltersSettings />}
           {section === 'branding' && <BrandingSettings />}
         </section>
@@ -110,7 +112,14 @@ function NumberingSettings({ activation = false, internal = false, changeControl
   }
   return <>
     {loading ? <RequestState loading loadingText="Cargando configuración..." /> : !config ? <RequestState error={error} errorTitle="" onRetry={() => setRetry(retry + 1)} /> : <div className="grid gap-5 xl:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
-      <form className="form-surface noc-panel p-6 rounded-2xl bg-[#0b1426] border border-slate-700/60 shadow-xl" aria-label={adminRequest ? "Numeración de solicitudes administrativas" : changeControl ? "Numeración de cambios" : internal ? "Numeración de tickets internos" : activation ? "Numeración de activaciones" : "Numeración de tickets"} onSubmit={submit} noValidate aria-busy={saving} aria-describedby={error ? (adminRequest ? "admin-request-number-settings-error" : changeControl ? "change-number-settings-error" : internal ? "internal-number-settings-error" : activation ? "activation-number-settings-error" : "number-settings-error") : undefined}>
+      <form
+        className="form-surface noc-panel p-6 rounded-2xl bg-[#0b1426] border border-slate-700/60 shadow-xl"
+        aria-label={adminRequest ? "Numeración de solicitudes administrativas" : changeControl ? "Numeración de cambios" : internal ? "Numeración de tickets internos" : activation ? "Numeración de activaciones" : "Numeración de tickets"}
+        onSubmit={submit}
+        noValidate
+        aria-busy={saving}
+        aria-describedby={error ? (adminRequest ? "admin-request-number-settings-error" : changeControl ? "change-number-settings-error" : internal ? "internal-number-settings-error" : activation ? "activation-number-settings-error" : "number-settings-error") : undefined}
+      >
         <div className="flex items-center gap-2 border-b border-slate-700/60 pb-2.5 mb-4">
           <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-slate-800/80 border border-slate-700/80 text-slate-300 text-xs" aria-hidden="true">
             <Hash size={13} />
@@ -120,13 +129,65 @@ function NumberingSettings({ activation = false, internal = false, changeControl
           </h2>
         </div>
         <fieldset disabled={saving||!editable} className="grid gap-4 sm:grid-cols-2"><legend className="sr-only">Formato de referencia</legend>
-          <FormField describedBy={error ? (adminRequest ? "admin-request-number-settings-error" : changeControl ? "change-number-settings-error" : internal ? "internal-number-settings-error" : activation ? "activation-number-settings-error" : "number-settings-error") : undefined} invalid={apiInvalidFields.includes("prefix")} id={adminRequest ? "admin-request-number-prefix" : changeControl ? "change-number-prefix" : internal ? "internal-number-prefix" : activation ? "activation-number-prefix" : "number-prefix"} label="Prefijo"><input id={adminRequest ? "admin-request-number-prefix" : changeControl ? "change-number-prefix" : internal ? "internal-number-prefix" : activation ? "activation-number-prefix" : "number-prefix"} className="form-input font-mono" value={prefix} onChange={(event) => { setPrefix(event.target.value); setSuccess(false) }} /></FormField>
-          <FormField describedBy={error ? (adminRequest ? "admin-request-number-settings-error" : changeControl ? "change-number-settings-error" : internal ? "internal-number-settings-error" : activation ? "activation-number-settings-error" : "number-settings-error") : undefined} invalid={apiInvalidFields.includes("separator")} id={adminRequest ? "admin-request-number-separator" : changeControl ? "change-number-separator" : internal ? "internal-number-separator" : activation ? "activation-number-separator" : "number-separator"} label="Separador"><input id={adminRequest ? "admin-request-number-separator" : changeControl ? "change-number-separator" : internal ? "internal-number-separator" : activation ? "activation-number-separator" : "number-separator"} className="form-input font-mono" value={separator} onChange={(event) => { setSeparator(event.target.value); setSuccess(false) }} /></FormField>
-          <FormField describedBy={error ? (adminRequest ? "admin-request-number-settings-error" : changeControl ? "change-number-settings-error" : internal ? "internal-number-settings-error" : activation ? "activation-number-settings-error" : "number-settings-error") : undefined} invalid={(Boolean(error) && !validNumber) || apiInvalidFields.includes("next_number")} id={adminRequest ? "admin-request-number-next" : changeControl ? "change-number-next" : internal ? "internal-number-next" : activation ? "activation-number-next" : "number-next"} label="Próximo número"><input id={adminRequest ? "admin-request-number-next" : changeControl ? "change-number-next" : internal ? "internal-number-next" : activation ? "activation-number-next" : "number-next"} type="number" min="1" max="2147483647" step="1" className="form-input font-mono" value={nextNumber} onChange={(event) => { setNextNumber(event.target.value); setSuccess(false) }} /></FormField>
-          <FormField describedBy={error ? (adminRequest ? "admin-request-number-settings-error" : changeControl ? "change-number-settings-error" : internal ? "internal-number-settings-error" : activation ? "activation-number-settings-error" : "number-settings-error") : undefined} invalid={(Boolean(error) && !validPadding) || apiInvalidFields.includes("padding")} id={adminRequest ? "admin-request-number-padding" : changeControl ? "change-number-padding" : internal ? "internal-number-padding" : activation ? "activation-number-padding" : "number-padding"} label="Longitud / Padding"><input id={adminRequest ? "admin-request-number-padding" : changeControl ? "change-number-padding" : internal ? "internal-number-padding" : activation ? "activation-number-padding" : "number-padding"} type="number" min="0" max="20" step="1" className="form-input font-mono" value={padding} onChange={(event) => { setPadding(event.target.value); setSuccess(false) }} /></FormField>
+          <FormField
+            describedBy={error ? (adminRequest ? "admin-request-number-settings-error" : changeControl ? "change-number-settings-error" : internal ? "internal-number-settings-error" : activation ? "activation-number-settings-error" : "number-settings-error") : undefined}
+            invalid={apiInvalidFields.includes("prefix")}
+            id={adminRequest ? "admin-request-number-prefix" : changeControl ? "change-number-prefix" : internal ? "internal-number-prefix" : activation ? "activation-number-prefix" : "number-prefix"}
+            label="Prefijo"
+          ><input
+            id={adminRequest ? "admin-request-number-prefix" : changeControl ? "change-number-prefix" : internal ? "internal-number-prefix" : activation ? "activation-number-prefix" : "number-prefix"}
+            className="form-input font-mono"
+            value={prefix}
+            onChange={(event) => { setPrefix(event.target.value); setSuccess(false) }}
+          /></FormField>
+          <FormField
+            describedBy={error ? (adminRequest ? "admin-request-number-settings-error" : changeControl ? "change-number-settings-error" : internal ? "internal-number-settings-error" : activation ? "activation-number-settings-error" : "number-settings-error") : undefined}
+            invalid={apiInvalidFields.includes("separator")}
+            id={adminRequest ? "admin-request-number-separator" : changeControl ? "change-number-separator" : internal ? "internal-number-separator" : activation ? "activation-number-separator" : "number-separator"}
+            label="Separador"
+          ><input
+            id={adminRequest ? "admin-request-number-separator" : changeControl ? "change-number-separator" : internal ? "internal-number-separator" : activation ? "activation-number-separator" : "number-separator"}
+            className="form-input font-mono"
+            value={separator}
+            onChange={(event) => { setSeparator(event.target.value); setSuccess(false) }}
+          /></FormField>
+          <FormField
+            describedBy={error ? (adminRequest ? "admin-request-number-settings-error" : changeControl ? "change-number-settings-error" : internal ? "internal-number-settings-error" : activation ? "activation-number-settings-error" : "number-settings-error") : undefined}
+            invalid={(Boolean(error) && !validNumber) || apiInvalidFields.includes("next_number")}
+            id={adminRequest ? "admin-request-number-next" : changeControl ? "change-number-next" : internal ? "internal-number-next" : activation ? "activation-number-next" : "number-next"}
+            label="Próximo número"
+          ><input
+            id={adminRequest ? "admin-request-number-next" : changeControl ? "change-number-next" : internal ? "internal-number-next" : activation ? "activation-number-next" : "number-next"}
+            type="number"
+            min="1"
+            max="2147483647"
+            step="1"
+            className="form-input font-mono"
+            value={nextNumber}
+            onChange={(event) => { setNextNumber(event.target.value); setSuccess(false) }}
+          /></FormField>
+          <FormField
+            describedBy={error ? (adminRequest ? "admin-request-number-settings-error" : changeControl ? "change-number-settings-error" : internal ? "internal-number-settings-error" : activation ? "activation-number-settings-error" : "number-settings-error") : undefined}
+            invalid={(Boolean(error) && !validPadding) || apiInvalidFields.includes("padding")}
+            id={adminRequest ? "admin-request-number-padding" : changeControl ? "change-number-padding" : internal ? "internal-number-padding" : activation ? "activation-number-padding" : "number-padding"}
+            label="Longitud / Padding"
+          ><input
+            id={adminRequest ? "admin-request-number-padding" : changeControl ? "change-number-padding" : internal ? "internal-number-padding" : activation ? "activation-number-padding" : "number-padding"}
+            type="number"
+            min="0"
+            max="20"
+            step="1"
+            className="form-input font-mono"
+            value={padding}
+            onChange={(event) => { setPadding(event.target.value); setSuccess(false) }}
+          /></FormField>
         </fieldset>
         <p className="mt-3 text-xs leading-5 text-slate-400 font-mono">Prefijo y separador pueden estar vacíos. El separador admite varios caracteres. Padding agrega ceros a la izquierda sin recortar el número.</p>
-        {error && <FeedbackMessage id={adminRequest ? "admin-request-number-settings-error" : changeControl ? "change-number-settings-error" : internal ? "internal-number-settings-error" : activation ? "activation-number-settings-error" : "number-settings-error"} variant="error" className="mt-4">{error}</FeedbackMessage>}
+        {error && <FeedbackMessage
+          id={adminRequest ? "admin-request-number-settings-error" : changeControl ? "change-number-settings-error" : internal ? "internal-number-settings-error" : activation ? "activation-number-settings-error" : "number-settings-error"}
+          variant="error"
+          className="mt-4"
+        >{error}</FeedbackMessage>}
         {success && <FeedbackMessage variant="success" className="mt-4">Configuración guardada correctamente.</FeedbackMessage>}
         {editable&&<div className="mt-5 flex justify-end border-t border-slate-700/60 pt-4"><button type="submit" className="button-primary button-primary--slate rounded-full shadow-sm" disabled={saving}><Save size={15} aria-hidden="true" />{saving ? 'Guardando...' : 'Guardar cambios'}</button></div>}
       </form>
@@ -135,7 +196,11 @@ function NumberingSettings({ activation = false, internal = false, changeControl
           <span className="flex h-2 w-2 rounded-full bg-slate-400 shadow-[0_0_8px_rgba(148,163,184,0.6)]" aria-hidden="true" />
           <p className="text-xs font-bold font-mono tracking-wider text-slate-300 uppercase">Próxima referencia · Vista previa</p>
         </div>
-        <output className="my-5 block break-all font-mono text-3xl font-bold text-white tracking-wider" style={{ textShadow: '0 0 20px rgba(148, 163, 184, 0.35)' }} aria-label={internal ? "Próxima referencia de ticket interno" : activation ? "Próxima referencia de activación" : "Próxima referencia"}>{preview}</output>
+        <output
+          className="my-5 block break-all font-mono text-3xl font-bold text-white tracking-wider"
+          style={{ textShadow: '0 0 20px rgba(148, 163, 184, 0.35)' }}
+          aria-label={internal ? "Próxima referencia de ticket interno" : activation ? "Próxima referencia de activación" : "Próxima referencia"}
+        >{preview}</output>
         <p className="border-t border-slate-700/60 pt-4 text-xs leading-relaxed text-slate-300">Los cambios afectan únicamente a {adminRequest ? "las solicitudes administrativas" : internal ? "los tickets internos" : activation ? "las activaciones" : "los tickets"} creados posteriormente.</p>
         <p className="mt-2 text-xs leading-relaxed text-slate-400 font-mono">Las referencias existentes son inmutables. Esta vista previa no crea registros ni consume números.</p>
       </aside>

@@ -2,7 +2,14 @@ from datetime import datetime, timedelta, timezone
 from fastapi import HTTPException
 from sqlalchemy import select
 from sqlalchemy.orm import Session, lazyload, joinedload
-from ticketyn.models import Ticket, InternalTicket, TicketEscalation, InternalEscalation, Position, Responsible
+from ticketyn.models import (
+    Ticket,
+    InternalTicket,
+    TicketEscalation,
+    InternalEscalation,
+    Position,
+    Responsible,
+)
 from ticketyn.models.position import PositionEscalationDestination
 from ticketyn.models.ack import TicketEscalationAck, InternalTicketEscalationAck
 from ticketyn.schemas.recommendation import (

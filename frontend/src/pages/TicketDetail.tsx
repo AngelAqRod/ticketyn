@@ -16,6 +16,7 @@ import { TicketForm } from '../components/TicketForm'
 import { TicketReportDownload } from '../components/TicketReportDownload'
 import { TicketQuickClose } from '../components/TicketQuickClose'
 import { TicketFollowUp } from '../components/TicketFollowUp'
+import { TechnicalVisits } from '../components/TechnicalVisits'
 
 export function TicketDetail({ edit = false }: { edit?: boolean }) {
   const { id } = useParams()
@@ -251,6 +252,7 @@ export function TicketDetail({ edit = false }: { edit?: boolean }) {
         <RelatedInternalTicket id={ticket.internal_ticket_id} />
         <TicketEscalations ticketId={ticket.id} ticketStatus={ticket.status} onTicketStatusChange={() => setRetry(value => value + 1)} />
         <TicketFollowUp key={`${ticket.id}:${ticket.updated_at}`} ticketId={ticket.id} />
+        <Can permission="technical_visits.view"><TechnicalVisits ticketId={ticket.id} /></Can>
       </div>
     </div>
   )

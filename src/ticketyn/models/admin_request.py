@@ -1,6 +1,19 @@
 """Administrative requests: an operational log that may point at existing records."""
 from datetime import date, datetime
-from sqlalchemy import CheckConstraint, Date, DateTime, ForeignKey, Identity, Index, JSON, String, Text, UniqueConstraint, func, text
+from sqlalchemy import (
+    CheckConstraint,
+    Date,
+    DateTime,
+    ForeignKey,
+    Identity,
+    Index,
+    JSON,
+    String,
+    Text,
+    UniqueConstraint,
+    func,
+    text,
+)
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from ticketyn.db.base import Base
 from ticketyn.models.common import CommonFields
@@ -27,7 +40,7 @@ class AdminRequestNumberConfig(Base):
 
 class AdminRequest(Base):
     __tablename__ = 'admin_requests'
-    __table_args__ = (CheckConstraint("status IN ('REGISTERED','IN_PROGRESS','COMPLETED','CANCELLED')", name='status_valid'),
+    __table_args__ = (CheckConstraint("status IN ('REGISTERED','ASSIGNED','IN_PROGRESS','COMPLETED','CANCELLED')", name='status_valid'),
                       CheckConstraint('application_start IS NULL OR application_end IS NULL OR application_end >= application_start', name='period_valid'))
     id: Mapped[int] = mapped_column(Identity(), primary_key=True)
     ticket_number: Mapped[int] = mapped_column(unique=True)
@@ -38,6 +51,7 @@ class AdminRequest(Base):
     circuit_id: Mapped[int | None] = mapped_column(ForeignKey('circuits.id'), index=True)
     type_id: Mapped[int] = mapped_column(ForeignKey('admin_request_types.id'), index=True)
     description: Mapped[str] = mapped_column(Text)
+    executor_id: Mapped[int | None] = mapped_column(ForeignKey('responsibles.id'), index=True)
     notes: Mapped[str | None] = mapped_column(Text)
     status: Mapped[str] = mapped_column(String(12), server_default='REGISTERED', index=True)
     application_start: Mapped[date | None] = mapped_column(Date)

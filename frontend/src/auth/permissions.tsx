@@ -41,12 +41,13 @@ export function routeAllowed(path: string, access: Access): boolean {
     if (path.endsWith('/edit')) return access.any(module+'.edit', ...(['tickets','internal_tickets'].includes(module)?[module+'.close', ...(module==='tickets'?['tickets.link']:[])]:module==='changes'?['changes.execute','changes.link']:[]))
     return access.can(module + '.view')
   }
+  if (root === 'technical-visits') return access.can('technical_visits.view')
   if (root === 'responsibles') return access.any('catalogs.responsibles.view', 'accounts.manage')
   if (root === 'security-roles') return access.can('roles.manage')
   if (root === 'security-sessions') return access.can('sessions.manage')
   if (root === 'security-audit') return access.can('audit.view')
   if (root === 'catalogs') return access.any(...catalogs.map(key => `catalogs.${key}.view`))
-  if (root === 'settings') return access.any('incoming_mail.manage', ...['ticket_number', 'internal_ticket_number', 'activation_number', 'change_number', 'admin_request_number', 'branding'].map(key => `settings.${key}.view`))
+  if (root === 'settings') return access.any('incoming_mail.manage', ...['ticket_number', 'internal_ticket_number', 'activation_number', 'change_number', 'admin_request_number', 'branding', 'technical_visit_number'].map(key => `settings.${key}.view`))
   if (root === 'mail-notifications') return access.any('mail.transport.view', 'mail.oauth.view', 'mail.events.view', 'mail.processor.view')
   if (root === 'mail-templates') return access.can('mail.templates.view')
   if (root === 'reports') return access.any(...['tickets', 'internal_tickets', 'changes'].flatMap(key => [`reports.${key}.view`, `reports.${key}.export`]))
@@ -56,7 +57,7 @@ export function routeAllowed(path: string, access: Access): boolean {
   if (root === 'distribution-devices') return access.any('distribution_devices.view', 'distribution_devices.lookup')
   return false
 }
-export const MODULE_PATHS = ['/my-tickets', '/', '/tickets', '/internal-tickets', '/changes', '/customers', '/installation-orders', '/admin-requests', '/circuits', '/activations', '/capacity-changes', '/circuit-lifecycle', '/reports', '/activation-reports', '/capacity-reports', '/lifecycle-reports', '/catalogs', '/settings', '/mail-notifications', '/mail-templates', '/responsibles', '/security-roles', '/security-sessions', '/security-audit']
+export const MODULE_PATHS = ['/my-tickets', '/', '/tickets', '/internal-tickets', '/technical-visits', '/changes', '/customers', '/installation-orders', '/admin-requests', '/circuits', '/activations', '/capacity-changes', '/circuit-lifecycle', '/reports', '/activation-reports', '/capacity-reports', '/lifecycle-reports', '/catalogs', '/settings', '/mail-notifications', '/mail-templates', '/responsibles', '/security-roles', '/security-sessions', '/security-audit']
 export function firstAllowed(access: Access, preferredHome?: string | null) {
   if (preferredHome === 'MY_TICKETS' && routeAllowed('/my-tickets', access)) return '/my-tickets'
   if (preferredHome === 'DASHBOARD' && routeAllowed('/', access)) return '/'

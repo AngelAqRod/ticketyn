@@ -16,7 +16,11 @@ export function OperationalClock() {
   }, [])
   return (
     // Sin aria-live: anunciar la hora cada segundo sería ruido; el nombre accesible describe el reloj.
-    <div role="timer" aria-label={`Hora operativa, ${ticketynTimezone}`} className="inline-flex max-w-full flex-wrap items-center gap-x-2 gap-y-0.5 rounded-full border border-[#1e2c4a] bg-[#0d172e] px-3 py-1.5 font-mono text-[11px] text-slate-400">
+    <div
+      role="timer"
+      aria-label={`Hora operativa, ${ticketynTimezone}`}
+      className="inline-flex max-w-full flex-wrap items-center gap-x-2 gap-y-0.5 rounded-full border border-[#1e2c4a] bg-[#0d172e] px-3 py-1.5 font-mono text-[11px] text-slate-400"
+    >
       <span aria-hidden="true" className="inline-flex flex-wrap items-center gap-x-2">
         <Clock3 size={13} className="text-cyan-400" />
         <span>{now ? dateFormat.format(now) : '---'}</span>

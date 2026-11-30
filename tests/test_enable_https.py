@@ -27,6 +27,20 @@ def test_nginx_error_text_reaches_the_user(tmp_path):
         https.enable('a.empresa.com', cert, key, conf=tmp_path/'n.conf', tls_dir=tmp_path/'tls', runner=lambda a, **k: runner(a) if a[0] == 'nginx' else '')
 
 
+def test_probe_waits_for_nginx_to_open_the_port_after_a_reload(monkeypatch):
+    monkeypatch.setattr(https.time, 'sleep', lambda _: None)
+    calls = []
+    def runner(args, **kwargs):
+        calls.append(args)
+        if len(calls) <= 2:
+            raise subprocess.CalledProcessError(7, args, stderr='refused')
+        return '{"status":"ok"}'
+    https.probe('172.16.99.106', runner)
+    assert len(calls) == 4
+    with pytest.raises(subprocess.CalledProcessError):
+        https.probe('172.16.99.106', lambda a, **k: (_ for _ in ()).throw(subprocess.CalledProcessError(7, a, stderr='refused')), attempts=3)
+
+
 def test_render_redirects_external_http_and_keeps_loopback_for_the_updater():
     text = https.render('ticketyn.empresa.com', '/c.pem', '/k.pem')
     assert text.count('{') == text.count('}')

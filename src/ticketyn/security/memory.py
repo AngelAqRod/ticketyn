@@ -7,8 +7,10 @@ import threading
 import time
 from dataclasses import replace
 
+
 class SessionLimit(Exception):
     pass
+
 
 @dataclass
 class LoginSession:
@@ -19,6 +21,7 @@ class LoginSession:
     ip: str
     agent: str
     idle_seconds: int = 1800
+
 
 class MemorySecurity:
     MAX_SESSIONS = 10000

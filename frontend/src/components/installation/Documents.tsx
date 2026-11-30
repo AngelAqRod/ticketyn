@@ -1,6 +1,13 @@
 import { useEffect, useState } from 'react'
-import type { InstallationDocument, InstallationEvent } from '../../types/installationOrders'
-import { downloadInstallationDocument, installationDocumentBlob, installationError } from '../../api/installationOrders'
+import type {
+  InstallationDocument,
+  InstallationEvent,
+} from '../../types/installationOrders'
+import {
+  downloadInstallationDocument,
+  installationDocumentBlob,
+  installationError,
+} from '../../api/installationOrders'
 import { formatDate } from '../../lib/format'
 import { ticketynTimezone } from '../../lib/datetime'
 import { RequestState } from '../RequestState'
@@ -19,8 +26,22 @@ export function InstallationDocuments({documents}: {documents: InstallationDocum
  if(!doc)return <p className="text-slate-400">Sin documentos adjuntos.</p>
  return <section aria-label="Documentos originales"><div className="installation-document-actions"><label className="min-w-0 flex-1">Documento<select aria-label="Documento" className="form-input" value={doc.id} onChange={e=>setSelected(Number(e.target.value))}>{documents.map(row=><option key={row.id} value={row.id}>{row.original_name} ({Math.ceil(row.size/1024)} KB)</option>)}</select></label><button type="button" className="button-secondary" onClick={()=>void download()}>Descargar original</button></div>
  <RequestState compact loading={loading} error={error}/>
- {preview && <label className="mb-3 flex items-center gap-3">Zoom<input aria-label="Zoom del documento" type="range" min="50" max="200" step="10" value={zoom} onChange={e=>setZoom(Number(e.target.value))}/><output>{zoom}%</output></label>}
- {url && preview && <div className="installation-preview">{doc.media_type==='application/pdf'?<iframe key={`${url}-${zoom}`} title={`Vista previa: ${doc.original_name}`} sandbox="allow-same-origin" src={`${url}#zoom=${zoom}`} referrerPolicy="no-referrer"/>:<img alt={`Documento original: ${doc.original_name}`} src={url} style={{width:`${zoom}%`}}/>}</div>}
+ {preview && <label className="mb-3 flex items-center gap-3">Zoom<input
+   aria-label="Zoom del documento"
+   type="range"
+   min="50"
+   max="200"
+   step="10"
+   value={zoom}
+   onChange={e=>setZoom(Number(e.target.value))}
+ /><output>{zoom}%</output></label>}
+ {url && preview && <div className="installation-preview">{doc.media_type==='application/pdf'?<iframe
+   key={`${url}-${zoom}`}
+   title={`Vista previa: ${doc.original_name}`}
+   sandbox="allow-same-origin"
+   src={`${url}#zoom=${zoom}`}
+   referrerPolicy="no-referrer"
+ />:<img alt={`Documento original: ${doc.original_name}`} src={url} style={{width:`${zoom}%`}}/>}</div>}
  {!preview && <p className="text-sm text-slate-300">Este formato solo está disponible mediante descarga autorizada.</p>}
  </section>
 }

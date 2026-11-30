@@ -1,5 +1,8 @@
 import { getJson, postJson } from './client'
-import type { TicketRecommendationsResponse, AckResponse } from '../types/recommendation'
+import type {
+  TicketRecommendationsResponse,
+  AckResponse,
+} from '../types/recommendation'
 
 export function getTicketRecommendations(ticketId: number, internal = false, signal?: AbortSignal) {
   const scope = internal ? 'internal-tickets' : 'tickets'

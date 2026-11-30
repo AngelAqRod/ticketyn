@@ -77,6 +77,22 @@ describe('detalle de tickets', () => {
     expect(link).not.toHaveAttribute('target')
     expect(mock.mock.calls.filter(([path]) => path === '/api/circuits/1')).toHaveLength(1)
   })
+  it('muestra las visitas técnicas del ticket solo con permiso de consulta y no modifica el ticket', async () => {
+    const visit = { id: 5, reference: 'VT-2026-001', ticket_id: 1, ticket_reference: 'TCK-1', circuit_id: 1, circuit_code: 'C-1.01', customer_name: 'Cliente', branch: 'Sucursal', address: null, equipment: null, visit_date: '2026-11-10', responsible: { id: 11, name: 'Técnico Uno' }, client_representative: null, description: 'Cambio de CPE', revision: 0, created_at: '2026-11-10T10:00:00Z', created_by: { id: 1, name: 'Admin' }, updated_at: null, updated_by: null }
+    const mock = mockApi(); const base = mock.getMockImplementation()!
+    mock.mockImplementation((path: string, options?: RequestInit) => path === '/api/tickets/1/technical-visits?limit=200' ? Promise.resolve(jsonResponse([visit])) : base(path, options))
+    open('/tickets/1', ['tickets.view', 'technical_visits.view', 'technical_visits.create'])
+    expect(await screen.findByText('VT-2026-001')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Nueva visita/ })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Corregir/ })).not.toBeInTheDocument()
+    expect(mock.mock.calls.filter(([, options]) => options?.method && options.method !== 'GET')).toEqual([])
+  })
+  it('no pide ni muestra visitas técnicas sin permiso', async () => {
+    const mock = mockApi(); open('/tickets/1', ['tickets.view'])
+    await screen.findAllByText(ticket.reference)  // the whole detail, including the follow-up block, renders together
+    expect(screen.queryByRole('region', { name: 'Visitas técnicas' })).not.toBeInTheDocument()
+    expect(mock.mock.calls.some(([path]) => String(path).includes('technical-visits'))).toBe(false)
+  })
   it.each([403, 404])('conserva texto disponible sin enlace ante HTTP %s de circuito', async status => {
     mockApi({ ...ticket, circuit: { id: 1, circuit_code: 'HIST-200.01', description: 'Circuito histórico conservado' } }, undefined, status); open()
     expect(await screen.findByRole('heading', { name: ticket.reference })).toBeVisible()

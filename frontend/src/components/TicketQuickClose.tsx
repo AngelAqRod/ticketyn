@@ -17,7 +17,11 @@ export function TicketQuickClose<T extends ClosableTicket>({ ticket, internal = 
   const access = usePermissions()
   if (ticket.status !== 'OPEN' || !access.can(internal ? 'internal_tickets.close' : 'tickets.close')) return null
   return <>
-    <button type="button" className="button-secondary rounded-full border-emerald-500/40 bg-emerald-500/10 text-emerald-300 hover:border-emerald-400/60 hover:bg-emerald-500/20 hover:text-emerald-200 active:bg-emerald-500/25 focus-visible:outline-emerald-300 disabled:opacity-50" onClick={() => setOpen(true)}>
+    <button
+      type="button"
+      className="button-secondary rounded-full border-emerald-500/40 bg-emerald-500/10 text-emerald-300 hover:border-emerald-400/60 hover:bg-emerald-500/20 hover:text-emerald-200 active:bg-emerald-500/25 focus-visible:outline-emerald-300 disabled:opacity-50"
+      onClick={() => setOpen(true)}
+    >
       <CheckCircle2 size={15} aria-hidden="true" />Cerrar ticket
     </button>
     {open && <CloseTicketDialog key={ticket.id} ticket={ticket} internal={internal} onClosed={onClosed} onCancel={() => setOpen(false)} />}
@@ -27,10 +31,12 @@ export function TicketQuickClose<T extends ClosableTicket>({ ticket, internal = 
 function CloseTicketDialog<T extends ClosableTicket>({ ticket, internal, onClosed, onCancel }: Props<T> & { onCancel: () => void }) {
   // Freeze the revision and prefill together; a background refresh cannot authorize a stale edit.
   const [initial] = useState(ticket)
-  const [mode, setMode] = useState('now'), [date, setDate] = useState('')
+  const [mode, setMode] = useState('now'),
+    [date, setDate] = useState('')
   const [resolution, setResolution] = useState(initial.resolution ?? '')
   const [customerResolution, setCustomerResolution] = useState(initial.customer_resolution ?? '')
-  const [busy, setBusy] = useState(false), [error, setError] = useState('')
+  const [busy, setBusy] = useState(false),
+    [error, setError] = useState('')
   const dialog = useRef<HTMLDialogElement>(null), sending = useRef(false), request = useRef<AbortController | null>(null)
   const id = useId(), access = usePermissions()
   const canEditPublic = access.can('tickets.edit')
@@ -78,14 +84,38 @@ function CloseTicketDialog<T extends ClosableTicket>({ ticket, internal, onClose
           <label className="flex items-center gap-2 text-sm"><input type="radio" name="close-mode" checked={mode === 'manual'} onChange={() => setMode('manual')} />Cerrar con fecha y hora específicas</label>
         </fieldset>
         {mode === 'manual' && <FormField id={`${id}-date`} label="Fecha y hora de cierre (24 h)" required describedBy={`${id}-zone`}>
-          <input id={`${id}-date`} type="datetime-local" step="1" lang="es-GT" className="form-input" value={date} onChange={event => setDate(event.target.value)} required />
+          <input
+            id={`${id}-date`}
+            type="datetime-local"
+            step="1"
+            lang="es-GT"
+            className="form-input"
+            value={date}
+            onChange={event => setDate(event.target.value)}
+            required
+          />
           <p id={`${id}-zone`} className="mt-1 text-xs text-slate-400">Zona horaria: {ticketynTimezone}. Se enviará como un instante UTC.</p>
         </FormField>}
         <FormField id={`${id}-resolution`} label="Resolución interna — Opcional">
-          <textarea id={`${id}-resolution`} className="form-input min-h-24" rows={3} maxLength={10000} value={resolution} onChange={event => setResolution(event.target.value)} />
+          <textarea
+            id={`${id}-resolution`}
+            className="form-input min-h-24"
+            rows={3}
+            maxLength={10000}
+            value={resolution}
+            onChange={event => setResolution(event.target.value)}
+          />
         </FormField>
         {!internal && <FormField id={`${id}-customer`} label="Resolución para el cliente — Opcional">
-          <textarea id={`${id}-customer`} className="form-input min-h-24" rows={3} maxLength={10000} disabled={!canEditPublic} value={customerResolution} onChange={event => setCustomerResolution(event.target.value)} />
+          <textarea
+            id={`${id}-customer`}
+            className="form-input min-h-24"
+            rows={3}
+            maxLength={10000}
+            disabled={!canEditPublic}
+            value={customerResolution}
+            onChange={event => setCustomerResolution(event.target.value)}
+          />
           {!canEditPublic && <p className="mt-1 text-xs text-slate-400">Modificar este texto requiere permiso de edición de tickets; su contenido se conservará.</p>}
         </FormField>}
       </fieldset>

@@ -11,9 +11,16 @@ interface Draft { id: number | null; name: string; description: string; permissi
 const empty = (): Draft => ({ id: null, name: '', description: '', permissions: [], editable: true })
 export function SecurityRoles() {
   const auth = useAuth()
-  const [roles, setRoles] = useState<SecurityRole[]>([]), [permissions, setPermissions] = useState<Permission[]>([])
-  const [draft, setDraft] = useState<Draft | null>(null), [saved, setSaved] = useState(''), [copy, setCopy] = useState<number | null>(null)
-  const [loading, setLoading] = useState(true), [busy, setBusy] = useState(false), [error, setError] = useState<string | null>(null), [notice, setNotice] = useState(''), [retry, setRetry] = useState(0)
+  const [roles, setRoles] = useState<SecurityRole[]>([]),
+    [permissions, setPermissions] = useState<Permission[]>([])
+  const [draft, setDraft] = useState<Draft | null>(null),
+    [saved, setSaved] = useState(''),
+    [copy, setCopy] = useState<number | null>(null)
+  const [loading, setLoading] = useState(true),
+    [busy, setBusy] = useState(false),
+    [error, setError] = useState<string | null>(null),
+    [notice, setNotice] = useState(''),
+    [retry, setRetry] = useState(0)
   const [compare, setCompare] = useState('')
   const sending = useRef(false)
   const dirty = !!draft && JSON.stringify(draft) !== saved

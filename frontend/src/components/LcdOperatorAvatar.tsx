@@ -48,7 +48,11 @@ export function LcdOperatorAvatar({ name = '', username = '', size = 'large' }: 
   name?: string; username?: string; size?: 'large' | 'compact'
 }) {
   const initials = operatorInitials(name, username)
-  return <span className={`lcd-operator-avatar lcd-operator-avatar--${size}`} role="img" aria-label={`Identidad de ${name || username || 'usuario'}: ${initials}`}>
+  return <span
+    className={`lcd-operator-avatar lcd-operator-avatar--${size}`}
+    role="img"
+    aria-label={`Identidad de ${name || username || 'usuario'}: ${initials}`}
+  >
     <svg aria-hidden="true" focusable="false" viewBox="0 0 80 72">
       {[...initials].map((character, index) => <g key={index} transform={`translate(${index * 36 + 7} 5)`} data-character={character}>
         {Object.entries(lcdSegments).map(([segment, points]) => <polygon key={segment} points={points} data-segment={segment}

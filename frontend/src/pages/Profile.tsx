@@ -1,7 +1,16 @@
 import { useAuth } from '../auth/context'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
-import { KeyRound, Monitor, UserRound, Activity, UserCheck, History, TrendingUp, ShieldAlert } from 'lucide-react'
+import {
+  KeyRound,
+  Monitor,
+  UserRound,
+  Activity,
+  UserCheck,
+  History,
+  TrendingUp,
+  ShieldAlert,
+} from 'lucide-react'
 import { getJson, patchJson } from '../api/client'
 import type { Account } from '../api/security'
 import { getMyTicketsSummary } from '../api/myTickets'
@@ -19,7 +28,9 @@ interface OwnProfile extends Account { preferences?: { home_page: 'DASHBOARD' | 
 function ProfilePreferences({ profile }: { profile: OwnProfile }) {
   const auth = useAuth()
   const [homePage, setHomePage] = useState<'DASHBOARD' | 'MY_TICKETS'>(profile.preferences?.home_page ?? 'DASHBOARD')
-  const [busy, setBusy] = useState(false), [error, setError] = useState(''), [notice, setNotice] = useState('')
+  const [busy, setBusy] = useState(false),
+    [error, setError] = useState(''),
+    [notice, setNotice] = useState('')
   const sending = useRef(false)
 
   useEffect(() => {
@@ -127,7 +138,9 @@ function ProfileActivity() {
 
 export function Profile() {
   const auth = useAuth()
-  const [profile, setProfile] = useState<OwnProfile | null>(null), [error, setError] = useState<string | null>(null), [retry, setRetry] = useState(0)
+  const [profile, setProfile] = useState<OwnProfile | null>(null),
+    [error, setError] = useState<string | null>(null),
+    [retry, setRetry] = useState(0)
   useEffect(() => {
     const controller = new AbortController(); setError(null); setProfile(null)
     getJson<OwnProfile>('/api/auth/profile', controller.signal).then(data => { if (!controller.signal.aborted) setProfile(data) }).catch(cause => { if (!controller.signal.aborted) setError(cause instanceof Error ? cause.message : 'No se pudo consultar el perfil') })

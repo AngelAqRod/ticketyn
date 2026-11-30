@@ -106,3 +106,7 @@ Este documento debe actualizarse ante cualquier incorporación de nuevos catálo
   - PDF: `documents.build_branded_pdf(session, …)` pasa `branding` a `NumberedCanvas`/`ModularCanvas` (`company_mark`). Los generadores que antes llamaban `build_pdf` ahora llaman `build_branded_pdf`.
   - Correo: `render_html(..., branding=)` pone el logo como `cid:ticketyn-company-logo` y el nombre como texto (`alt` y texto visible si el cliente bloquea imágenes). `build_message(..., logo=)` lo adjunta como parte `multipart/related` inline, no como imagen externa.
 - Pruebas: `tests/test_branding.py`, `frontend/src/components/BrandingSettings.test.tsx`.
+
+## Numeración de visitas técnicas
+
+Sección «Visitas técnicas» en Configuración (`frontend/src/components/TechnicalVisitNumbering.tsx`, `GET|PATCH /api/settings/technical-visit-number`, permisos `settings.technical_visit_number.view|edit`). A diferencia de las demás numeraciones, la referencia lleva el año (`{prefijo}{separador}{año}{separador}{correlativo}`, p. ej. `VT-2026-001`) y el correlativo se reinicia solo al número inicial cada año; no se edita el «próximo número» directamente: un número inicial mayor adelanta el correlativo del año en curso y nunca retrocede. Cambiar prefijo, separador o dígitos no reescribe referencias existentes.

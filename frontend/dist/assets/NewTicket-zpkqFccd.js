@@ -1,0 +1,1 @@
+import{o as e}from"./RequestState-ROSDKFb8.js";import{t}from"./TicketForm-Bhfcgf0i.js";var n=e();function r(){return(0,n.jsx)(t,{})}export{r as NewTicket};

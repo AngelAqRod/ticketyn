@@ -6,7 +6,16 @@ from sqlalchemy.orm import Session
 
 from ticketyn.api.crud import get_or_404
 from ticketyn.api.ticket_data import RELATED_MODELS, ticket_statement, ticket_rows
-from ticketyn.models import Circuit, Customer, IncidentType, Sector, Ticket, Node, Responsible, Department
+from ticketyn.models import (
+    Circuit,
+    Customer,
+    IncidentType,
+    Sector,
+    Ticket,
+    Node,
+    Responsible,
+    Department,
+)
 from ticketyn.schemas.report import ReportFilters, ReportSummary
 
 

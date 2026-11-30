@@ -13,10 +13,25 @@ export function TicketQuickFilters({ params, change }: Props) {
   // Todos y Cerrados no son compatibles con condiciones que solo existen en abiertos.
   const setStatus = (value: string) => change({ status: value, ...(value === 'OPEN' ? {} : { unassigned: '', age_bucket: '' }) })
   return <div className="flex flex-wrap items-center gap-2">
-    <FilterSegment label="Estado del ticket" options={[['OPEN', 'Abiertos'], ['', 'Todos'], ['CLOSED', 'Cerrados']]} value={status} onChange={setStatus} />
+    <FilterSegment
+      label="Estado del ticket"
+      options={[['OPEN', 'Abiertos'], ['', 'Todos'], ['CLOSED', 'Cerrados']]}
+      value={status}
+      onChange={setStatus}
+    />
     <div className="segmented-control segmented-control--soft segmented-control--blue" role="group" aria-label="Filtros rápidos de abiertos">
-      <button type="button" className="segment-button" aria-pressed={unassigned} onClick={() => change({ status: 'OPEN', unassigned: unassigned ? '' : 'true', responsible_id: '' })}>Sin responsable</button>
-      <button type="button" className="segment-button" aria-pressed={older} onClick={() => change({ status: 'OPEN', age_bucket: older ? '' : 'gt_24h' })}>Más de 24 h</button>
+      <button
+        type="button"
+        className="segment-button"
+        aria-pressed={unassigned}
+        onClick={() => change({ status: 'OPEN', unassigned: unassigned ? '' : 'true', responsible_id: '' })}
+      >Sin responsable</button>
+      <button
+        type="button"
+        className="segment-button"
+        aria-pressed={older}
+        onClick={() => change({ status: 'OPEN', age_bucket: older ? '' : 'gt_24h' })}
+      >Más de 24 h</button>
     </div>
   </div>
 }

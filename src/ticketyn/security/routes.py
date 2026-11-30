@@ -2,6 +2,7 @@
 from dataclasses import dataclass
 from starlette.routing import compile_path
 
+
 @dataclass(frozen=True)
 class Rule:
     all_of: tuple[str, ...] = ()
@@ -10,13 +11,16 @@ class Rule:
     self_service: bool = False
     fms_report: bool = False
 
+
 RULES: dict[tuple[str, str], Rule] = {}
+
 
 def route(method, path, *all_of, any_of=(), public=False, self_service=False, fms_report=False):
     key = method, path
     if key in RULES:
         raise RuntimeError('Política duplicada: ' + repr(key))
     RULES[key] = Rule(all_of, tuple(any_of), public, self_service, fms_report)
+
 
 route('GET', '/health', public=True)
 route('HEAD', '/health', public=True)
@@ -109,6 +113,16 @@ for resource, consumer in [('ticket-number', 'tickets'), ('internal-ticket-numbe
     route('GET', '/api/settings/' + resource, module + '.view')
     route('PATCH', '/api/settings/' + resource, module + '.edit')
 
+route('GET', '/api/tickets/{id}/technical-visits', 'technical_visits.view')
+route('POST', '/api/tickets/{id}/technical-visits', 'technical_visits.create')
+route('GET', '/api/circuits/{id}/technical-visits', 'technical_visits.view', 'circuits.view')
+route('GET', '/api/technical-visits', 'technical_visits.view')
+route('GET', '/api/technical-visits/export/pdf', 'technical_visits.export')
+route('GET', '/api/technical-visits/{id}', 'technical_visits.view')
+route('PATCH', '/api/technical-visits/{id}', 'technical_visits.edit')
+route('GET', '/api/technical-visits/{id}/pdf', 'technical_visits.export')
+route('GET', '/api/settings/technical-visit-number', 'settings.technical_visit_number.view')
+route('PATCH', '/api/settings/technical-visit-number', 'settings.technical_visit_number.edit')
 route('GET', '/api/settings/branding', 'settings.branding.view')
 route('GET', '/api/settings/branding/logo', 'settings.branding.view')
 route('PATCH', '/api/settings/branding', 'settings.branding.edit')
@@ -226,6 +240,7 @@ for path, module in (('tickets', 'tickets'), ('internal-tickets', 'internal_tick
 
 _MATCHERS = sorted(((method, path, compile_path(path)[0], rule) for (method, path), rule in RULES.items()),
                    key=lambda entry: (entry[1].count('{'), -len(entry[1])))
+
 
 def resolve(method, path):
     for expected_method, template, regex, rule in _MATCHERS:

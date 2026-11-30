@@ -170,3 +170,7 @@ sin valores ficticios para circuitos históricos): `address`, `latitude`, `longi
 - `DeviceTemplateChoice.tsx` integra creación manual o desde plantilla en el modal de equipos y el alta rápida desde Circuitos. POST `/api/distribution-devices` admite `template_id`/`template_token`: equipo, puertos y bitácora se confirman en una sola transacción. No sincroniza equipos anteriores ni altera FMS.
 - Permisos `catalogs.distribution_device_templates.{view,lookup,create,edit}`; Admin/Superadmin administran, los creadores de equipos pueden aplicar definiciones mediante lectura contextual sin administrar catálogos.
 - Migración aditiva `0039_device_templates` → `0038_port_classification`; ver [contratos, límites y pruebas](../distribution-device-templates.md). Backend en `api/device_templates.py`, modelos en `models/distribution.py`, esquemas en `schemas/device_template.py`.
+
+## Pestaña «Visitas técnicas» del circuito
+
+`frontend/src/pages/CircuitDetail.tsx` agrega una cuarta pestaña (permisos `technical_visits.view` + `circuits.view`) que reutiliza `frontend/src/components/TechnicalVisits.tsx` con `circuitId`: lista todas las visitas del circuito, también las de otros tickets, con enlace al ticket y descarga del PDF. Es la misma tabla `technical_visits` que muestra el ticket; no se duplican registros. Las visitas se registran solo desde el ticket. Detalle de reglas en `docs/modules/tickets-clientes.md`.

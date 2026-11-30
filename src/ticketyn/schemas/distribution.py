@@ -24,7 +24,6 @@ class DeviceCreate(InputSchema):
     template_token: Annotated[str, Field(min_length=64, max_length=64)] | None = None
 
 
-
 class DeviceMove(InputSchema):
     node_id: PositiveId
 

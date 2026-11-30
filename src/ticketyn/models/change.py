@@ -1,16 +1,31 @@
 """Planned NOC changes; independent numbering and operational history."""
 from datetime import datetime
-from sqlalchemy import Boolean, CheckConstraint, DateTime, ForeignKey, Identity, Index, JSON, String, Text, func, text
+from sqlalchemy import (
+    Boolean,
+    CheckConstraint,
+    DateTime,
+    ForeignKey,
+    Identity,
+    Index,
+    JSON,
+    String,
+    Text,
+    func,
+    text,
+)
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from ticketyn.db.base import Base
 from ticketyn.models.common import CommonFields
+
 
 class ChangeType(CommonFields, Base):
     __tablename__ = 'change_types'
     name: Mapped[str] = mapped_column(String, unique=True)
     description: Mapped[str | None] = mapped_column(Text)
 
+
 Index('uq_change_types_name_normalized', func.lower(func.btrim(ChangeType.name).collate('C.utf8')), unique=True)
+
 
 class ChangeCompletionType(CommonFields, Base):
     __tablename__ = 'change_completion_types'
@@ -18,7 +33,9 @@ class ChangeCompletionType(CommonFields, Base):
     description: Mapped[str | None] = mapped_column(Text)
     applies_efficiency: Mapped[bool] = mapped_column(default=False, server_default=text('false'))
 
+
 Index('uq_change_completion_types_name_normalized', func.lower(func.btrim(ChangeCompletionType.name).collate('C.utf8')), unique=True)
+
 
 class ChangeNumberConfig(Base):
     __tablename__ = 'change_number_config'
@@ -28,6 +45,7 @@ class ChangeNumberConfig(Base):
     separator: Mapped[str] = mapped_column(String, server_default=text("'-'"))
     next_number: Mapped[int] = mapped_column(server_default=text('1'))
     padding: Mapped[int] = mapped_column(server_default=text('7'))
+
 
 class MaintenanceChange(Base):
     __tablename__ = 'maintenance_changes'
@@ -67,17 +85,20 @@ class MaintenanceChange(Base):
     support: Mapped[list['ChangeSupport']] = relationship(lazy='selectin', order_by='ChangeSupport.person_id')
     tickets: Mapped[list['ChangeTicket']] = relationship(lazy='selectin', order_by='ChangeTicket.internal_ticket_id')
 
+
 class ChangeSupport(Base):
     __tablename__ = 'change_support'
     change_id: Mapped[int] = mapped_column(ForeignKey('maintenance_changes.id'), primary_key=True)
     person_id: Mapped[int] = mapped_column(ForeignKey('responsibles.id'), primary_key=True, index=True)
     person_name: Mapped[str] = mapped_column(Text)
 
+
 class ChangeTicket(Base):
     __tablename__ = 'change_tickets'
     change_id: Mapped[int] = mapped_column(ForeignKey('maintenance_changes.id'), primary_key=True)
     internal_ticket_id: Mapped[int] = mapped_column(ForeignKey('internal_tickets.id'), primary_key=True, index=True)
     ticket: Mapped['InternalTicket'] = relationship(lazy='joined')
+
 
 class ChangeUpdate(Base):
     __tablename__ = 'change_updates'
@@ -89,6 +110,7 @@ class ChangeUpdate(Base):
     occurred_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     content: Mapped[str] = mapped_column(Text)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
 
 class ChangeAudit(Base):
     __tablename__ = 'change_audit'

@@ -8,7 +8,13 @@ from ticketyn.api.crud import DBSession, filtered_items, get_or_404
 from ticketyn.api.distribution_data import (
     active_device, active_node, distribution_write, ensure_unassigned, locked, port_name_order, record, snapshot,
 )
-from ticketyn.models import Circuit, Customer, DistributionDevice, DistributionPort, ServiceType
+from ticketyn.models import (
+    Circuit,
+    Customer,
+    DistributionDevice,
+    DistributionPort,
+    ServiceType,
+)
 from ticketyn.schemas.port_nomenclature import PortGeneration, PortEdit
 from ticketyn.schemas.distribution import (
     DeviceCreate, DeviceMove, DeviceResponse, DistributionCircuitResponse, DistributionEdit, DistributionStatus,

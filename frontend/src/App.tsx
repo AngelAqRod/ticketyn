@@ -28,6 +28,7 @@ const DistributionDevices = lazy(() => import('./pages/DistributionDevices').the
 const DistributionDeviceDetail = lazy(() => import('./pages/DistributionDeviceDetail').then((module) => ({ default: module.DistributionDeviceDetail })))
 const ActivationDetail = lazy(() => import('./pages/ActivationDetail').then((module) => ({ default: module.ActivationDetail })))
 const MyTickets = lazy(() => import('./pages/MyTickets').then((module) => ({ default: module.MyTickets })))
+const TechnicalVisitList = lazy(() => import('./pages/TechnicalVisitList').then((module) => ({ default: module.TechnicalVisitList })))
 const Tickets = lazy(() => import('./pages/Tickets').then((module) => ({ default: module.Tickets })))
 const TicketDetail = lazy(() => import('./pages/TicketDetail').then((module) => ({ default: module.TicketDetail })))
 const NewTicket = lazy(() => import('./pages/NewTicket').then((module) => ({ default: module.NewTicket })))
@@ -53,6 +54,7 @@ export default function App() {
     <Route path="internal-tickets/new" element={<InternalTicketEditor />} />
     <Route path="internal-tickets/:id" element={<InternalTicketDetail />} />
     <Route path="internal-tickets/:id/edit" element={<InternalTicketEditor edit />} />
+    <Route path="technical-visits" element={<TechnicalVisitList />} />
     <Route path="tickets" element={<Tickets />} />
     <Route path="tickets/new" element={<NewTicket />} />
     <Route path="tickets/:id" element={<TicketDetail />} />
@@ -80,7 +82,11 @@ export default function App() {
     <Route path="changes/:id" element={<ChangeDetail/>}/>
     <Route path="changes/:id/edit" element={<ChangeForm/>}/>
     <Route path="reports" element={<Suspense fallback={<RequestState loading compact loadingText="Cargando reportes..." />}><Reports /></Suspense>} />
-    {([['activation-reports', 'activations'], ['capacity-reports', 'capacity-changes'], ['lifecycle-reports', 'circuit-lifecycle']] as const).map(([path, kind]) => <Route key={path} path={path} element={<Suspense fallback={<RequestState loading compact loadingText="Cargando reportes..." />}><FmsReports key={kind} kind={kind} /></Suspense>} />)}
+    {([['activation-reports', 'activations'], ['capacity-reports', 'capacity-changes'], ['lifecycle-reports', 'circuit-lifecycle']] as const).map(([path, kind]) => <Route
+      key={path}
+      path={path}
+      element={<Suspense fallback={<RequestState loading compact loadingText="Cargando reportes..." />}><FmsReports key={kind} kind={kind} /></Suspense>}
+    />)}
     <Route path="profile" element={<Profile />} />
     <Route path="responsibles" element={<CatalogAdmin key="responsibles" kind="responsibles" administrativeAccess />} />
     <Route path="security-roles" element={<SecurityRoles />} />

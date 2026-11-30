@@ -1,7 +1,20 @@
 """Registros operativos de circuitos; independientes de tickets."""
 from datetime import datetime
 from decimal import Decimal
-from sqlalchemy import Boolean, BigInteger, CheckConstraint, DateTime, ForeignKey, Identity, Index, Numeric, String, Text, func, text
+from sqlalchemy import (
+    Boolean,
+    BigInteger,
+    CheckConstraint,
+    DateTime,
+    ForeignKey,
+    Identity,
+    Index,
+    Numeric,
+    String,
+    Text,
+    func,
+    text,
+)
 from sqlalchemy.orm import Mapped, declared_attr, mapped_column, relationship
 from ticketyn.db.base import Base
 from ticketyn.models.common import CommonFields

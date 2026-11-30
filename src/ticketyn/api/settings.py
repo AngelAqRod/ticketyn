@@ -2,7 +2,10 @@ from fastapi import APIRouter
 
 from ticketyn.api.crud import DBSession, save_item, update_item
 from ticketyn.api.ticket_numbers import locked_number_config, validate_number_config
-from ticketyn.schemas.ticket_number_config import TicketNumberConfigResponse, TicketNumberConfigUpdate
+from ticketyn.schemas.ticket_number_config import (
+    TicketNumberConfigResponse,
+    TicketNumberConfigUpdate,
+)
 
 router = APIRouter(prefix="/api/settings/ticket-number", tags=["ticket-number"])
 

@@ -5,7 +5,9 @@ import { FeedbackMessage } from './FeedbackMessage'
 
 export function PasswordChangeForm() {
   const auth = useAuth()
-  const [busy, setBusy] = useState(false), [error, setError] = useState(''), [notice, setNotice] = useState('')
+  const [busy, setBusy] = useState(false),
+    [error, setError] = useState(''),
+    [notice, setNotice] = useState('')
   const sending = useRef(false)
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()

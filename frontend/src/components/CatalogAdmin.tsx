@@ -8,7 +8,12 @@ import { FilterHeading } from './FilterHeading'
 import { CircuitActions } from './CircuitActions'
 import { confirmDeactivation } from '../lib/catalogActions'
 import { capacityInMicroMbps } from '../lib/capacity'
-import { CircuitLocationFields, blankLocation, locationDraft, locationPayload } from './CircuitLocationFields'
+import {
+  CircuitLocationFields,
+  blankLocation,
+  locationDraft,
+  locationPayload,
+} from './CircuitLocationFields'
 import type { LocationDraft } from './CircuitLocationFields'
 import { CapacityFields } from './CapacityFields'
 import { RequestState } from './RequestState'
@@ -16,7 +21,17 @@ import { FeedbackMessage } from './FeedbackMessage'
 import { ApiError } from '../api/client'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router'
-import { Network, Users, Ticket, Pencil, Power, Trash2, Plus, Layers3, ArrowUpRight } from 'lucide-react'
+import {
+  Network,
+  Users,
+  Ticket,
+  Pencil,
+  Power,
+  Trash2,
+  Plus,
+  Layers3,
+  ArrowUpRight,
+} from 'lucide-react'
 import { CatalogDeleteConfirmation } from './CatalogDeleteConfirmation'
 import { QuickCatalogCreate } from './QuickCatalogCreate'
 import { SearchableSelect } from './SearchableSelect'
@@ -24,7 +39,14 @@ import { useUrlFilters } from '../hooks/useUrlFilters'
 import { circuitFilterKeys } from '../lib/ticketFilters'
 import type { FormEvent } from 'react'
 import * as api from '../api'
-import type { CatalogKind, Circuit, Customer, NamedCatalog, Position, PositionInput } from '../types/catalog'
+import type {
+  CatalogKind,
+  Circuit,
+  Customer,
+  NamedCatalog,
+  Position,
+  PositionInput,
+} from '../types/catalog'
 import { formatDate, formatTableDate } from '../lib/format'
 import { FormField } from './FormField'
 import { PageHeading } from './PageHeading'
@@ -337,7 +359,13 @@ export function CatalogAdmin({ kind, embedded = false, administrativeAccess = fa
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <h2 className="toolbar-heading">{info.title}</h2>
         <Can permission={permissionModule+".create"}>
-          <button ref={newRecordButton} type="button" className={`button-primary ${kind === 'customers' || kind === 'circuits' ? 'button-primary--blue' : 'button-primary--slate'} rounded-full shadow-sm`} disabled={busy || loading || Boolean(loadError)} onClick={() => edit()}>
+          <button
+            ref={newRecordButton}
+            type="button"
+            className={`button-primary ${kind === 'customers' || kind === 'circuits' ? 'button-primary--blue' : 'button-primary--slate'} rounded-full shadow-sm`}
+            disabled={busy || loading || Boolean(loadError)}
+            onClick={() => edit()}
+          >
             <Plus size={15} aria-hidden="true" />
             Nuevo {info.singular}
           </button>
@@ -386,7 +414,14 @@ export function CatalogAdmin({ kind, embedded = false, administrativeAccess = fa
     {accessId !== null && manageAccess && <ResponsibleAccess key={accessId} id={accessId} onClose={() => setAccessId(null)} onSaved={() => setRetry(value => value + 1)} />}
     {notice && <FeedbackMessage variant="success" className="mb-4">{notice}</FeedbackMessage>}
     {error && <FeedbackMessage id="catalog-form-error" variant="error" className="mb-4">{error}</FeedbackMessage>}
-    {circuitEditor && <RequestState compact loading={loading} loadingText="Cargando catálogos del circuito..." errorTitle="" error={loadError} onRetry={() => setRetry(retry + 1)} />}
+    {circuitEditor && <RequestState
+      compact
+      loading={loading}
+      loadingText="Cargando catálogos del circuito..."
+      errorTitle=""
+      error={loadError}
+      onRetry={() => setRetry(retry + 1)}
+    />}
     {draft && access.can(permissionModule+(draft.id===null?".create":".edit")) && (
       <form
         ref={expandedForm}
@@ -453,17 +488,92 @@ export function CatalogAdmin({ kind, embedded = false, administrativeAccess = fa
               />
             </FormField>
           )}
-          {kind === 'circuits' && <FormField describedBy={error ? "catalog-form-error" : undefined} invalid={Boolean(error && !draft.nodeId) || apiInvalidFields.includes("node_id")} id="admin-node" required label="Nodo"><div className="flex gap-2"><div className="min-w-0 flex-1"><SearchableSelect id="admin-node" required label="Nodo" value={draft.nodeId} onChange={(value) => setDraft(current => current ? { ...current, nodeId: value, ...(value !== current.nodeId ? { distributionDeviceId: '', distributionPortId: '' } : {}) } : current)} options={nodes.filter((item) => item.active || String(item.id) === draft.nodeId).map((item) => ({ value: String(item.id), label: item.name, disabled: !item.active }))} placeholder="Selecciona un nodo" emptyMessage="No hay nodos activos." noMatchMessage="No se encontraron nodos." /></div><Can anyOf={["catalogs.nodes.create","context.nodes.create"]}><button type="button" className="button-secondary" aria-label="Nuevo nodo" title="Nuevo nodo" onClick={() => setQuickNode(true)}>+</button></Can></div></FormField>}
+          {kind === 'circuits' && <FormField
+            describedBy={error ? "catalog-form-error" : undefined}
+            invalid={Boolean(error && !draft.nodeId) || apiInvalidFields.includes("node_id")}
+            id="admin-node"
+            required
+            label="Nodo"
+          ><div className="flex gap-2"><div className="min-w-0 flex-1"><SearchableSelect
+            id="admin-node"
+            required
+            label="Nodo"
+            value={draft.nodeId}
+            onChange={(value) => setDraft(current => current ? { ...current, nodeId: value, ...(value !== current.nodeId ? { distributionDeviceId: '', distributionPortId: '' } : {}) } : current)}
+            options={nodes.filter((item) => item.active || String(item.id) === draft.nodeId).map((item) => ({ value: String(item.id), label: item.name, disabled: !item.active }))}
+            placeholder="Selecciona un nodo"
+            emptyMessage="No hay nodos activos."
+            noMatchMessage="No se encontraron nodos."
+          /></div><Can anyOf={["catalogs.nodes.create","context.nodes.create"]}><button type="button" className="button-secondary" aria-label="Nuevo nodo" title="Nuevo nodo" onClick={() => setQuickNode(true)}>+</button></Can></div></FormField>}
           {kind === 'circuits' && <CircuitDistributionFields key={draft.id ?? 'new'} nodeId={draft.nodeId} nodeName={nodes.find(node => String(node.id) === draft.nodeId)?.name ?? ''} deviceId={draft.distributionDeviceId} portId={draft.distributionPortId}
             original={items.find((item): item is Circuit => item.id === draft.id && 'circuit_code' in item)} disabled={busy} invalidFields={apiInvalidFields} onModalChange={setDistributionOpen}
             onChange={(distributionDeviceId, distributionPortId) => setDraft(current => current ? { ...current, distributionDeviceId, distributionPortId } : current)} />}
-          {(kind === 'customers' || kind === 'circuits') && <FormField describedBy={error ? "catalog-form-error" : undefined} invalid={(error === "Completa los campos obligatorios antes de guardar." && !draft.code.trim()) || apiInvalidFields.includes(kind === "circuits" ? "circuit_code" : "customer_code")} id="admin-code" label={kind === 'customers' ? 'Código de cliente' : 'Código de circuito'} required><input id="admin-code" className="form-input font-mono" required value={draft.code} onChange={(e) => setDraft({ ...draft, code: e.target.value })} /></FormField>}
-          <FormField describedBy={error ? "catalog-form-error" : undefined} invalid={(error === "Completa los campos obligatorios antes de guardar." && !draft.name.trim()) || apiInvalidFields.includes(kind === "circuits" ? "description" : "name")} id="admin-name" label={kind === 'circuits' ? 'Descripción' : 'Nombre'} required><input id="admin-name" className="form-input" required value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} /></FormField>
-          {(kind === 'responsibles' || kind === 'positions') && <FormField id="admin-department" label="Departamento" describedBy={error ? "catalog-form-error" : undefined} invalid={apiInvalidFields.includes("department_id") || (kind === 'positions' && Boolean(error) && !draft.departmentId)} required={kind === 'positions'}><SearchableSelect id="admin-department" label="Departamento" required={kind === 'positions'} value={draft.departmentId} onChange={(value) => setDraft({ ...draft, departmentId: value, positionId: '', capacity: '', capacityUnit: 'Mbps' })} options={departments.filter((item) => item.active || String(item.id) === draft.departmentId).map((item) => ({ value: String(item.id), label: item.name, disabled: !item.active }))} placeholder={kind === 'positions' ? 'Selecciona un departamento' : 'Sin asignar'} emptyMessage="No hay departamentos activos." noMatchMessage="Sin coincidencias." /></FormField>}
-          {kind === 'responsibles' && <FormField id="admin-position" label="Puesto" describedBy={error ? "catalog-form-error" : undefined} invalid={apiInvalidFields.includes("position_id")}><SearchableSelect id="admin-position" label="Puesto" value={draft.positionId} disabled={!draft.departmentId} onChange={(value) => setDraft({ ...draft, positionId: value })} options={positions.filter((item) => String(item.department_id) === draft.departmentId && (item.active || String(item.id) === draft.positionId)).map((item) => ({ value: String(item.id), label: item.name, disabled: !item.active }))} placeholder="Sin asignar" emptyMessage="No hay puestos activos en este departamento." noMatchMessage="Sin coincidencias." /></FormField>}
-          {kind === 'responsibles' && <label className="flex items-center gap-2"><input type="checkbox" checked={draft.operationalSelectable} onChange={e => setDraft({ ...draft, operationalSelectable: e.target.checked })} />Seleccionable en operaciones</label>}
+          {(kind === 'customers' || kind === 'circuits') && <FormField
+            describedBy={error ? "catalog-form-error" : undefined}
+            invalid={(error === "Completa los campos obligatorios antes de guardar." && !draft.code.trim()) || apiInvalidFields.includes(kind === "circuits" ? "circuit_code" : "customer_code")}
+            id="admin-code"
+            label={kind === 'customers' ? 'Código de cliente' : 'Código de circuito'}
+            required
+          ><input
+            id="admin-code"
+            className="form-input font-mono"
+            required
+            value={draft.code}
+            onChange={(e) => setDraft({ ...draft, code: e.target.value })}
+          /></FormField>}
+          <FormField
+            describedBy={error ? "catalog-form-error" : undefined}
+            invalid={(error === "Completa los campos obligatorios antes de guardar." && !draft.name.trim()) || apiInvalidFields.includes(kind === "circuits" ? "description" : "name")}
+            id="admin-name"
+            label={kind === 'circuits' ? 'Descripción' : 'Nombre'}
+            required
+          ><input id="admin-name" className="form-input" required value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} /></FormField>
+          {(kind === 'responsibles' || kind === 'positions') && <FormField
+            id="admin-department"
+            label="Departamento"
+            describedBy={error ? "catalog-form-error" : undefined}
+            invalid={apiInvalidFields.includes("department_id") || (kind === 'positions' && Boolean(error) && !draft.departmentId)}
+            required={kind === 'positions'}
+          ><SearchableSelect
+            id="admin-department"
+            label="Departamento"
+            required={kind === 'positions'}
+            value={draft.departmentId}
+            onChange={(value) => setDraft({ ...draft, departmentId: value, positionId: '', capacity: '', capacityUnit: 'Mbps' })}
+            options={departments.filter((item) => item.active || String(item.id) === draft.departmentId).map((item) => ({ value: String(item.id), label: item.name, disabled: !item.active }))}
+            placeholder={kind === 'positions' ? 'Selecciona un departamento' : 'Sin asignar'}
+            emptyMessage="No hay departamentos activos."
+            noMatchMessage="Sin coincidencias."
+          /></FormField>}
+          {kind === 'responsibles' && <FormField
+            id="admin-position"
+            label="Puesto"
+            describedBy={error ? "catalog-form-error" : undefined}
+            invalid={apiInvalidFields.includes("position_id")}
+          ><SearchableSelect
+            id="admin-position"
+            label="Puesto"
+            value={draft.positionId}
+            disabled={!draft.departmentId}
+            onChange={(value) => setDraft({ ...draft, positionId: value })}
+            options={positions.filter((item) => String(item.department_id) === draft.departmentId && (item.active || String(item.id) === draft.positionId)).map((item) => ({ value: String(item.id), label: item.name, disabled: !item.active }))}
+            placeholder="Sin asignar"
+            emptyMessage="No hay puestos activos en este departamento."
+            noMatchMessage="Sin coincidencias."
+          /></FormField>}
+          {kind === 'responsibles' && <label className="flex items-center gap-2"><input
+            type="checkbox"
+            checked={draft.operationalSelectable}
+            onChange={e => setDraft({ ...draft, operationalSelectable: e.target.checked })}
+          />Seleccionable en operaciones</label>}
           {kind === 'responsibles' && draft.id !== null && (() => { const item = items.find((row) => row.id === draft.id); return item && 'attention_level' in item && item.attention_level ? <p className="text-xs text-muted sm:col-span-2">Dato anterior conservado (solo lectura): {String(item.attention_level)}</p> : null })()}
-          {(kind === 'positions' || kind === 'escalation-reasons' || kind === 'deactivation-reasons' || kind === 'providers' || (kind === 'change-types' || kind === 'admin-request-types') || kind === 'change-completion-types') && <FormField id="admin-detail" label="Descripción (opcional)"><input id="admin-detail" className="form-input" maxLength={10000} value={draft.detail} onChange={(event) => setDraft({ ...draft, detail: event.target.value })} /></FormField>}
+          {(kind === 'positions' || kind === 'escalation-reasons' || kind === 'deactivation-reasons' || kind === 'providers' || (kind === 'change-types' || kind === 'admin-request-types') || kind === 'change-completion-types') && <FormField id="admin-detail" label="Descripción (opcional)"><input
+            id="admin-detail"
+            className="form-input"
+            maxLength={10000}
+            value={draft.detail}
+            onChange={(event) => setDraft({ ...draft, detail: event.target.value })}
+          /></FormField>}
           {kind === 'positions' && (() => {
             const availablePositions = (positions.length > 0 ? positions : (items as Position[])).filter(p => p.id !== draft.id)
             return (
@@ -641,19 +751,101 @@ export function CatalogAdmin({ kind, embedded = false, administrativeAccess = fa
               </div>
             )
           })()}
-          {kind === 'circuits' && <FormField id="admin-sector" label="Sector" required describedBy={error ? "catalog-form-error" : undefined} invalid={Boolean(error && !draft.sectorId) || apiInvalidFields.includes("sector_id")}><select disabled={draft.id!==null&&!access.can("tickets.edit")} id="admin-sector" className="form-input" required value={draft.sectorId} onChange={event => setDraft({ ...draft, sectorId: event.target.value })}><option value="">Selecciona un sector</option>{sectors.filter(item => item.active || String(item.id) === draft.sectorId).map(item => <option key={item.id} value={item.id} disabled={!item.active}>{item.name}</option>)}</select></FormField>}
-          {kind === 'circuits' && <FormField id="admin-service-type" label="Tipo de servicio" describedBy={error ? "catalog-form-error" : undefined} invalid={apiInvalidFields.includes("service_type_id")}><SearchableSelect id="admin-service-type" label="Tipo de servicio" value={draft.serviceTypeId} onChange={(value) => setDraft({ ...draft, serviceTypeId: value })} options={serviceTypes.filter((item) => item.active || String(item.id) === draft.serviceTypeId).map((item) => ({ value: String(item.id), label: item.name, disabled: !item.active }))} placeholder="Sin asignar" emptyMessage="No hay tipos de servicio activos." noMatchMessage="Sin coincidencias." /></FormField>}
-          {kind === 'circuits' && <FormField id="admin-cpe-management-ip" label="IP de gestión CPE" describedBy={error ? "catalog-form-error" : undefined} invalid={apiInvalidFields.includes('cpe_management_ip')}><input id="admin-cpe-management-ip" className="form-input" type="text" placeholder="192.0.2.10" value={draft.cpeManagementIp} onChange={event => setDraft({ ...draft, cpeManagementIp: event.target.value })} /></FormField>}
-          {kind === 'circuits' && <FormField id="admin-cpe-model" label="Modelo de CPE actual" describedBy={error ? "catalog-form-error" : undefined} invalid={apiInvalidFields.includes("cpe_model_id")}><SearchableSelect id="admin-cpe-model" label="Modelo de CPE actual" value={draft.cpeModelId} onChange={(value) => setDraft({ ...draft, cpeModelId: value })} options={cpeModels.filter((item) => item.active || String(item.id) === draft.cpeModelId).map((item) => ({ value: String(item.id), label: item.name, disabled: !item.active }))} placeholder="Sin asignar" emptyMessage="No hay modelos de CPE activos." noMatchMessage="Sin coincidencias." /></FormField>}
-          {kind === 'circuits' && <CircuitLocationFields idPrefix="admin-location" value={draft.location} onChange={location => setDraft({ ...draft, location })} describedBy={error ? 'catalog-form-error' : undefined} invalidGps={apiInvalidFields.includes('latitude') || apiInvalidFields.includes('longitude')} />}
-          {kind === 'circuits' && <div className="sm:col-span-2"><CapacityFields id="admin-initial-capacity" label="Capacidad inicial (opcional)" value={draft.capacity} unit={draft.capacityUnit} onChange={(capacity, capacityUnit) => setDraft({ ...draft, capacity, capacityUnit })} /></div>}
+          {kind === 'circuits' && <FormField
+            id="admin-sector"
+            label="Sector"
+            required
+            describedBy={error ? "catalog-form-error" : undefined}
+            invalid={Boolean(error && !draft.sectorId) || apiInvalidFields.includes("sector_id")}
+          ><select
+            disabled={draft.id!==null&&!access.can("tickets.edit")}
+            id="admin-sector"
+            className="form-input"
+            required
+            value={draft.sectorId}
+            onChange={event => setDraft({ ...draft, sectorId: event.target.value })}
+          ><option value="">Selecciona un sector</option>{sectors.filter(item => item.active || String(item.id) === draft.sectorId).map(item => <option key={item.id} value={item.id} disabled={!item.active}>{item.name}</option>)}</select></FormField>}
+          {kind === 'circuits' && <FormField
+            id="admin-service-type"
+            label="Tipo de servicio"
+            describedBy={error ? "catalog-form-error" : undefined}
+            invalid={apiInvalidFields.includes("service_type_id")}
+          ><SearchableSelect
+            id="admin-service-type"
+            label="Tipo de servicio"
+            value={draft.serviceTypeId}
+            onChange={(value) => setDraft({ ...draft, serviceTypeId: value })}
+            options={serviceTypes.filter((item) => item.active || String(item.id) === draft.serviceTypeId).map((item) => ({ value: String(item.id), label: item.name, disabled: !item.active }))}
+            placeholder="Sin asignar"
+            emptyMessage="No hay tipos de servicio activos."
+            noMatchMessage="Sin coincidencias."
+          /></FormField>}
+          {kind === 'circuits' && <FormField
+            id="admin-cpe-management-ip"
+            label="IP de gestión CPE"
+            describedBy={error ? "catalog-form-error" : undefined}
+            invalid={apiInvalidFields.includes('cpe_management_ip')}
+          ><input
+            id="admin-cpe-management-ip"
+            className="form-input"
+            type="text"
+            placeholder="192.0.2.10"
+            value={draft.cpeManagementIp}
+            onChange={event => setDraft({ ...draft, cpeManagementIp: event.target.value })}
+          /></FormField>}
+          {kind === 'circuits' && <FormField
+            id="admin-cpe-model"
+            label="Modelo de CPE actual"
+            describedBy={error ? "catalog-form-error" : undefined}
+            invalid={apiInvalidFields.includes("cpe_model_id")}
+          ><SearchableSelect
+            id="admin-cpe-model"
+            label="Modelo de CPE actual"
+            value={draft.cpeModelId}
+            onChange={(value) => setDraft({ ...draft, cpeModelId: value })}
+            options={cpeModels.filter((item) => item.active || String(item.id) === draft.cpeModelId).map((item) => ({ value: String(item.id), label: item.name, disabled: !item.active }))}
+            placeholder="Sin asignar"
+            emptyMessage="No hay modelos de CPE activos."
+            noMatchMessage="Sin coincidencias."
+          /></FormField>}
+          {kind === 'circuits' && <CircuitLocationFields
+            idPrefix="admin-location"
+            value={draft.location}
+            onChange={location => setDraft({ ...draft, location })}
+            describedBy={error ? 'catalog-form-error' : undefined}
+            invalidGps={apiInvalidFields.includes('latitude') || apiInvalidFields.includes('longitude')}
+          />}
+          {kind === 'circuits' && <div className="sm:col-span-2"><CapacityFields
+            id="admin-initial-capacity"
+            label="Capacidad inicial (opcional)"
+            value={draft.capacity}
+            unit={draft.capacityUnit}
+            onChange={(capacity, capacityUnit) => setDraft({ ...draft, capacity, capacityUnit })}
+          /></div>}
           {kind === 'change-completion-types' && <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={draft.appliesEfficiency} onChange={e=>setDraft({...draft,appliesEfficiency:e.target.checked})}/>Aplica para eficiencia</label>}
-          <div className="flex items-center gap-2 self-end pb-3"><input aria-describedby={error ? "catalog-form-error" : undefined} aria-invalid={apiInvalidFields.includes("active") || undefined} id="admin-active" disabled={kind==='circuits'&&draft.id!==null&&!access.can(draft.active?"lifecycle.deactivate":"lifecycle.reactivate") || kind === 'responsibles' && draft.id !== null && items.some(p => p.id === draft.id && 'can_change_active' in p && p.can_change_active === false)} type="checkbox" checked={draft.active} onChange={(e) => setDraft({ ...draft, active: e.target.checked })} /><label htmlFor="admin-active" className="text-sm font-medium text-slate-200">Activo</label></div>
+          <div className="flex items-center gap-2 self-end pb-3"><input
+            aria-describedby={error ? "catalog-form-error" : undefined}
+            aria-invalid={apiInvalidFields.includes("active") || undefined}
+            id="admin-active"
+            disabled={kind==='circuits'&&draft.id!==null&&!access.can(draft.active?"lifecycle.deactivate":"lifecycle.reactivate") || kind === 'responsibles' && draft.id !== null && items.some(p => p.id === draft.id && 'can_change_active' in p && p.can_change_active === false)}
+            type="checkbox"
+            checked={draft.active}
+            onChange={(e) => setDraft({ ...draft, active: e.target.checked })}
+          /><label htmlFor="admin-active" className="text-sm font-medium text-slate-200">Activo</label></div>
         </fieldset>
         <p className="mt-3 text-xs text-slate-400 font-mono">Desactivar conserva el registro y sus referencias históricas.</p>
         <div className="mt-4 flex justify-end gap-3">
-          <button type="button" className="button-secondary rounded-full shadow-xs" disabled={busy || distributionOpen} onClick={() => { if (circuitEditor) circuitEditor.onCancel(); else { setDraft(null); setError(null); setApiInvalidFields([]) } }}>Cancelar</button>
-          <button type="submit" className={`button-primary ${kind === 'customers' || kind === 'circuits' ? 'button-primary--blue' : 'button-primary--slate'} rounded-full shadow-sm`} disabled={busy || distributionOpen || Boolean(circuitEditor && (loading || loadError))}>{busy ? (draft.id === null ? 'Creando...' : 'Guardando...') : 'Guardar'}</button>
+          <button
+            type="button"
+            className="button-secondary rounded-full shadow-xs"
+            disabled={busy || distributionOpen}
+            onClick={() => { if (circuitEditor) circuitEditor.onCancel(); else { setDraft(null); setError(null); setApiInvalidFields([]) } }}
+          >Cancelar</button>
+          <button
+            type="submit"
+            className={`button-primary ${kind === 'customers' || kind === 'circuits' ? 'button-primary--blue' : 'button-primary--slate'} rounded-full shadow-sm`}
+            disabled={busy || distributionOpen || Boolean(circuitEditor && (loading || loadError))}
+          >{busy ? (draft.id === null ? 'Creando...' : 'Guardando...') : 'Guardar'}</button>
         </div>
       </form>
     )}
@@ -673,13 +865,53 @@ export function CatalogAdmin({ kind, embedded = false, administrativeAccess = fa
           theme="blue"
           chips={chips}
           onClear={clear}
-          search={<FormField id="circuit-search" label="Buscar circuitos"><input id="circuit-search" className="form-input" type="search" placeholder="Código o descripción..." value={search} onChange={(event) => setSearch(event.target.value)} /></FormField>}
+          search={<FormField id="circuit-search" label="Buscar circuitos"><input
+            id="circuit-search"
+            className="form-input"
+            type="search"
+            placeholder="Código o descripción..."
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+          /></FormField>}
           quick={<>
-            <div className="filter-bar-quick"><FormField id="circuit-customer-filter" label="Filtrar por cliente"><SearchableSelect id="circuit-customer-filter" label="Cliente" value={params.get('customer_id') ?? ''} options={customers.map((item) => ({ value: String(item.id), label: `${item.customer_code} — ${item.name}` }))} onChange={(value) => change({ customer_id: value })} disabled={loading && !customers.length} placeholder="Todos los clientes" emptyMessage="No hay clientes." noMatchMessage="No se encontraron clientes." /></FormField></div>
-            <div className="filter-bar-quick"><FormField id="circuit-sector-filter" label="Filtrar por sector"><SearchableSelect id="circuit-sector-filter" label="Sector" value={params.get('sector_id') ?? ''} options={sectors.map((item) => ({ value: String(item.id), label: item.name }))} onChange={(value) => change({ sector_id: value })} placeholder="Todos los sectores" emptyMessage="No hay sectores." noMatchMessage="No se encontraron sectores." /></FormField></div>
-            <div className="filter-bar-quick"><FormField id="circuit-node-filter" label="Filtrar por nodo"><SearchableSelect id="circuit-node-filter" label="Nodo" value={params.get('node_id') ?? ''} options={nodes.map((item) => ({ value: String(item.id), label: item.name }))} onChange={(value) => change({ node_id: value })} placeholder="Todos los nodos" emptyMessage="No hay nodos." noMatchMessage="No se encontraron nodos." /></FormField></div>
+            <div className="filter-bar-quick"><FormField id="circuit-customer-filter" label="Filtrar por cliente"><SearchableSelect
+              id="circuit-customer-filter"
+              label="Cliente"
+              value={params.get('customer_id') ?? ''}
+              options={customers.map((item) => ({ value: String(item.id), label: `${item.customer_code} — ${item.name}` }))}
+              onChange={(value) => change({ customer_id: value })}
+              disabled={loading && !customers.length}
+              placeholder="Todos los clientes"
+              emptyMessage="No hay clientes."
+              noMatchMessage="No se encontraron clientes."
+            /></FormField></div>
+            <div className="filter-bar-quick"><FormField id="circuit-sector-filter" label="Filtrar por sector"><SearchableSelect
+              id="circuit-sector-filter"
+              label="Sector"
+              value={params.get('sector_id') ?? ''}
+              options={sectors.map((item) => ({ value: String(item.id), label: item.name }))}
+              onChange={(value) => change({ sector_id: value })}
+              placeholder="Todos los sectores"
+              emptyMessage="No hay sectores."
+              noMatchMessage="No se encontraron sectores."
+            /></FormField></div>
+            <div className="filter-bar-quick"><FormField id="circuit-node-filter" label="Filtrar por nodo"><SearchableSelect
+              id="circuit-node-filter"
+              label="Nodo"
+              value={params.get('node_id') ?? ''}
+              options={nodes.map((item) => ({ value: String(item.id), label: item.name }))}
+              onChange={(value) => change({ node_id: value })}
+              placeholder="Todos los nodos"
+              emptyMessage="No hay nodos."
+              noMatchMessage="No se encontraron nodos."
+            /></FormField></div>
           </>}
-          primary={<FilterSegment label="Estado de circuitos" options={[['', 'Todos'], ['true', 'Activos'], ['false', 'Inactivos']]} value={params.get('active') ?? ''} onChange={(value) => change({ active: value })} />}
+          primary={<FilterSegment
+            label="Estado de circuitos"
+            options={[['', 'Todos'], ['true', 'Activos'], ['false', 'Inactivos']]}
+            value={params.get('active') ?? ''}
+            onChange={(value) => change({ active: value })}
+          />}
         />
       )
     })()}
@@ -689,7 +921,14 @@ export function CatalogAdmin({ kind, embedded = false, administrativeAccess = fa
         theme="blue"
         chips={search.trim() ? [{ label: 'Búsqueda', value: search.trim(), onRemove: () => setSearch('') }] : []}
         onClear={() => setSearch('')}
-        search={<FormField id="admin-search" label="Buscar clientes"><input id="admin-search" type="search" placeholder="Buscar por código o nombre..." className="form-input" value={search} onChange={(e) => setSearch(e.target.value)} /></FormField>}
+        search={<FormField id="admin-search" label="Buscar clientes"><input
+          id="admin-search"
+          type="search"
+          placeholder="Buscar por código o nombre..."
+          className="form-input"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+        /></FormField>}
       />
     )}
     {kind === 'responsibles' && (
@@ -698,7 +937,14 @@ export function CatalogAdmin({ kind, embedded = false, administrativeAccess = fa
         theme="slate"
         chips={search.trim() ? [{ label: 'Búsqueda', value: search.trim(), onRemove: () => setSearch('') }] : []}
         onClear={() => setSearch('')}
-        search={<FormField id="admin-search" label="Buscar responsables"><input id="admin-search" type="search" placeholder="Buscar por nombre..." className="form-input" value={search} onChange={(e) => setSearch(e.target.value)} /></FormField>}
+        search={<FormField id="admin-search" label="Buscar responsables"><input
+          id="admin-search"
+          type="search"
+          placeholder="Buscar por nombre..."
+          className="form-input"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+        /></FormField>}
       />
     )}
     {(kind === 'nodes' || kind === 'positions') && (
@@ -710,17 +956,43 @@ export function CatalogAdmin({ kind, embedded = false, administrativeAccess = fa
           ...(search.trim() ? [{ label: 'Búsqueda', value: search.trim(), onRemove: () => setSearch('') }] : []),
         ]}
         onClear={() => { setSearch(''); if (kind === 'positions') setDepartmentFilter('') }}
-        search={<FormField id="admin-search" label={`Buscar ${info.empty}`}><input id="admin-search" type="search" className="form-input" placeholder="Buscar por nombre..." value={search} onChange={(e) => setSearch(e.target.value)} /></FormField>}
+        search={<FormField id="admin-search" label={`Buscar ${info.empty}`}><input
+          id="admin-search"
+          type="search"
+          className="form-input"
+          placeholder="Buscar por nombre..."
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+        /></FormField>}
         quick={kind === 'positions' && (
           <div className="filter-bar-quick">
             <FormField id="position-department-filter" label="Filtrar por departamento">
-              <SearchableSelect id="position-department-filter" label="Filtrar por departamento" value={departmentFilter} onChange={setDepartmentFilter} options={departments.map((item) => ({ value: String(item.id), label: item.name }))} placeholder="Todos los departamentos" emptyMessage="No hay departamentos." noMatchMessage="Sin coincidencias." />
+              <SearchableSelect
+                id="position-department-filter"
+                label="Filtrar por departamento"
+                value={departmentFilter}
+                onChange={setDepartmentFilter}
+                options={departments.map((item) => ({ value: String(item.id), label: item.name }))}
+                placeholder="Todos los departamentos"
+                emptyMessage="No hay departamentos."
+                noMatchMessage="Sin coincidencias."
+              />
             </FormField>
           </div>
         )}
       />
     )}
-    {loading || loadError || !ordered.length ? <RequestState loading={loading} loadingText={`Cargando ${info.empty}...`} error={loadError ? `Error al cargar ${info.empty}: ${loadError}` : null} errorTitle="" onRetry={() => setRetry(retry + 1)} empty={!ordered.length} emptyTitle={items.length || (kind === 'circuits' && circuitFilterKeys.some((key) => params.has(key))) ? 'No hay coincidencias con la búsqueda.' : `No hay ${info.empty} registrados.`} emptyDescription="" compact={!refreshedModule && loading} /> : <div className={`panel table-surface overflow-x-auto rounded-2xl bg-[#0b1426] border ${kind === 'customers' || kind === 'circuits' ? 'border-sky-500/20' : 'table-surface--slate'} shadow-xl`}><table className="operation-table min-w-[650px]"><caption className="table-title">{info.title}</caption>
+    {loading || loadError || !ordered.length ? <RequestState
+      loading={loading}
+      loadingText={`Cargando ${info.empty}...`}
+      error={loadError ? `Error al cargar ${info.empty}: ${loadError}` : null}
+      errorTitle=""
+      onRetry={() => setRetry(retry + 1)}
+      empty={!ordered.length}
+      emptyTitle={items.length || (kind === 'circuits' && circuitFilterKeys.some((key) => params.has(key))) ? 'No hay coincidencias con la búsqueda.' : `No hay ${info.empty} registrados.`}
+      emptyDescription=""
+      compact={!refreshedModule && loading}
+    /> : <div className={`panel table-surface overflow-x-auto rounded-2xl bg-[#0b1426] border ${kind === 'customers' || kind === 'circuits' ? 'border-sky-500/20' : 'table-surface--slate'} shadow-xl`}><table className="operation-table min-w-[650px]"><caption className="table-title">{info.title}</caption>
       <thead><tr>{[...(kind === 'customers' || kind === 'circuits' ? ['Código'] : []), ...(kind === 'circuits' ? ['Cliente', 'Nodo', 'Sector'] : []), kind === 'circuits' ? 'Descripción' : 'Nombre', ...((kind === 'change-types' || kind === 'admin-request-types') ? ['Descripción'] : kind === 'change-completion-types' ? ['Descripción', 'Aplica para eficiencia'] : []), ...(kind === 'positions' || kind === 'responsibles' ? ['Departamento'] : []), ...(kind === 'positions' ? ['Escala a'] : []), ...(kind === 'responsibles' ? ['Puesto', 'Seleccionable en operaciones', ...(manageAccess ? ['Acceso a Ticketyn'] : [])] : []), 'Estado', 'Fecha de creación', 'Acciones'].map((label) => <th key={label} scope="col">{label}</th>)}</tr></thead>
       <tbody>{ordered.map((item) => <tr key={item.id}>
         {(kind === 'customers' || kind === 'circuits') && <th scope="row" className="record-code">{kind === 'circuits' ? <Link to={`/circuits/${item.id}`} className="font-mono font-bold text-sky-400 hover:text-sky-300 hover:underline tracking-wide">{code(item)}</Link> : <span className="font-mono font-bold text-sky-400 tracking-wide">{code(item)}</span>}</th>}
@@ -729,11 +1001,49 @@ export function CatalogAdmin({ kind, embedded = false, administrativeAccess = fa
         {kind === 'circuits' && 'circuit_code' in item && <td className="text-slate-400 font-mono text-xs">{item.sector?.name ?? 'Sin asignar'}</td>}
         <td className={kind === 'customers' || kind === 'circuits' ? 'font-semibold text-white' : undefined}>{name(item)}</td>{(kind === 'change-types' || kind === 'admin-request-types') && <td>{'description' in item ? String(item.description ?? '—') : '—'}</td>}{kind === 'change-completion-types' && <><td>{'description' in item ? String(item.description ?? '—') : '—'}</td><td>{'applies_efficiency' in item && item.applies_efficiency ? 'Sí' : 'No'}</td></>}{(kind === 'positions' || kind === 'responsibles') && <td>{'department' in item && item.department ? (item.department as NamedCatalog).name : 'Sin asignar'}</td>}{kind === 'positions' && <td className="text-xs text-slate-300">{(() => { const pos = item as Position; if (!pos.destinations || pos.destinations.length === 0) return <span className="text-slate-500 italic">Sin destinos</span>; if (pos.escalation_mode === 'GENERAL') return <span>{pos.destinations.map(d => d.target_position_name).join(', ')} <span className="text-sky-400 font-mono">({pos.general_escalation_time_minutes ?? '—'}m)</span></span>; return <span className="space-x-1">{pos.destinations.map(d => <span key={d.target_position_id} className="inline-block whitespace-nowrap">{d.target_position_name} <span className="text-sky-400 font-mono">({d.time_minutes ?? '—'}m)</span></span>)}</span> })()}</td>}{kind === 'responsibles' && <td>{'position' in item && item.position ? (item.position as NamedCatalog).name : 'Sin asignar'}</td>}{kind === 'responsibles' && <td>{'operational_selectable' in item && item.operational_selectable === false ? 'No' : 'Sí'}</td>}{manageAccess && <td>{(() => { const row = accessRows.find(p => p.id === item.id); return row ? <>{row.username ?? 'Sin acceso configurado'}<span className="block text-xs text-muted">{row.effective_access ? 'Habilitado' : row.access_granted && !row.active ? 'Bloqueado por inactividad' : 'Deshabilitado'}{row.role_name ? ` · ${row.role_name}` : ''}</span></> : 'Administración de acceso restringida' })()}</td>}<td><span className={`status-badge ${item.active ? 'status-active' : 'status-neutral'}`}>{item.active ? 'Activo' : 'Inactivo'}</span></td>
         <td className="whitespace-nowrap text-xs tabular-nums text-slate-400 font-mono"><time dateTime={item.created_at} title={formatDate(item.created_at)}>{formatTableDate(item.created_at)}</time></td><td><div className="table-actions">
-          {manageAccess && accessRows.some(p => p.id === item.id) && <button type="button" className="button-secondary table-action rounded-full" disabled={busy || Boolean(draft)} onClick={() => setAccessId(item.id)} aria-label={`Administrar acceso de ${name(item)}`}>{accessRows.find(p => p.id === item.id)?.account_exists ? 'Administrar acceso' : 'Configurar acceso'}</button>}
-          {kind === 'customers' && <><Can permission="circuits.view"><Link className="button-ghost table-action rounded-full text-sky-400 hover:text-sky-300 font-mono text-xs" to={`/circuits?customer_id=${item.id}`} aria-label={`Ver circuitos de ${code(item)}`}><Network size={13} aria-hidden="true" />Circuitos</Link></Can><Can permission="tickets.view"><Link className="button-ghost table-action rounded-full text-sky-400 hover:text-sky-300 font-mono text-xs" to={`/tickets?customer_id=${item.id}`} aria-label={`Ver tickets de ${code(item)}`}><Ticket size={13} aria-hidden="true" />Tickets</Link></Can></>}
-          {kind === 'circuits' && 'circuit_code' in item ? <CircuitActions circuit={item} disabled={busy || Boolean(draft)} onEdit={() => edit(item)} onToggle={() => toggle(item)} onDelete={() => { setError(null); setNotice(null); setDeleting(item) }} /> : <>
-          <Can permission={permissionModule+".edit"}><button type="button" className="button-secondary table-action rounded-full" disabled={busy || Boolean(draft)} onClick={() => edit(item)} aria-label={`Editar ${code(item) || name(item)}`}><Pencil size={13} aria-hidden="true" />Editar</button></Can><Can permission={permissionModule+".edit"}><button type="button" className={`${item.active ? 'button-danger' : 'button-secondary'} table-action rounded-full`} disabled={busy || Boolean(draft) || kind === 'responsibles' && 'can_change_active' in item && item.can_change_active === false} onClick={() => toggle(item)} aria-label={`${item.active ? 'Desactivar' : 'Activar'} ${code(item) || name(item)}`}><Power size={13} aria-hidden="true" />{item.active ? 'Desactivar' : 'Activar'}</button></Can>
-          {('customer_code' in item) && <Can permission={permissionModule+".delete"}><button type="button" className="button-danger table-action rounded-full" disabled={busy || Boolean(draft)} aria-label={`Eliminar ${code(item)}`} onClick={() => { setError(null); setNotice(null); setDeleting(item) }}><Trash2 size={13} aria-hidden="true" />Eliminar</button></Can>}</>}</div></td>
+          {manageAccess && accessRows.some(p => p.id === item.id) && <button
+            type="button"
+            className="button-secondary table-action rounded-full"
+            disabled={busy || Boolean(draft)}
+            onClick={() => setAccessId(item.id)}
+            aria-label={`Administrar acceso de ${name(item)}`}
+          >{accessRows.find(p => p.id === item.id)?.account_exists ? 'Administrar acceso' : 'Configurar acceso'}</button>}
+          {kind === 'customers' && <><Can permission="circuits.view"><Link
+            className="button-ghost table-action rounded-full text-sky-400 hover:text-sky-300 font-mono text-xs"
+            to={`/circuits?customer_id=${item.id}`}
+            aria-label={`Ver circuitos de ${code(item)}`}
+          ><Network size={13} aria-hidden="true" />Circuitos</Link></Can><Can permission="tickets.view"><Link
+            className="button-ghost table-action rounded-full text-sky-400 hover:text-sky-300 font-mono text-xs"
+            to={`/tickets?customer_id=${item.id}`}
+            aria-label={`Ver tickets de ${code(item)}`}
+          ><Ticket size={13} aria-hidden="true" />Tickets</Link></Can></>}
+          {kind === 'circuits' && 'circuit_code' in item ? <CircuitActions
+            circuit={item}
+            disabled={busy || Boolean(draft)}
+            onEdit={() => edit(item)}
+            onToggle={() => toggle(item)}
+            onDelete={() => { setError(null); setNotice(null); setDeleting(item) }}
+          /> : <>
+          <Can permission={permissionModule+".edit"}><button
+            type="button"
+            className="button-secondary table-action rounded-full"
+            disabled={busy || Boolean(draft)}
+            onClick={() => edit(item)}
+            aria-label={`Editar ${code(item) || name(item)}`}
+          ><Pencil size={13} aria-hidden="true" />Editar</button></Can><Can permission={permissionModule+".edit"}><button
+            type="button"
+            className={`${item.active ? 'button-danger' : 'button-secondary'} table-action rounded-full`}
+            disabled={busy || Boolean(draft) || kind === 'responsibles' && 'can_change_active' in item && item.can_change_active === false}
+            onClick={() => toggle(item)}
+            aria-label={`${item.active ? 'Desactivar' : 'Activar'} ${code(item) || name(item)}`}
+          ><Power size={13} aria-hidden="true" />{item.active ? 'Desactivar' : 'Activar'}</button></Can>
+          {('customer_code' in item) && <Can permission={permissionModule+".delete"}><button
+            type="button"
+            className="button-danger table-action rounded-full"
+            disabled={busy || Boolean(draft)}
+            aria-label={`Eliminar ${code(item)}`}
+            onClick={() => { setError(null); setNotice(null); setDeleting(item) }}
+          ><Trash2 size={13} aria-hidden="true" />Eliminar</button></Can>}</>}</div></td>
       </tr>)}</tbody></table></div>}
     {deleting && access.can(permissionModule+".delete") && <CatalogDeleteConfirmation item={deleting} fallbackFocus={newRecordButton} onCancel={() => setDeleting(null)} onBusyChange={setBusy} onDeleted={() => {
       setItems((current) => current.filter((row) => row.id !== deleting.id))
@@ -742,6 +1052,10 @@ export function CatalogAdmin({ kind, embedded = false, administrativeAccess = fa
       setDeleting(null)
     }} />}
     </>}
-    {quickNode && draft && <QuickCatalogCreate kind="node" onCancel={() => setQuickNode(false)} onCreated={(node) => { setNodes((current) => [...current, node]); setDraft(current => current ? { ...current, nodeId: String(node.id), distributionDeviceId: '', distributionPortId: '' } : current); setQuickNode(false) }} />}
+    {quickNode && draft && <QuickCatalogCreate
+      kind="node"
+      onCancel={() => setQuickNode(false)}
+      onCreated={(node) => { setNodes((current) => [...current, node]); setDraft(current => current ? { ...current, nodeId: String(node.id), distributionDeviceId: '', distributionPortId: '' } : current); setQuickNode(false) }}
+    />}
   </>
 }

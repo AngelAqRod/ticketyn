@@ -1,7 +1,13 @@
 from datetime import datetime
 from typing import Annotated, Literal
 from pydantic import Field, BaseModel, AwareDatetime
-from ticketyn.schemas.common import InputSchema, NonEmptyString, PositiveId, ResponseSchema, AssignmentSummary
+from ticketyn.schemas.common import (
+    InputSchema,
+    NonEmptyString,
+    PositiveId,
+    ResponseSchema,
+    AssignmentSummary,
+)
 
 
 class ReasonCreate(InputSchema):

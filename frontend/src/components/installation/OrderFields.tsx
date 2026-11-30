@@ -2,7 +2,13 @@ import { useEffect, useId, useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { Link } from 'react-router'
-import { listCircuits, listCustomers, listNodes, listSectors, listServiceTypes } from '../../api'
+import {
+  listCircuits,
+  listCustomers,
+  listNodes,
+  listSectors,
+  listServiceTypes,
+} from '../../api'
 import { Can } from '../../auth/permissions'
 import { FormField } from '../FormField'
 import { SearchableSelect } from '../SearchableSelect'
@@ -11,7 +17,11 @@ import { RequestState } from '../RequestState'
 import { OrderTechnicalData, technicalFromCircuit } from './OrderTechnical'
 import { CircuitLocationData } from '../CircuitLocationData'
 import type { Circuit, Customer, NamedCatalog } from '../../types/catalog'
-import type { InstallationOrder, InstallationOrderInput, InstallationOrderType } from '../../types/installationOrders'
+import type {
+  InstallationOrder,
+  InstallationOrderInput,
+  InstallationOrderType,
+} from '../../types/installationOrders'
 import { orderTypeLabels } from '../../types/installationOrders'
 import { circuitLabel } from '../../lib/circuitLabel'
 import { ticketynDateTimeToIso, ticketynDateTimeValue } from '../../lib/datetime'
@@ -42,8 +52,14 @@ export function orderPatch(values: OrderValues): Partial<InstallationOrderInput>
 }
 export function OrderFields({ value, onChange, disabled = false, locked = false }: { value: OrderValues; onChange: (value: OrderValues) => void; disabled?: boolean; locked?: boolean }) {
  const uid = useId()
- const [customers, setCustomers] = useState<Customer[]>([]), [circuits, setCircuits] = useState<Circuit[]>([]), [catalogs, setCatalogs] = useState<{ services: NamedCatalog[]; nodes: NamedCatalog[]; sectors: NamedCatalog[] }>({ services: [], nodes: [], sectors: [] })
- const [error, setError] = useState<string | null>(null), [circuitError, setCircuitError] = useState<string | null>(null), [loading, setLoading] = useState(true), [circuitLoading, setCircuitLoading] = useState(false), [retry, setRetry] = useState(0)
+ const [customers, setCustomers] = useState<Customer[]>([]),
+   [circuits, setCircuits] = useState<Circuit[]>([]),
+   [catalogs, setCatalogs] = useState<{ services: NamedCatalog[]; nodes: NamedCatalog[]; sectors: NamedCatalog[] }>({ services: [], nodes: [], sectors: [] })
+ const [error, setError] = useState<string | null>(null),
+   [circuitError, setCircuitError] = useState<string | null>(null),
+   [loading, setLoading] = useState(true),
+   [circuitLoading, setCircuitLoading] = useState(false),
+   [retry, setRetry] = useState(0)
  const [quick, setQuick] = useState<'customer' | 'circuit' | null>(null), [notice, setNotice] = useState<string | null>(null), [existing, setExisting] = useState<{ id: number; reference: string } | null>(null)
  const normal = value.order_type === 'NORMAL', extraordinary = value.order_type === 'EXTRAORDINARY', typed = normal || extraordinary
  const fixedCustomer = locked && normal
@@ -80,22 +96,98 @@ export function OrderFields({ value, onChange, disabled = false, locked = false 
   setCircuits(rows => [...rows.filter(row => row.id !== circuit.id), circuit])
   onChange({ ...value, circuit_id: String(circuit.id) }); setQuick(null); setNotice(`Circuito ${circuit.circuit_code} creado y seleccionado.`)
  }
- const catalog = (key: 'service_type_id' | 'node_id' | 'sector_id', label: string, rows: NamedCatalog[]): ReactNode => <FormField key={key} id={`${uid}-${key}`} label={label} required><SearchableSelect id={`${uid}-${key}`} label={label} required value={value[key]} onChange={v => set(key, v)} options={rows.map(row => ({ value: String(row.id), label: row.name, disabled: !row.active }))} placeholder={`Selecciona ${label.toLowerCase()}`} emptyMessage="No hay opciones disponibles." noMatchMessage="No se encontraron resultados." /></FormField>
+ const catalog = (key: 'service_type_id' | 'node_id' | 'sector_id', label: string, rows: NamedCatalog[]): ReactNode => <FormField key={key} id={`${uid}-${key}`} label={label} required><SearchableSelect
+   id={`${uid}-${key}`}
+   label={label}
+   required
+   value={value[key]}
+   onChange={v => set(key, v)}
+   options={rows.map(row => ({ value: String(row.id), label: row.name, disabled: !row.active }))}
+   placeholder={`Selecciona ${label.toLowerCase()}`}
+   emptyMessage="No hay opciones disponibles."
+   noMatchMessage="No se encontraron resultados."
+ /></FormField>
  return <fieldset disabled={disabled} className="installation-fields"><legend className="sr-only">Datos de la orden</legend>
- {!locked && <div role="radiogroup" aria-label="Tipo de orden" className="segmented-control segmented-control--soft segmented-control--emerald">{(['NORMAL', 'EXTRAORDINARY'] as const).map(type => <button key={type} type="button" role="radio" aria-checked={value.order_type === type} className="segment-button" aria-pressed={value.order_type === type} onClick={() => value.order_type !== type && onChange({ ...value, order_type: type })}>{orderTypeLabels[type]}</button>)}</div>}
+ {!locked && <div role="radiogroup" aria-label="Tipo de orden" className="segmented-control segmented-control--soft segmented-control--emerald">{(['NORMAL', 'EXTRAORDINARY'] as const).map(type => <button
+   key={type}
+   type="button"
+   role="radio"
+   aria-checked={value.order_type === type}
+   className="segment-button"
+   aria-pressed={value.order_type === type}
+   onClick={() => value.order_type !== type && onChange({ ...value, order_type: type })}
+ >{orderTypeLabels[type]}</button>)}</div>}
  {locked && <p><span className={`status-badge ${extraordinary ? 'status-warning' : 'status-neutral'}`}>{typed ? `Orden ${orderTypeLabels[value.order_type as InstallationOrderType].toLowerCase()}` : 'Orden sin clasificar'}</span> <span className="text-sm text-slate-400">El tipo de orden es permanente.</span></p>}
- <FormField id={`${uid}-customer`} label="Cliente" required><div className="flex items-start gap-2"><div className="min-w-0 flex-1"><SearchableSelect id={`${uid}-customer`} label="Cliente" required value={value.customer_id} onChange={changeCustomer} options={customers.map(row => ({ value: String(row.id), label: `${row.customer_code} — ${row.name}`, disabled: !row.active }))} disabled={disabled || loading || Boolean(error) || fixedCustomer} placeholder="Selecciona un cliente existente" emptyMessage="No hay clientes disponibles." noMatchMessage="No se encontraron clientes." /></div>
- {normal && !locked && <Can anyOf={['customers.create', 'context.customers.create']}><button type="button" className="button-secondary rounded-full shrink-0" aria-label="Crear cliente" title="Crear cliente" disabled={disabled || loading || Boolean(error)} onClick={() => setQuick('customer')}>+</button></Can>}</div></FormField>
+ <FormField id={`${uid}-customer`} label="Cliente" required><div className="flex items-start gap-2"><div className="min-w-0 flex-1"><SearchableSelect
+   id={`${uid}-customer`}
+   label="Cliente"
+   required
+   value={value.customer_id}
+   onChange={changeCustomer}
+   options={customers.map(row => ({ value: String(row.id), label: `${row.customer_code} — ${row.name}`, disabled: !row.active }))}
+   disabled={disabled || loading || Boolean(error) || fixedCustomer}
+   placeholder="Selecciona un cliente existente"
+   emptyMessage="No hay clientes disponibles."
+   noMatchMessage="No se encontraron clientes."
+ /></div>
+ {normal && !locked && <Can anyOf={['customers.create', 'context.customers.create']}><button
+   type="button"
+   className="button-secondary rounded-full shrink-0"
+   aria-label="Crear cliente"
+   title="Crear cliente"
+   disabled={disabled || loading || Boolean(error)}
+   onClick={() => setQuick('customer')}
+ >+</button></Can>}</div></FormField>
  <RequestState compact loading={loading} error={error} onRetry={() => setRetry(v => v + 1)} />
- {normal && <><FormField id={`${uid}-circuit`} label="Circuito" required><div className="flex items-start gap-2"><div className="min-w-0 flex-1"><SearchableSelect id={`${uid}-circuit`} label="Circuito" required value={value.circuit_id} onChange={v => set('circuit_id', v)} options={circuits.map(row => ({ value: String(row.id), label: circuitLabel(row), disabled: !row.active }))} disabled={disabled || locked || !value.customer_id || circuitLoading || Boolean(circuitError)} placeholder={!value.customer_id ? 'Selecciona primero un cliente' : circuitLoading ? 'Cargando circuitos...' : 'Selecciona un circuito existente'} emptyMessage="Este cliente no tiene circuitos disponibles." noMatchMessage="No se encontraron circuitos." /></div>
- {!locked && <Can anyOf={['circuits.create', 'context.circuits.create']}><button type="button" className="button-secondary rounded-full shrink-0" aria-label="Crear circuito" title="Crear circuito" disabled={disabled || !selectedCustomer || circuitLoading || Boolean(circuitError)} onClick={() => setQuick('circuit')}>+</button></Can>}</div></FormField>
+ {normal && <><FormField id={`${uid}-circuit`} label="Circuito" required><div className="flex items-start gap-2"><div className="min-w-0 flex-1"><SearchableSelect
+   id={`${uid}-circuit`}
+   label="Circuito"
+   required
+   value={value.circuit_id}
+   onChange={v => set('circuit_id', v)}
+   options={circuits.map(row => ({ value: String(row.id), label: circuitLabel(row), disabled: !row.active }))}
+   disabled={disabled || locked || !value.customer_id || circuitLoading || Boolean(circuitError)}
+   placeholder={!value.customer_id ? 'Selecciona primero un cliente' : circuitLoading ? 'Cargando circuitos...' : 'Selecciona un circuito existente'}
+   emptyMessage="Este cliente no tiene circuitos disponibles."
+   noMatchMessage="No se encontraron circuitos."
+ /></div>
+ {!locked && <Can anyOf={['circuits.create', 'context.circuits.create']}><button
+   type="button"
+   className="button-secondary rounded-full shrink-0"
+   aria-label="Crear circuito"
+   title="Crear circuito"
+   disabled={disabled || !selectedCustomer || circuitLoading || Boolean(circuitError)}
+   onClick={() => setQuick('circuit')}
+ >+</button></Can>}</div></FormField>
  <RequestState compact error={circuitError ? `Error al cargar circuitos: ${circuitError}` : null} onRetry={() => setRetry(v => v + 1)} />
  {existing && <p role="alert" className="text-amber-300">Este circuito ya tiene la orden de instalación <Link className="underline" to={`/installation-orders/${existing.id}`}>{existing.reference}</Link>. Un circuito admite una sola orden normal.</p>}
  {selectedCircuit ? <><OrderTechnicalData technical={technicalFromCircuit(selectedCircuit)} title="Datos técnicos del circuito" /><CircuitLocationData site={selectedCircuit} title="Ubicación del circuito" /></> : <p className="text-sm text-slate-400">Selecciona un circuito para consultar sus datos técnicos.</p>}</>}
- {extraordinary && <><FormField id={`${uid}-description`} label="Descripción" required><textarea id={`${uid}-description`} className="form-input" rows={3} required maxLength={20000} value={value.description} onChange={e => set('description', e.target.value)} /></FormField>{catalog('service_type_id', 'Servicio solicitado', catalogs.services)}{catalog('node_id', 'Nodo', catalogs.nodes)}{catalog('sector_id', 'Sector', catalogs.sectors)}</>}
+ {extraordinary && <><FormField id={`${uid}-description`} label="Descripción" required><textarea
+   id={`${uid}-description`}
+   className="form-input"
+   rows={3}
+   required
+   maxLength={20000}
+   value={value.description}
+   onChange={e => set('description', e.target.value)}
+ /></FormField>{catalog('service_type_id', 'Servicio solicitado', catalogs.services)}{catalog('node_id', 'Nodo', catalogs.nodes)}{catalog('sector_id', 'Sector', catalogs.sectors)}</>}
  {notice && <p role="status" className="text-emerald-300">{notice}</p>}
- {([['external_reference', 'Referencia externa'], ['contact', 'Contacto'], ['phone', 'Teléfono']] as const).map(([key, label]) => <FormField key={key} id={`${uid}-${key}`} label={label}><input id={`${uid}-${key}`} className="form-input" value={value[key]} maxLength={key === 'phone' ? 80 : 2000} type={key === 'phone' ? 'tel' : 'text'} onChange={e => set(key, e.target.value)} /></FormField>)}
- <FormField id={`${uid}-date`} label="Fecha de solicitud (America/Guatemala)" required><input className="form-input" id={`${uid}-date`} type="datetime-local" required value={value.requested_at} onChange={e => set('requested_at', e.target.value)} /></FormField>
+ {([['external_reference', 'Referencia externa'], ['contact', 'Contacto'], ['phone', 'Teléfono']] as const).map(([key, label]) => <FormField key={key} id={`${uid}-${key}`} label={label}><input
+   id={`${uid}-${key}`}
+   className="form-input"
+   value={value[key]}
+   maxLength={key === 'phone' ? 80 : 2000}
+   type={key === 'phone' ? 'tel' : 'text'}
+   onChange={e => set(key, e.target.value)}
+ /></FormField>)}
+ <FormField id={`${uid}-date`} label="Fecha de solicitud (America/Guatemala)" required><input
+   className="form-input"
+   id={`${uid}-date`}
+   type="datetime-local"
+   required
+   value={value.requested_at}
+   onChange={e => set('requested_at', e.target.value)}
+ /></FormField>
  <FormField id={`${uid}-notes`} label="Observaciones"><textarea id={`${uid}-notes`} className="form-input" rows={4} value={value.notes} onChange={e => set('notes', e.target.value)} /></FormField>
  {/* Portal + stopPropagation: the quick-create dialog owns a <form>; its submit must never reach the order form. */}
  {quick && createPortal(<div onSubmit={event => event.stopPropagation()}>{quick === 'customer' ? <QuickCatalogCreate kind="customer" onCancel={() => setQuick(null)} onCreated={customerCreated} /> : selectedCustomer && <QuickCatalogCreate kind="circuit" customer={selectedCustomer} onCancel={() => setQuick(null)} onCreated={circuitCreated} />}</div>, document.body)}

@@ -31,6 +31,7 @@ export function SearchableSelect({ id, value, options, onChange, onSearchChange,
   const input = useRef<HTMLInputElement>(null)
   const selected = options.find((option) => option.value === value)
   const normalizedQuery = normalizeText(query.trim())
+  // La búsqueda remota puede encontrar coincidencias en datos que no aparecen en la etiqueta.
   const matches = remote ? options : options.filter((option) => normalizeText(option.label).includes(normalizedQuery))
   const enabled = matches.filter((option) => !option.disabled)
   const expanded = open && !disabled
@@ -84,11 +85,29 @@ export function SearchableSelect({ id, value, options, onChange, onSearchChange,
         value={expanded ? query : selected?.label ?? ''} placeholder={selected?.label ?? placeholder}
         onFocus={show} onClick={() => { if (!expanded) show() }}
         onChange={(event) => { setOpen(true); setQuery(event.target.value); onSearchChange?.(event.target.value); setActive(null) }} onKeyDown={keyboard} />
-      {value && <button type="button" className="combobox-action" disabled={disabled} aria-label={`Limpiar ${label}`} onClick={() => { onChange(''); close() }}><X size={14} aria-hidden="true" /></button>}
-      <button type="button" className="combobox-action" disabled={disabled} aria-label={`${expanded ? 'Cerrar' : 'Abrir'} ${label}`} onMouseDown={(event) => event.preventDefault()} onClick={() => { if (expanded) close(); else { input.current?.focus(); show() } }}><ChevronDown size={14} aria-hidden="true" /></button>
+      {value && <button
+        type="button"
+        className="combobox-action"
+        disabled={disabled}
+        aria-label={`Limpiar ${label}`}
+        onClick={() => { onChange(''); close() }}
+      ><X size={14} aria-hidden="true" /></button>}
+      <button
+        type="button"
+        className="combobox-action"
+        disabled={disabled}
+        aria-label={`${expanded ? 'Cerrar' : 'Abrir'} ${label}`}
+        onMouseDown={(event) => event.preventDefault()}
+        onClick={() => { if (expanded) close(); else { input.current?.focus(); show() } }}
+      ><ChevronDown size={14} aria-hidden="true" /></button>
     </div>
     {expanded && <div className="combobox-menu">
-      {query && <button type="button" className="px-3 py-2 text-xs text-sky-400 hover:text-sky-300 underline font-mono" onMouseDown={(event) => event.preventDefault()} onClick={() => { setQuery(''); onSearchChange?.(''); setActive(null); input.current?.focus() }}>Limpiar búsqueda</button>}
+      {query && <button
+        type="button"
+        className="px-3 py-2 text-xs text-sky-400 hover:text-sky-300 underline font-mono"
+        onMouseDown={(event) => event.preventDefault()}
+        onClick={() => { setQuery(''); onSearchChange?.(''); setActive(null); input.current?.focus() }}
+      >Limpiar búsqueda</button>}
       <ul id={listId} role="listbox" aria-label={label} className="overflow-y-auto py-1">
         {matches.map((option, index) => <li key={option.value} id={`${id}-option-${index}`} role="option" aria-selected={value === option.value} aria-disabled={option.disabled || undefined}
           className={`mx-1 px-3 py-2 text-sm rounded-md transition-colors ${

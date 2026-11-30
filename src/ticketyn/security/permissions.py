@@ -1,6 +1,7 @@
 """Explicit permission vocabulary and immutable defaults for this application version."""
 from dataclasses import dataclass
 
+
 @dataclass(frozen=True)
 class Permission:
     code: str
@@ -8,6 +9,7 @@ class Permission:
     module: str
     requires: tuple[str, ...] = ()
     exclusive: bool = False
+
 
 PERMISSIONS: dict[str, Permission] = {}
 ACTION_LABELS = {'view': 'Consultar', 'create': 'Crear', 'edit': 'Editar', 'delete': 'Eliminar',
@@ -20,6 +22,7 @@ ACTION_LABELS = {'view': 'Consultar', 'create': 'Crear', 'edit': 'Editar', 'dele
                  'move': 'Trasladar', 'set_active': 'Activar o desactivar',
                  'review': 'Revisar', 'process': 'Procesar', 'discard': 'Descartar'}
 
+
 def register(module, actions, *, exclusive=(), lookup=False):
     for action in actions:
         code = f'{module}.{action}'
@@ -29,6 +32,7 @@ def register(module, actions, *, exclusive=(), lookup=False):
             requires = ()
         PERMISSIONS[code] = Permission(code, ACTION_LABELS.get(action, action), module, requires, action in exclusive)
 
+
 register('installation_orders', ('view', 'create', 'edit', 'link'))
 register('installation_requests', ('review', 'process', 'discard'))
 PERMISSIONS['installation_requests.review'] = Permission('installation_requests.review', 'Revisar solicitudes', 'installation_requests')
@@ -37,6 +41,7 @@ for action in ('process', 'discard'):
     PERMISSIONS[code] = Permission(code, {'process': 'Procesar', 'discard': 'Descartar'}[action], 'installation_requests', ('installation_requests.review',))
 register('incoming_mail', ('manage',))
 register('admin_requests', ('view', 'create', 'edit', 'link'))
+register('technical_visits', ('view', 'create', 'edit', 'export'))
 register('dashboard', ('view',))
 for module in ('tickets', 'internal_tickets'):
     register(module, ('view', 'create', 'edit', 'close', 'escalate', 'followup', 'export', 'link'))
@@ -60,7 +65,7 @@ register('catalogs.port_nomenclatures', ('view', 'create', 'edit', 'lookup', 'de
 register('catalogs.admin_request_types', ('view', 'create', 'edit', 'lookup'))
 for module in ('tickets', 'internal_tickets', 'changes', 'activations', 'capacity_changes', 'lifecycle', 'escalations'):
     register('reports.' + module, ('view', 'export') if module != 'escalations' else ('view',))
-for module in ('ticket_number', 'internal_ticket_number', 'activation_number', 'change_number', 'admin_request_number', 'branding'):
+for module in ('ticket_number', 'internal_ticket_number', 'activation_number', 'change_number', 'admin_request_number', 'branding', 'technical_visit_number'):
     register('settings.' + module, ('view', 'edit'))
 for module, actions in (('transport', ('view', 'edit', 'test')), ('oauth', ('view', 'edit', 'authorize')),
                         ('events', ('view', 'edit')), ('templates', ('view', 'edit', 'preview')),
@@ -76,7 +81,7 @@ register('accounts', ('manage',))
 register('sessions', ('manage',))
 register('security', ('configure',), exclusive=('configure',))
 register('audit', ('view', 'export', 'clean'), exclusive=('export', 'clean'))
-for code, dependency in [('cpe.view','circuits.view'), ('mail.oauth.view','mail.transport.view')]:
+for code, dependency in [('cpe.view', 'circuits.view'), ('mail.oauth.view', 'mail.transport.view')]:
     from dataclasses import replace
     PERMISSIONS[code] = replace(PERMISSIONS[code], requires=(dependency,))
 EXCLUSIVE = frozenset(code for code, item in PERMISSIONS.items() if item.exclusive)
@@ -86,6 +91,7 @@ OPERATOR = frozenset({
     *(f'{module}.{action}' for module in ('distribution_devices', 'distribution_ports') for action in ('view', 'lookup', 'create', 'edit')),
     'dashboard.view',
     *(f'admin_requests.{action}' for action in ('view', 'create', 'edit', 'link')),
+    *(f'technical_visits.{action}' for action in ('view', 'create', 'export')),
     *(f'{module}.{action}' for module in ('tickets', 'internal_tickets') for action in ('view', 'create', 'edit', 'close', 'escalate', 'followup', 'export', 'link')),
     *(f'{module}.{action}' for module in ('customers', 'circuits') for action in ('view', 'create', 'edit', 'delete', 'lookup')),
     *(f'activations.{action}' for action in ('view', 'create', 'followup', 'notify', 'export')),
@@ -102,20 +108,20 @@ AUDITOR = frozenset({
     *(f'{module}.{action}' for module in ('distribution_devices', 'distribution_ports') for action in ('view', 'lookup')),
     'dashboard.view',
     *(f'{module}.{action}' for module in ('tickets', 'internal_tickets', 'customers', 'circuits', 'activations', 'capacity_changes', 'lifecycle', 'changes') for action in ('view', 'export') if f'{module}.{action}' in PERMISSIONS),
-    'customers.lookup', 'circuits.lookup', 'cpe.view',
+    'customers.lookup', 'circuits.lookup', 'cpe.view', 'technical_visits.view', 'technical_visits.export',
     *(f'catalogs.{module}.lookup' for module in CATALOGS),
     *(f'reports.{module}.{action}' for module in ('tickets', 'internal_tickets', 'changes', 'activations', 'capacity_changes', 'lifecycle') for action in ('view', 'export')),
     'reports.escalations.view',
 })
 ADMIN_MODULES = frozenset({
-    'installation_orders', 'installation_requests', 'incoming_mail', 'admin_requests',
+    'installation_orders', 'installation_requests', 'incoming_mail', 'admin_requests', 'technical_visits',
     'distribution_devices', 'distribution_ports',
     'dashboard', 'tickets', 'internal_tickets', 'customers', 'circuits', 'activations', 'capacity_changes',
     'lifecycle', 'changes', 'cpe', 'accounts', 'sessions', 'audit',
     *('catalogs.' + key for key in (*CATALOGS, 'admin_request_types')),
     *('context.' + key for key in ('customers', 'circuits', 'nodes')),
     *('reports.' + key for key in ('tickets', 'internal_tickets', 'changes', 'activations', 'capacity_changes', 'lifecycle', 'escalations')),
-    *('settings.' + key for key in ('ticket_number', 'internal_ticket_number', 'activation_number', 'change_number', 'admin_request_number', 'branding')),
+    *('settings.' + key for key in ('ticket_number', 'internal_ticket_number', 'activation_number', 'change_number', 'admin_request_number', 'branding', 'technical_visit_number')),
     *('mail.' + key for key in ('transport', 'oauth', 'events', 'templates', 'processor')),
 })
 DEFAULT_GRANTS = {
@@ -131,8 +137,8 @@ CONTEXT_READS = {
     'circuits': {'admin_requests', 'tickets', 'activations', 'capacity_changes', 'lifecycle', 'reports.tickets', 'reports.activations', 'reports.capacity_changes', 'reports.lifecycle', 'reports.escalations'},
     'nodes': {'tickets', 'internal_tickets', 'changes', 'circuits', 'activations', 'capacity_changes', 'lifecycle', 'reports.tickets', 'reports.internal_tickets', 'reports.changes', 'reports.activations', 'reports.capacity_changes', 'reports.lifecycle', 'reports.escalations'},
     'sectors': {'tickets', 'internal_tickets', 'changes', 'circuits', 'activations', 'capacity_changes', 'lifecycle', 'reports.tickets', 'reports.internal_tickets', 'reports.changes', 'reports.activations', 'reports.capacity_changes', 'reports.lifecycle', 'reports.escalations'},
-    'departments': {'catalogs.responsibles', 'catalogs.positions', 'tickets', 'internal_tickets', 'changes', 'reports.tickets', 'reports.internal_tickets', 'reports.changes', 'reports.escalations'},
-    'responsibles': {'admin_requests', 'tickets', 'internal_tickets', 'changes', 'activations', 'capacity_changes', 'lifecycle', 'reports.tickets', 'reports.internal_tickets', 'reports.changes', 'reports.activations', 'reports.capacity_changes', 'reports.lifecycle', 'reports.escalations'},
+    'departments': {'catalogs.responsibles', 'catalogs.positions', 'technical_visits', 'tickets', 'internal_tickets', 'changes', 'reports.tickets', 'reports.internal_tickets', 'reports.changes', 'reports.escalations'},
+    'responsibles': {'admin_requests', 'technical_visits', 'tickets', 'internal_tickets', 'changes', 'activations', 'capacity_changes', 'lifecycle', 'reports.tickets', 'reports.internal_tickets', 'reports.changes', 'reports.activations', 'reports.capacity_changes', 'reports.lifecycle', 'reports.escalations'},
     'positions': {'tickets', 'internal_tickets', 'changes', 'catalogs.responsibles'},
     'incident_types': {'tickets', 'reports.tickets'}, 'internal_incident_types': {'internal_tickets', 'reports.internal_tickets'},
     'providers': {'internal_tickets', 'reports.internal_tickets'},
@@ -142,6 +148,7 @@ CONTEXT_READS = {
     'deactivation_reasons': {'lifecycle', 'reports.lifecycle'},
     'change_types': {'changes', 'reports.changes'}, 'admin_request_types': {'admin_requests'}, 'change_completion_types': {'changes', 'reports.changes'},
 }
+
 
 def expanded_context(grants):
     effective = set(grants)

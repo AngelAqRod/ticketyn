@@ -11,7 +11,11 @@ from sqlalchemy import select, text
 from ticketyn.incoming.config import IncomingSettings
 from ticketyn.incoming.reader import ImapReader
 from ticketyn.incoming.storage import save_document, storage_lock
-from ticketyn.models.installation_orders import InstallationRequest, InstallationEvent, InstallationReceptionFilter
+from ticketyn.models.installation_orders import (
+    InstallationRequest,
+    InstallationEvent,
+    InstallationReceptionFilter,
+)
 
 logger = logging.getLogger(__name__)
 

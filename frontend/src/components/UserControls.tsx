@@ -24,12 +24,32 @@ export function UserControls() {
   if (!auth) return null
   const actions = <>
     <span className="header-user-name" title={auth.identity.name}>{auth.identity.name}</span>
-    <Link className="button-secondary header-user-action" to="/profile" aria-label="Mi perfil" title="Mi perfil" onClick={() => setOpen(false)}><UserRound size={14} aria-hidden="true" /><span>Mi perfil</span></Link>
-    <button className="button-secondary header-user-action header-user-logout" disabled={auth.busy} onClick={() => { setOpen(false); void auth.logout() }} aria-label="Cerrar sesión" title="Cerrar sesión"><LogOut size={14} aria-hidden="true" /><span>Cerrar sesión</span></button>
+    <Link
+      className="button-secondary header-user-action"
+      to="/profile"
+      aria-label="Mi perfil"
+      title="Mi perfil"
+      onClick={() => setOpen(false)}
+    ><UserRound size={14} aria-hidden="true" /><span>Mi perfil</span></Link>
+    <button
+      className="button-secondary header-user-action header-user-logout"
+      disabled={auth.busy}
+      onClick={() => { setOpen(false); void auth.logout() }}
+      aria-label="Cerrar sesión"
+      title="Cerrar sesión"
+    ><LogOut size={14} aria-hidden="true" /><span>Cerrar sesión</span></button>
   </>
   return <div ref={root} className="header-user-controls" aria-label="Sesión actual">
     {compact ? <>
-      <button ref={trigger} type="button" className="header-user-trigger" aria-label={`Menú de ${auth.identity.name}`} aria-expanded={open} aria-controls={id} onClick={() => setOpen(value => !value)}>
+      <button
+        ref={trigger}
+        type="button"
+        className="header-user-trigger"
+        aria-label={`Menú de ${auth.identity.name}`}
+        aria-expanded={open}
+        aria-controls={id}
+        onClick={() => setOpen(value => !value)}
+      >
         <LcdOperatorAvatar name={auth.identity.name} username={auth.identity.username} size="compact" />
       </button>
       {open && <div id={id} className="header-user-popover" role="group" aria-label="Controles de usuario">{actions}</div>}

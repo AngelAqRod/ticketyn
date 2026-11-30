@@ -60,9 +60,22 @@ export function TicketFollowUp({ ticketId, internal = false }: { ticketId: numbe
       <Can permission={(internal?"internal_tickets":"tickets")+".followup"}><button type="button" className="button-primary rounded-full text-xs font-semibold" onClick={() => { setSuccess(false); setModal(true) }}><Plus size={14} aria-hidden="true" />Nueva intervención</button></Can>
     </div>
     {success && <FeedbackMessage variant="success" className="mb-3">Actualización registrada correctamente.</FeedbackMessage>}
-    <RequestState compact loading={loading} error={loadError} loadingText="Cargando seguimiento..." errorTitle="" onRetry={() => setRetry((value) => value + 1)} retryText="Reintentar seguimiento" />
+    <RequestState
+      compact
+      loading={loading}
+      error={loadError}
+      loadingText="Cargando seguimiento..."
+      errorTitle=""
+      onRetry={() => setRetry((value) => value + 1)}
+      retryText="Reintentar seguimiento"
+    />
     {!loading && !loadError && <>
-      <RequestState compact empty={!updates.length} emptyTitle="Sin actualizaciones" emptyDescription="Todavía no se han registrado intervenciones en este ticket." />
+      <RequestState
+        compact
+        empty={!updates.length}
+        emptyTitle="Sin actualizaciones"
+        emptyDescription="Todavía no se han registrado intervenciones en este ticket."
+      />
       {updates.length > 0 && <ol className="space-y-3" aria-label="Historial de seguimiento">
         {updates.map((update) => {
           const InternalIcon = update.visibility === 'INTERNAL' ? LockKeyhole : Globe
@@ -86,8 +99,21 @@ export function TicketFollowUp({ ticketId, internal = false }: { ticketId: numbe
         })}
       </ol>}
     </>}
-    {!loading && !loadError && <><RequestState compact loading={moreLoading} error={moreError} loadingText="Cargando más intervenciones..." errorTitle="" onRetry={() => void loadMore()} retryText="Reintentar más intervenciones" />
+    {!loading && !loadError && <><RequestState
+      compact
+      loading={moreLoading}
+      error={moreError}
+      loadingText="Cargando más intervenciones..."
+      errorTitle=""
+      onRetry={() => void loadMore()}
+      retryText="Reintentar más intervenciones"
+    />
       {cursor && !moreError && <button type="button" className="button-secondary rounded-full mt-3 text-xs" disabled={moreLoading} onClick={() => void loadMore()}>Cargar más</button>}</>}
-    {modal && access.can((internal?"internal_tickets":"tickets")+".followup") && <TicketInterventionModal internal={internal} ticketId={ticketId} onCancel={() => setModal(false)} onCreated={() => { setModal(false); setSuccess(true); setRetry((value) => value + 1) }} />}
+    {modal && access.can((internal?"internal_tickets":"tickets")+".followup") && <TicketInterventionModal
+      internal={internal}
+      ticketId={ticketId}
+      onCancel={() => setModal(false)}
+      onCreated={() => { setModal(false); setSuccess(true); setRetry((value) => value + 1) }}
+    />}
   </section>
 }

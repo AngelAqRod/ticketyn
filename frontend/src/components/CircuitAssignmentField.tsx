@@ -14,6 +14,13 @@ export function CircuitAssignmentField({ id, circuit, options, value, onChange, 
   const displayName = persistedName ?? circuit?.[field]?.name ?? options.find(item => item.id === assigned)?.name ?? `${label} asignado`
   return <FormField id={id} label={label} required describedBy={describedBy} invalid={invalid}>
     {assigned ? <input id={id} className="form-input" readOnly value={displayName} /> :
-      <select id={id} className="form-input" required disabled={disabled || !circuit} value={value} onChange={event => onChange(event.target.value)}><option value="">Selecciona un {label.toLowerCase()}</option>{options.filter(item => item.active).map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select>}
+      <select
+        id={id}
+        className="form-input"
+        required
+        disabled={disabled || !circuit}
+        value={value}
+        onChange={event => onChange(event.target.value)}
+      ><option value="">Selecciona un {label.toLowerCase()}</option>{options.filter(item => item.active).map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select>}
   </FormField>
 }

@@ -1,6 +1,16 @@
 """Persistent security foundation. Session tokens never enter PostgreSQL."""
 from datetime import datetime
-from sqlalchemy import String, Text, ForeignKey, DateTime, Integer, Boolean, CheckConstraint, Index, func
+from sqlalchemy import (
+    String,
+    Text,
+    ForeignKey,
+    DateTime,
+    Integer,
+    Boolean,
+    CheckConstraint,
+    Index,
+    func,
+)
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 from ticketyn.db.base import Base
@@ -10,6 +20,7 @@ DEFAULT_ROLES = (
     ('OPERATOR', 'Operador'), ('AUDITOR', 'Auditor / Solo lectura'),
 )
 
+
 class SecurityRole(Base):
     __tablename__ = 'security_roles'
     id: Mapped[int] = mapped_column(primary_key=True)
@@ -18,17 +29,21 @@ class SecurityRole(Base):
     description: Mapped[str | None] = mapped_column(Text)
     revision: Mapped[int] = mapped_column(server_default='0')
 
+
 Index('uq_security_roles_name_ci', func.lower(SecurityRole.name.collate('C.utf8')), unique=True)
+
 
 class SecurityPermission(Base):
     __tablename__ = 'security_permissions'
     code: Mapped[str] = mapped_column(String(100), primary_key=True)
     description: Mapped[str] = mapped_column(String(300))
 
+
 class SecurityRolePermission(Base):
     __tablename__ = 'security_role_permissions'
     role_id: Mapped[int] = mapped_column(ForeignKey('security_roles.id', ondelete='CASCADE'), primary_key=True)
     permission_code: Mapped[str] = mapped_column(ForeignKey('security_permissions.code', ondelete='CASCADE'), primary_key=True)
+
 
 class SecurityConfig(Base):
     __tablename__ = 'security_config'
@@ -37,6 +52,7 @@ class SecurityConfig(Base):
     idle_minutes: Mapped[int] = mapped_column(server_default='30')
     audit_retention_days: Mapped[int] = mapped_column(server_default='365')
     failure_retention_days: Mapped[int] = mapped_column(server_default='7')
+
 
 class SecurityAudit(Base):
     __tablename__ = 'security_audit'

@@ -9,7 +9,12 @@ from starlette.background import BackgroundTask
 from ticketyn.api.crud import DBSession
 from ticketyn.api.report_data import report_summary
 from ticketyn.api.report_exports import export_pdf, export_xlsx
-from ticketyn.schemas.report import ReportFilters, ReportSummary, InternalReportFilters, InternalReportSummary
+from ticketyn.schemas.report import (
+    ReportFilters,
+    ReportSummary,
+    InternalReportFilters,
+    InternalReportSummary,
+)
 from ticketyn.api.ticket_pdf_limits import ticket_pdf_export, validate_pdf_volume
 
 router = APIRouter(prefix='/api/reports', tags=['reports'])

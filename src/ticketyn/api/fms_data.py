@@ -96,12 +96,14 @@ def create_operation(session: Session, model, values: dict):
         raise
 
 
-def operation_query(model, *, circuit_id=None, customer_id=None, from_at=None, to_at=None, operation_type=None):
+def operation_query(model, *, circuit_id=None, customer_id=None, from_at=None, to_at=None, operation_type=None, sector_id=None):
     statement = select(model).join(Circuit, Circuit.id == model.circuit_id).options(joinedload(model.circuit).joinedload(Circuit.customer))
     if circuit_id is not None:
         statement = statement.where(model.circuit_id == circuit_id)
     if customer_id is not None:
         statement = statement.where(Circuit.customer_id == customer_id)
+    if sector_id is not None:
+        statement = statement.where(Circuit.sector_id == sector_id)
     if from_at is not None:
         statement = statement.where(model.effective_at >= from_at)
     if to_at is not None:

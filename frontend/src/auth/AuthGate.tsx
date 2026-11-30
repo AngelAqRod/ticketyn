@@ -1,4 +1,12 @@
-import { type FormEvent, type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import {
+  type FormEvent,
+  type ReactNode,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react'
 import { useLocation, useNavigate } from 'react-router'
 import { getJson, postJson } from '../api/client'
 import { sessionToken, setSessionToken } from './session'
@@ -141,7 +149,13 @@ export function AuthGate({ children }: { children: ReactNode }) {
     {identity && remaining <= 120 && <div role="alert" className="panel m-3 p-3 rounded-xl bg-amber-950/40 border border-amber-800/60 text-xs font-mono text-amber-200 flex items-center justify-between gap-3"><span>Tu sesión está por vencer por inactividad.</span> <button className="button-primary button-primary--amber rounded-full px-3.5 py-1 text-xs" onClick={() => void continueSession()}>Continuar sesión</button></div>}
     {identity && error && <p role="alert" className="panel m-3 p-3 rounded-xl bg-rose-950/40 border border-rose-800/80 text-xs font-mono text-rose-200">{error}</p>}
     {!identity && (
-      <LoginScreen notice={error ? { kind: error === SESSION_EXPIRED_NOTICE ? 'info' : 'error', text: error } : null} busy={busy} showPassword={showPassword} onTogglePassword={() => setShowPassword(v => !v)} onSubmit={login} />
+      <LoginScreen
+        notice={error ? { kind: error === SESSION_EXPIRED_NOTICE ? 'info' : 'error', text: error } : null}
+        busy={busy}
+        showPassword={showPassword}
+        onTogglePassword={() => setShowPassword(v => !v)}
+        onSubmit={login}
+      />
     )}
     {change && identity && <main className="panel mx-auto mt-6 max-w-lg p-6 rounded-3xl bg-[#0b1426] border border-slate-700/60 shadow-xl"><h1 className="text-xl font-bold font-display text-white tracking-tight">Cambiar contraseña temporal</h1><p className="mb-4 text-xs font-mono text-slate-400">{identity.name} · {identity.username}</p><PasswordChangeForm /><button className="button-secondary rounded-full mt-4 text-xs font-mono" disabled={busy} onClick={() => void logout()}>Cerrar sesión</button></main>}
     {identity && !identity.operational_access && !change && <main className="panel m-6 p-6">Tu cuenta no tiene permisos sobre los módulos disponibles. Puedes acceder a Mi perfil y cerrar sesión.</main>}

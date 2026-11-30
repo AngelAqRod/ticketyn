@@ -12,15 +12,15 @@ from ticketyn.models import (AdminRequest, AdminRequestEvent, AdminRequestLink, 
                              Customer, InternalTicket, MaintenanceChange as Change, Responsible, Ticket)
 from ticketyn.schemas.admin_request import (AdminRequestCreate, AdminRequestFilters, AdminRequestLinkCreate, AdminRequestPatch, AdminRequestStatusChange,
                                             AdminRequestTypeCreate, AdminRequestTypePatch, AdminRequestTypeResponse, PERIOD_ERROR)
-from ticketyn.schemas.ticket_number_config import TicketNumberConfigResponse, TicketNumberConfigUpdate
+from ticketyn.schemas.ticket_number_config import (
+    TicketNumberConfigResponse,
+    TicketNumberConfigUpdate,
+)
 from ticketyn.api.ticket_numbers import validate_number_config
 
 router = APIRouter(tags=['admin-requests'])
 RootId = Annotated[int, Path(gt=0)]
 WINDOW_DAYS = 15
-# Manual workflow; reopening a finished request is a normal transition. Dates never move the status.
-TRANSITIONS = {'REGISTERED': {'IN_PROGRESS', 'CANCELLED'}, 'IN_PROGRESS': {'REGISTERED', 'COMPLETED', 'CANCELLED'},
-               'COMPLETED': {'REGISTERED', 'IN_PROGRESS'}, 'CANCELLED': {'REGISTERED', 'IN_PROGRESS'}}
 # kind -> (model, link column, module date column, label columns)
 KINDS = {'ticket': (Ticket, 'ticket_id', Ticket.start_at), 'internal_ticket': (InternalTicket, 'internal_ticket_id', InternalTicket.start_at),
          'change': (Change, 'change_id', Change.proposed_start)}
@@ -67,22 +67,54 @@ def event(session, actor, request_id, action, detail=None):
     session.add(AdminRequestEvent(request_id=request_id, actor_id=actor.id, action=action, detail=detail or {}))
 
 
+def allowed_statuses(item, events):
+    """Status follows actions; assigning the executor is what reaches ASSIGNED. Dates never move it."""
+    waiting = 'ASSIGNED' if item.executor_id else 'REGISTERED'
+    if item.status == 'REGISTERED':
+        return ['CANCELLED']
+    if item.status == 'ASSIGNED':
+        return ['IN_PROGRESS', 'COMPLETED', 'CANCELLED']
+    if item.status == 'IN_PROGRESS':
+        return [waiting, *(['COMPLETED'] if item.executor_id else []), 'CANCELLED']
+    if item.status == 'CANCELLED':
+        return [waiting]
+    completed = next((e.detail for e in reversed(events) if e.action == 'STATUS' and e.detail.get('to') == 'COMPLETED'), {})
+    return ['ASSIGNED' if completed.get('from') == 'ASSIGNED' else 'IN_PROGRESS']
+
+
+def set_status(session, actor, item, status, **detail):
+    event(session, actor, item.id, 'STATUS', {'from': item.status, 'to': status, **detail})
+    item.status = status
+
+
+def assigned(session, actor, item):
+    """Log an executor change and apply the status it implies."""
+    name = session.get(Responsible, item.executor_id).name if item.executor_id else None
+    event(session, actor, item.id, 'ASSIGN', {'executor': name})
+    if item.status == 'REGISTERED' and item.executor_id:
+        set_status(session, actor, item, 'ASSIGNED')
+    elif item.status == 'ASSIGNED' and not item.executor_id:
+        set_status(session, actor, item, 'REGISTERED')
+
+
 def label(kind, row):
     date = {'ticket': 'start_at', 'internal_ticket': 'start_at', 'change': 'proposed_start'}[kind]
     return {'id': row.id, 'reference': row.reference, 'title': row.title, 'date': getattr(row, date)}
 
 
 def response(session, item):
-    base = {key: getattr(item, key) for key in ('id', 'reference', 'request_date', 'requester_id', 'customer_id', 'circuit_id', 'type_id', 'description', 'notes', 'status', 'application_start', 'application_end', 'created_by', 'created_at', 'updated_at')}
+    base = {key: getattr(item, key) for key in ('id', 'reference', 'request_date', 'requester_id', 'customer_id', 'circuit_id', 'type_id', 'executor_id', 'description', 'notes', 'status', 'application_start', 'application_end', 'created_by', 'created_at', 'updated_at')}
     names = {model: dict(session.execute(select(model.id, model.name).where(model.id.in_(ids))).all()) for model, ids in
-             ((Responsible, {item.requester_id, item.created_by}), (Customer, {item.customer_id} - {None}), (AdminRequestType, {item.type_id}))}
+             ((Responsible, {item.requester_id, item.created_by, item.executor_id} - {None}), (Customer, {item.customer_id} - {None}), (AdminRequestType, {item.type_id}))}
     circuit = session.get(Circuit, item.circuit_id) if item.circuit_id else None
     links = {kind: [] for kind in KINDS}
     for link in item.links:
         kind, (model, column, _) = next((k, v) for k, v in KINDS.items() if getattr(link, v[1]) is not None)
         links[kind].append({'link_id': link.id, **label(kind, session.get(model, getattr(link, column)))})
     events = session.scalars(select(AdminRequestEvent).where(AdminRequestEvent.request_id == item.id).order_by(AdminRequestEvent.id)).all()
-    return {**base, 'requester': {'id': item.requester_id, 'name': names[Responsible][item.requester_id]}, 'registered_by': {'id': item.created_by, 'name': names[Responsible][item.created_by]},
+    return {**base, 'allowed_statuses': allowed_statuses(item, events),
+            'executor': {'id': item.executor_id, 'name': names[Responsible][item.executor_id]} if item.executor_id else None,
+            'requester': {'id': item.requester_id, 'name': names[Responsible][item.requester_id]}, 'registered_by': {'id': item.created_by, 'name': names[Responsible][item.created_by]},
             'customer': {'id': item.customer_id, 'name': names[Customer][item.customer_id]} if item.customer_id else None,
             'circuit': {'id': circuit.id, 'circuit_code': circuit.circuit_code} if circuit else None,
             'type': {'id': item.type_id, 'name': names[AdminRequestType][item.type_id]}, 'links': {'tickets': links['ticket'], 'internal_tickets': links['internal_ticket'], 'changes': links['change']},
@@ -98,7 +130,7 @@ def locked(session, id):
 
 def validate_context(session, values, item=None):
     """Check only relations that change, so historical inactive ones stay editable; circuit must belong to the customer."""
-    for field, model in (('requester_id', Responsible), ('type_id', AdminRequestType), ('customer_id', Customer), ('circuit_id', Circuit)):
+    for field, model in (('requester_id', Responsible), ('executor_id', Responsible), ('type_id', AdminRequestType), ('customer_id', Customer), ('circuit_id', Circuit)):
         if values.get(field) and (item is None or values[field] != getattr(item, field)):
             active_relation(session, model, values[field])
     if values.get('circuit_id'):
@@ -112,7 +144,7 @@ def validate_context(session, values, item=None):
 @router.get('/api/admin-requests')
 def listing(session: DBSession, filters: Annotated[AdminRequestFilters, Query()]):
     q = select(AdminRequest)
-    for field in ('requester_id', 'type_id', 'customer_id', 'circuit_id'):
+    for field in ('requester_id', 'executor_id', 'type_id', 'customer_id', 'circuit_id'):
         if getattr(filters, field) is not None:
             q = q.where(getattr(AdminRequest, field) == getattr(filters, field))
     if filters.status:
@@ -142,6 +174,8 @@ def create(payload: AdminRequestCreate, session: DBSession, request: Request):
         session.add(item)
         session.flush()
         event(session, actor, item.id, 'CREATE')
+        if item.executor_id:
+            assigned(session, actor, item)
         session.commit()
         return response(session, item)
     except Exception:
@@ -161,15 +195,22 @@ def patch(id: RootId, payload: AdminRequestPatch, session: DBSession, request: R
         values = payload.model_dump(exclude_unset=True)
         if any(values.get(k, True) is None for k in ('request_date', 'requester_id', 'type_id', 'description')):
             raise HTTPException(422, 'Fecha, solicitante, tipo y descripción son obligatorios')
-        final = {k: values.get(k, getattr(item, k)) for k in ('request_date', 'requester_id', 'customer_id', 'circuit_id', 'type_id', 'description', 'notes', 'application_start', 'application_end')}
+        final = {k: values.get(k, getattr(item, k)) for k in ('request_date', 'requester_id', 'customer_id', 'circuit_id', 'type_id', 'executor_id', 'description', 'notes', 'application_start', 'application_end')}
         if final['application_start'] and final['application_end'] and final['application_end'] < final['application_start']:
             raise HTTPException(422, PERIOD_ERROR)
         validate_context(session, final, item)
         changed = {k: v for k, v in final.items() if getattr(item, k) != v}
+        if 'executor_id' in changed:
+            if item.status in ('COMPLETED', 'CANCELLED'):
+                raise HTTPException(422, 'Reabre la solicitud para cambiar el responsable de ejecución')
+            if item.status == 'IN_PROGRESS' and changed['executor_id'] is None:
+                raise HTTPException(422, 'Regresa la solicitud a Asignada antes de quitar el responsable de ejecución')
         for key, value in changed.items():
             setattr(item, key, value)
-        if changed:
-            event(session, request.state.principal, id, 'EDIT', {'fields': sorted(changed)})
+        if changed.keys() - {'executor_id'}:
+            event(session, request.state.principal, id, 'EDIT', {'fields': sorted(changed.keys() - {'executor_id'})})
+        if 'executor_id' in changed:
+            assigned(session, request.state.principal, item)
         session.commit()
         return response(session, item)
     except Exception:
@@ -181,10 +222,10 @@ def patch(id: RootId, payload: AdminRequestPatch, session: DBSession, request: R
 def change_status(id: RootId, payload: AdminRequestStatusChange, session: DBSession, request: Request):
     try:
         item = locked(session, id)
-        if payload.status not in TRANSITIONS[item.status]:
+        events = session.scalars(select(AdminRequestEvent).where(AdminRequestEvent.request_id == id).order_by(AdminRequestEvent.id)).all()
+        if payload.status not in allowed_statuses(item, events):
             raise HTTPException(422, 'La transición de estado no está permitida')
-        event(session, request.state.principal, id, 'STATUS', {'from': item.status, 'to': payload.status})
-        item.status = payload.status
+        set_status(session, request.state.principal, item, payload.status, **({'note': payload.note} if payload.note else {}))
         session.commit()
         return response(session, item)
     except Exception:

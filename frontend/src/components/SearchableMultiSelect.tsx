@@ -45,6 +45,11 @@ export function SearchableMultiSelect({ id, label, value, options, onChange, dis
         onChange([...selected, id])
       }} />
     <span className="sr-only" role="status">{selected.length} personas seleccionadas</span>
-    <button type="button" className="button-ghost mt-1" disabled={disabled || selected.length === 0} onClick={() => { onChange([]); focusSearch() }}>Limpiar {label.toLocaleLowerCase()}</button>
+    <button
+      type="button"
+      className="button-ghost mt-1"
+      disabled={disabled || selected.length === 0}
+      onClick={() => { onChange([]); focusSearch() }}
+    >Limpiar {label.toLocaleLowerCase()}</button>
   </div>
 }

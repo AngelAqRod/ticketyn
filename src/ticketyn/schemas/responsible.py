@@ -1,4 +1,10 @@
-from ticketyn.schemas.common import InputSchema, NonEmptyString, PositiveId, ResponseSchema, AssignmentSummary
+from ticketyn.schemas.common import (
+    InputSchema,
+    NonEmptyString,
+    PositiveId,
+    ResponseSchema,
+    AssignmentSummary,
+)
 
 
 class ResponsibleCreate(InputSchema):

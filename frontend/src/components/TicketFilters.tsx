@@ -1,7 +1,15 @@
 import { PeriodShortcuts } from './PeriodShortcuts'
 import { RequestState } from './RequestState'
 import { useEffect, useState } from 'react'
-import { listCircuits, listCustomers, listDepartments, listIncidentTypes, listSectors, listNodes, listResponsibles } from '../api'
+import {
+  listCircuits,
+  listCustomers,
+  listDepartments,
+  listIncidentTypes,
+  listSectors,
+  listNodes,
+  listResponsibles,
+} from '../api'
 import type { Circuit, Customer, NamedCatalog } from '../types/catalog'
 import { SearchableSelect } from './SearchableSelect'
 import { FormField } from './FormField'
@@ -88,10 +96,37 @@ export function TicketFilters({ params, change, clear }: Props) {
       chips={activeChips}
       panelCount={advancedCount}
       onClear={() => { setQuickPeriod({ value: 'all', from: '', to: '' }); clear() }}
-      search={<FormField id="filter-search" label="Buscar tickets"><input id="filter-search" className="form-input" type="search" placeholder="Referencia, número, título o descripción" value={params.get('search') ?? ''} onChange={(event) => change({ search: event.target.value })} /></FormField>}
+      search={<FormField id="filter-search" label="Buscar tickets"><input
+        id="filter-search"
+        className="form-input"
+        type="search"
+        placeholder="Referencia, número, título o descripción"
+        value={params.get('search') ?? ''}
+        onChange={(event) => change({ search: event.target.value })}
+      /></FormField>}
       quick={<>
-        <div className="filter-bar-quick"><FormField id="filter-customer" label="Cliente"><SearchableSelect id="filter-customer" label="Cliente" value={customerId} options={(catalogs?.customers ?? []).map((item) => ({ value: String(item.id), label: `${item.customer_code} — ${item.name}` }))} onChange={chooseCustomer} disabled={disabled} placeholder="Todos los clientes" emptyMessage="No hay clientes." noMatchMessage="No se encontraron clientes." /></FormField></div>
-        <div className="filter-bar-quick"><FormField id="filter-circuit" label="Circuito"><SearchableSelect id="filter-circuit" label="Circuito" value={circuitId} options={circuits.map((item) => ({ value: String(item.id), label: `${item.circuit_code} — ${item.description}` }))} onChange={chooseCircuit} disabled={circuitLoading || Boolean(circuitError)} placeholder={circuitLoading ? 'Cargando circuitos...' : 'Todos los circuitos'} emptyMessage="No hay circuitos." noMatchMessage="No se encontraron circuitos." /></FormField></div>
+        <div className="filter-bar-quick"><FormField id="filter-customer" label="Cliente"><SearchableSelect
+          id="filter-customer"
+          label="Cliente"
+          value={customerId}
+          options={(catalogs?.customers ?? []).map((item) => ({ value: String(item.id), label: `${item.customer_code} — ${item.name}` }))}
+          onChange={chooseCustomer}
+          disabled={disabled}
+          placeholder="Todos los clientes"
+          emptyMessage="No hay clientes."
+          noMatchMessage="No se encontraron clientes."
+        /></FormField></div>
+        <div className="filter-bar-quick"><FormField id="filter-circuit" label="Circuito"><SearchableSelect
+          id="filter-circuit"
+          label="Circuito"
+          value={circuitId}
+          options={circuits.map((item) => ({ value: String(item.id), label: `${item.circuit_code} — ${item.description}` }))}
+          onChange={chooseCircuit}
+          disabled={circuitLoading || Boolean(circuitError)}
+          placeholder={circuitLoading ? 'Cargando circuitos...' : 'Todos los circuitos'}
+          emptyMessage="No hay circuitos."
+          noMatchMessage="No se encontraron circuitos."
+        /></FormField></div>
       </>}
       primary={<>
         <TicketQuickFilters params={params} change={change} />
@@ -99,10 +134,26 @@ export function TicketFilters({ params, change, clear }: Props) {
       </>}
       panel={<>
         <FilterPanelGroup title="Clasificación">
-          {named.map(([key, label, items]) => <FormField key={key} id={`filter-${key}`} label={label}><select id={`filter-${key}`} className="form-input" disabled={disabled} value={params.get(key) ?? ''} onChange={(event) => change({ [key]: event.target.value })}><option value="">Todos</option>{items?.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></FormField>)}
+          {named.map(([key, label, items]) => <FormField key={key} id={`filter-${key}`} label={label}><select
+            id={`filter-${key}`}
+            className="form-input"
+            disabled={disabled}
+            value={params.get(key) ?? ''}
+            onChange={(event) => change({ [key]: event.target.value })}
+          ><option value="">Todos</option>{items?.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></FormField>)}
         </FilterPanelGroup>
         <FilterPanelGroup title="Asignación">
-          {assignments.map(([key, label, items]) => <FormField key={key} id={`filter-${key}`} label={label}><SearchableSelect id={`filter-${key}`} label={label} value={params.get(key) ?? ''} options={(items ?? []).map((item) => ({ value: String(item.id), label: item.name }))} onChange={(value) => change({ [key]: value, ...(key === 'responsible_id' && value ? { unassigned: '' } : {}) })} disabled={disabled} placeholder="Todos" emptyMessage="No hay registros." noMatchMessage="No hay coincidencias." /></FormField>)}
+          {assignments.map(([key, label, items]) => <FormField key={key} id={`filter-${key}`} label={label}><SearchableSelect
+            id={`filter-${key}`}
+            label={label}
+            value={params.get(key) ?? ''}
+            options={(items ?? []).map((item) => ({ value: String(item.id), label: item.name }))}
+            onChange={(value) => change({ [key]: value, ...(key === 'responsible_id' && value ? { unassigned: '' } : {}) })}
+            disabled={disabled}
+            placeholder="Todos"
+            emptyMessage="No hay registros."
+            noMatchMessage="No hay coincidencias."
+          /></FormField>)}
         </FilterPanelGroup>
         <FilterPanelGroup title="Fechas">
           <FormField id="filter-from" label="Desde"><input id="filter-from" type="date" className="form-input" value={from} onChange={(event) => changeDate('from', event.target.value)} /></FormField>
@@ -111,6 +162,13 @@ export function TicketFilters({ params, change, clear }: Props) {
         </FilterPanelGroup>
       </>}
     />
-    {(catalogError || circuitError) && <RequestState compact error={catalogError || circuitError} errorTitle="" retryText="Reintentar filtros" onRetry={() => setRetry(retry + 1)} className="-mt-2 mb-4" />}
+    {(catalogError || circuitError) && <RequestState
+      compact
+      error={catalogError || circuitError}
+      errorTitle=""
+      retryText="Reintentar filtros"
+      onRetry={() => setRetry(retry + 1)}
+      className="-mt-2 mb-4"
+    />}
   </>
 }

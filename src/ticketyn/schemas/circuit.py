@@ -2,10 +2,23 @@ from typing import ClassVar, Literal
 from decimal import Decimal
 from ipaddress import ip_address
 from decimal import ROUND_HALF_UP
-from pydantic import Field, BaseModel, ConfigDict, IPvAnyAddress, field_validator, model_validator
+from pydantic import (
+    Field,
+    BaseModel,
+    ConfigDict,
+    IPvAnyAddress,
+    field_validator,
+    model_validator,
+)
 from typing import Annotated
 
-from ticketyn.schemas.common import AssignmentSummary, InputSchema, NonEmptyString, PositiveId, ResponseSchema
+from ticketyn.schemas.common import (
+    AssignmentSummary,
+    InputSchema,
+    NonEmptyString,
+    PositiveId,
+    ResponseSchema,
+)
 
 
 class CircuitAddressInput(InputSchema):

@@ -4,7 +4,11 @@ from fastapi import APIRouter, Path, Query
 
 from ticketyn.api.crud import DBSession, get_or_404, list_items, save_item, update_item
 from ticketyn.models import IncidentType
-from ticketyn.schemas.incident_type import IncidentTypeCreate, IncidentTypeResponse, IncidentTypeUpdate
+from ticketyn.schemas.incident_type import (
+    IncidentTypeCreate,
+    IncidentTypeResponse,
+    IncidentTypeUpdate,
+)
 
 router = APIRouter(prefix="/api/incident-types", tags=["incident-types"])
 

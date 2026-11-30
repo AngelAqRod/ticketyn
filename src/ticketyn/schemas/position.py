@@ -1,6 +1,11 @@
 from typing import Annotated, Literal
 from pydantic import BaseModel, ConfigDict, Field
-from ticketyn.schemas.common import InputSchema, PositiveId, ResponseSchema, AssignmentSummary
+from ticketyn.schemas.common import (
+    InputSchema,
+    PositiveId,
+    ResponseSchema,
+    AssignmentSummary,
+)
 
 
 class PositionDestinationInput(BaseModel):

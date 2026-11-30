@@ -1,10 +1,17 @@
 from datetime import datetime
 from typing import Literal
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, field_validator
-from ticketyn.schemas.common import InputSchema, NonEmptyString, PositiveId, AssignmentSummary, ResponseSchema
+from ticketyn.schemas.common import (
+    InputSchema,
+    NonEmptyString,
+    PositiveId,
+    AssignmentSummary,
+    ResponseSchema,
+)
 from ticketyn.schemas.ticket import OptionalTicketText
 from ticketyn.schemas.ticket_update import TicketUpdateCreate
 from ticketyn.core.enums import TicketStatus
+
 
 class InternalTicketCreate(InputSchema):
     nullable_fields = {'node_id', 'responsible_id', 'provider_id', 'resolution', 'end_at'}
@@ -21,6 +28,7 @@ class InternalTicketCreate(InputSchema):
     end_at: AwareDatetime | None = None
     status: TicketStatus = TicketStatus.OPEN
 
+
 class InternalTicketPatch(InputSchema):
     nullable_fields = InternalTicketCreate.nullable_fields
     title: NonEmptyString | None = None
@@ -35,6 +43,7 @@ class InternalTicketPatch(InputSchema):
     start_at: AwareDatetime | None = None
     end_at: AwareDatetime | None = None
     status: TicketStatus | None = None
+
 
 class InternalTicketResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
@@ -64,6 +73,7 @@ class InternalTicketResponse(BaseModel):
     responsible: AssignmentSummary | None
     related_count: int
 
+
 class InternalFilters(BaseModel):
     model_config = ConfigDict(extra='forbid')
     search: str | None = Field(default=None, max_length=500)
@@ -80,9 +90,11 @@ class InternalFilters(BaseModel):
     limit: int = Field(default=50, ge=1, le=200)
     offset: int = Field(default=0, ge=0)
 
+
 class InternalUpdateCreate(TicketUpdateCreate):
     # A public visibility is rejected, not silently converted.
     visibility: Literal['INTERNAL'] = 'INTERNAL'
+
 
 class ProviderCreate(InputSchema):
     nullable_fields = {'description'}
@@ -90,11 +102,13 @@ class ProviderCreate(InputSchema):
     description: str | None = Field(default=None, max_length=10000)
     active: bool = True
 
+
 class ProviderPatch(InputSchema):
     nullable_fields = {'description'}
     name: NonEmptyString | None = None
     description: str | None = Field(default=None, max_length=10000)
     active: bool | None = None
+
 
 class ProviderResponse(ResponseSchema):
     name: str

@@ -16,7 +16,11 @@ from ticketyn.api.documents import (
 from ticketyn.api.fms_exports import capacity_text
 from ticketyn.api.fms_data import operation_query, distribution_labels
 from ticketyn.api.reports import read_snapshot
-from ticketyn.api.ticket_reports import TicketReportOptions, date_text, intervention_block
+from ticketyn.api.ticket_reports import (
+    TicketReportOptions,
+    date_text,
+    intervention_block,
+)
 from ticketyn.models.fms import Activation, ActivationIntervention
 
 

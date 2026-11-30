@@ -1,6 +1,18 @@
 import { useEffect, useId, useRef, useState } from 'react'
-import { listDeviceTemplates, previewDeviceTemplate, saveDeviceTemplate, type DeviceTemplate, type TemplateGroup, type TemplateInput, type TemplatePreview } from '../api/deviceTemplates'
-import { listPortNomenclatures, type NumberFormat, type PortNomenclature } from '../api/portNomenclatures'
+import {
+  listDeviceTemplates,
+  previewDeviceTemplate,
+  saveDeviceTemplate,
+  type DeviceTemplate,
+  type TemplateGroup,
+  type TemplateInput,
+  type TemplatePreview,
+} from '../api/deviceTemplates'
+import {
+  listPortNomenclatures,
+  type NumberFormat,
+  type PortNomenclature,
+} from '../api/portNomenclatures'
 import { usePermissions } from '../auth/permissions'
 import { TemplateGroupsPreview } from './DeviceTemplateChoice'
 import { FeedbackMessage } from './FeedbackMessage'
@@ -16,11 +28,17 @@ const errorText = (error: unknown) => error instanceof Error ? error.message : '
 
 export function DeviceTemplateAdmin() {
   const access = usePermissions(), id = useId(), sending = useRef(false)
-  const [rows, setRows] = useState<DeviceTemplate[]>([]), [catalogs, setCatalogs] = useState<PortNomenclature[]>([])
-  const [editing, setEditing] = useState<number | null | undefined>(undefined), [draft, setDraft] = useState<TemplateInput>(initial)
+  const [rows, setRows] = useState<DeviceTemplate[]>([]),
+    [catalogs, setCatalogs] = useState<PortNomenclature[]>([])
+  const [editing, setEditing] = useState<number | null | undefined>(undefined),
+    [draft, setDraft] = useState<TemplateInput>(initial)
   const [preview, setPreview] = useState<{ key: string; value: TemplatePreview } | null>(null)
-  const [error, setError] = useState(''), [notice, setNotice] = useState(''), [loading, setLoading] = useState(true)
-  const [previewError, setPreviewError] = useState(''), [busy, setBusy] = useState(false), [retry, setRetry] = useState(0)
+  const [error, setError] = useState(''),
+    [notice, setNotice] = useState(''),
+    [loading, setLoading] = useState(true)
+  const [previewError, setPreviewError] = useState(''),
+    [busy, setBusy] = useState(false),
+    [retry, setRetry] = useState(0)
   const allowed = editing === null ? access.can(`${scope}.create`) : access.can(`${scope}.edit`)
   const key = JSON.stringify(draft)
   const total = draft.groups.reduce((sum, group) => sum + group.end - group.start + 1, 0)
@@ -74,10 +92,29 @@ export function DeviceTemplateAdmin() {
     {editing !== undefined && <form aria-label="Editar plantilla de equipo" onSubmit={save} className="space-y-4">
       <fieldset disabled={busy || !allowed} className="space-y-4"><legend className="font-semibold">Datos generales</legend>
         <div className="grid gap-3 sm:grid-cols-2">
-          <FormField id={`${id}-name`} label="Nombre / modelo" required><input className="form-input" id={`${id}-name`} required maxLength={255} value={draft.name} onChange={e => setDraft({ ...draft, name: e.target.value })} /></FormField>
-          <FormField id={`${id}-manufacturer`} label="Fabricante (opcional)"><input className="form-input" id={`${id}-manufacturer`} maxLength={255} value={draft.manufacturer ?? ''} onChange={e => setDraft({ ...draft, manufacturer: e.target.value || null })} /></FormField>
+          <FormField id={`${id}-name`} label="Nombre / modelo" required><input
+            className="form-input"
+            id={`${id}-name`}
+            required
+            maxLength={255}
+            value={draft.name}
+            onChange={e => setDraft({ ...draft, name: e.target.value })}
+          /></FormField>
+          <FormField id={`${id}-manufacturer`} label="Fabricante (opcional)"><input
+            className="form-input"
+            id={`${id}-manufacturer`}
+            maxLength={255}
+            value={draft.manufacturer ?? ''}
+            onChange={e => setDraft({ ...draft, manufacturer: e.target.value || null })}
+          /></FormField>
         </div>
-        <FormField id={`${id}-description`} label="Descripción (opcional)"><textarea className="form-input" id={`${id}-description`} maxLength={10000} value={draft.description ?? ''} onChange={e => setDraft({ ...draft, description: e.target.value || null })} /></FormField>
+        <FormField id={`${id}-description`} label="Descripción (opcional)"><textarea
+          className="form-input"
+          id={`${id}-description`}
+          maxLength={10000}
+          value={draft.description ?? ''}
+          onChange={e => setDraft({ ...draft, description: e.target.value || null })}
+        /></FormField>
         <label className="flex gap-2"><input type="checkbox" checked={draft.active} onChange={e => setDraft({ ...draft, active: e.target.checked })} /> Activa</label>
         <h3 className="font-semibold">Grupos de interfaces</h3>
         {draft.groups.map((group, index) => {
@@ -88,19 +125,53 @@ export function DeviceTemplateAdmin() {
               <FormField id={`${id}-catalog-${index}`} label="Nomenclatura" required><SearchableSelect id={`${id}-catalog-${index}`} label={`Nomenclatura del grupo ${index + 1}`} value={String(group.nomenclature_id || '')}
                 options={catalogs.filter(c => c.active || c.id === group.nomenclature_id).map(c => ({ value: String(c.id), label: `${c.name} (${c.prefix})${c.active ? '' : ' · Inactiva'}`, disabled: !c.active }))}
                 onChange={value => { const catalog = catalogs.find(c => c.id === Number(value)); const format = catalog?.formats[0] ?? 'N'; groupChange(index, { nomenclature_id: Number(value), numbering_format: format, positions: Array(format.split('/').length - 1).fill(0) }) }} emptyMessage="No hay nomenclaturas activas." noMatchMessage="Sin coincidencias." placeholder="Selecciona una nomenclatura" /></FormField>
-              <FormField id={`${id}-format-${index}`} label="Formato" required><select className="form-input" id={`${id}-format-${index}`} disabled={!selected} value={group.numbering_format} onChange={e => { const format = e.target.value as NumberFormat; groupChange(index, { numbering_format: format, positions: Array(format.split('/').length - 1).fill(0) }) }}>
+              <FormField id={`${id}-format-${index}`} label="Formato" required><select
+                className="form-input"
+                id={`${id}-format-${index}`}
+                disabled={!selected}
+                value={group.numbering_format}
+                onChange={e => { const format = e.target.value as NumberFormat; groupChange(index, { numbering_format: format, positions: Array(format.split('/').length - 1).fill(0) }) }}
+              >
                 {formats.map(format => <option key={format} value={format} disabled={!selected?.formats.includes(format)}>{format}</option>)}
               </select></FormField>
             </div>
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-              {group.positions.map((number, n) => <FormField key={n} id={`${id}-${index}-pos-${n}`} label={`Posición ${n + 1}`} required><input id={`${id}-${index}-pos-${n}`} className="form-input" type="number" min={0} step={1} required value={Number.isFinite(number) ? number : ''} onChange={e => groupChange(index, { positions: group.positions.map((p, i) => i === n ? e.target.valueAsNumber : p) })} /></FormField>)}
-              {(['start', 'end'] as const).map(field => <FormField key={field} id={`${id}-${index}-${field}`} label={field === 'start' ? 'Número inicial' : 'Número final'} required><input id={`${id}-${index}-${field}`} className="form-input" type="number" min={0} step={1} required value={Number.isFinite(group[field]) ? group[field] : ''} onChange={e => groupChange(index, { [field]: e.target.valueAsNumber })} /></FormField>)}
+              {group.positions.map((number, n) => <FormField key={n} id={`${id}-${index}-pos-${n}`} label={`Posición ${n + 1}`} required><input
+                id={`${id}-${index}-pos-${n}`}
+                className="form-input"
+                type="number"
+                min={0}
+                step={1}
+                required
+                value={Number.isFinite(number) ? number : ''}
+                onChange={e => groupChange(index, { positions: group.positions.map((p, i) => i === n ? e.target.valueAsNumber : p) })}
+              /></FormField>)}
+              {(['start', 'end'] as const).map(field => <FormField key={field} id={`${id}-${index}-${field}`} label={field === 'start' ? 'Número inicial' : 'Número final'} required><input
+                id={`${id}-${index}-${field}`}
+                className="form-input"
+                type="number"
+                min={0}
+                step={1}
+                required
+                value={Number.isFinite(group[field]) ? group[field] : ''}
+                onChange={e => groupChange(index, { [field]: e.target.valueAsNumber })}
+              /></FormField>)}
             </div>
             <div className="flex items-center justify-between gap-2"><span className="text-sm">{Number.isFinite(group.end - group.start) && group.end >= group.start ? group.end - group.start + 1 : 0} puertos</span>
-              <button className="button-secondary" type="button" disabled={draft.groups.length === 1} onClick={() => setDraft({ ...draft, groups: draft.groups.filter((_, i) => i !== index) })}>Quitar grupo {index + 1}</button></div>
+              <button
+                className="button-secondary"
+                type="button"
+                disabled={draft.groups.length === 1}
+                onClick={() => setDraft({ ...draft, groups: draft.groups.filter((_, i) => i !== index) })}
+              >Quitar grupo {index + 1}</button></div>
           </fieldset>
         })}
-        <button type="button" className="button-secondary" disabled={draft.groups.length >= 16} onClick={() => setDraft({ ...draft, groups: [...draft.groups, emptyGroup()] })}>Agregar grupo</button>
+        <button
+          type="button"
+          className="button-secondary"
+          disabled={draft.groups.length >= 16}
+          onClick={() => setDraft({ ...draft, groups: [...draft.groups, emptyGroup()] })}
+        >Agregar grupo</button>
         <p className="text-sm">Total: {Number.isFinite(total) ? total : 0} puertos · Máximo 16 grupos y 256 puertos en toda la plantilla.</p>
         {previewError && <FeedbackMessage variant="error">{previewError}</FeedbackMessage>}
         {preview?.key === key && <TemplateGroupsPreview preview={preview.value} />}

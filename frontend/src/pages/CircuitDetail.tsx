@@ -21,32 +21,41 @@ import { RequestState } from '../components/RequestState'
 import { FeedbackMessage } from '../components/FeedbackMessage'
 import { OperationModal } from '../components/OperationModal'
 import { OperationsTable } from '../components/OperationsTable'
+import { TechnicalVisits } from '../components/TechnicalVisits'
 
 export function CircuitDetail() {
   const access=usePermissions()
   const navigate = useNavigate(), actionSending = useRef(false), actionRequest = useRef<AbortController | null>(null), fallbackFocus = useRef<HTMLButtonElement>(null)
-  const [editing, setEditing] = useState(false), [deleting, setDeleting] = useState(false), [actionBusy, setActionBusy] = useState(false), [actionError, setActionError] = useState<string | null>(null), [actionNotice, setActionNotice] = useState<string | null>(null)
+  const [editing, setEditing] = useState(false),
+    [deleting, setDeleting] = useState(false),
+    [actionBusy, setActionBusy] = useState(false),
+    [actionError, setActionError] = useState<string | null>(null),
+    [actionNotice, setActionNotice] = useState<string | null>(null)
   const id = Number(useParams().id), [detail, setDetail] = useState<CircuitOperationalDetail | null>(null), [error, setError] = useState<string | null>(null), [loading, setLoading] = useState(true), [refresh, setRefresh] = useState(0), [success, setSuccess] = useState(false)
   useEffect(() => { actionRequest.current = null; actionSending.current = false; setActionBusy(false); setEditing(false); setDeleting(false); setActionError(null); setActionNotice(null); return () => actionRequest.current?.abort() }, [id])
-  const [tab, setTab] = useState<'capacity-changes' | 'circuit-lifecycle' | 'cpe'>('capacity-changes'), [modal, setModal] = useState<FmsKind | null>(null)
-  const [offsets, setOffsets] = useState({ 'capacity-changes': 0, 'circuit-lifecycle': 0 }), [items, setItems] = useState<Operation[]>([]), [historyLoading, setHistoryLoading] = useState(true), [historyError, setHistoryError] = useState<string | null>(null)
+  const [tab, setTab] = useState<'capacity-changes' | 'circuit-lifecycle' | 'cpe' | 'technical-visits'>('capacity-changes'), [modal, setModal] = useState<FmsKind | null>(null)
+  const [offsets, setOffsets] = useState({ 'capacity-changes': 0, 'circuit-lifecycle': 0 }),
+    [items, setItems] = useState<Operation[]>([]),
+    [historyLoading, setHistoryLoading] = useState(true),
+    [historyError, setHistoryError] = useState<string | null>(null)
   useEffect(() => {
     const controller = new AbortController(); setLoading(true); setError(null)
     getCircuitDetail(id, controller.signal).then((data) => { if (!controller.signal.aborted) { setDetail(data); setLoading(false) } }).catch((failure: unknown) => { if (!controller.signal.aborted) { setError(failure instanceof Error ? failure.message : 'No se pudo cargar el circuito.'); setLoading(false) } })
     return () => controller.abort()
   }, [id, refresh])
-  const availableTabs=(['capacity-changes','circuit-lifecycle','cpe'] as const).filter(value=>access.can(value==='capacity-changes'?'capacity_changes.view':value==='circuit-lifecycle'?'lifecycle.view':'cpe.view'))
+  const availableTabs=(['capacity-changes','circuit-lifecycle','cpe','technical-visits'] as const).filter(value=>access.can(value==='capacity-changes'?'capacity_changes.view':value==='circuit-lifecycle'?'lifecycle.view':value==='cpe'?'cpe.view':'technical_visits.view'))
   const currentTab=availableTabs.includes(tab)?tab:availableTabs[0]
-  const offset = currentTab && currentTab !== 'cpe' ? offsets[currentTab] : 0
+  const operationTab = currentTab === 'capacity-changes' || currentTab === 'circuit-lifecycle' ? currentTab : null // the other tabs load their own data
+  const offset = operationTab ? offsets[operationTab] : 0
   useEffect(() => {
-    if (!currentTab || currentTab === 'cpe') return
+    if (!operationTab) return
     const controller = new AbortController(); setHistoryLoading(true); setHistoryError(null)
-    listOperations(currentTab, new URLSearchParams({ circuit_id: String(id), limit: '10', offset: String(offset) }), controller.signal).then((data) => { if (!controller.signal.aborted) { setItems(data); setHistoryLoading(false) } }).catch((failure: unknown) => { if (!controller.signal.aborted) { setHistoryError(failure instanceof Error ? failure.message : 'No se pudo cargar el historial.'); setHistoryLoading(false) } })
+    listOperations(operationTab, new URLSearchParams({ circuit_id: String(id), limit: '10', offset: String(offset) }), controller.signal).then((data) => { if (!controller.signal.aborted) { setItems(data); setHistoryLoading(false) } }).catch((failure: unknown) => { if (!controller.signal.aborted) { setHistoryError(failure instanceof Error ? failure.message : 'No se pudo cargar el historial.'); setHistoryLoading(false) } })
     return () => controller.abort()
   }, [id, currentTab, offset, refresh])
   if (!detail || detail.circuit.id !== id) return <RequestState loading={loading} error={error} onRetry={() => setRefresh(refresh + 1)} />
   const c = detail.circuit, a = detail.initial_activation
-  const info = [['Código', c.circuit_code], ['Sector', c.sector?.name ?? 'Sin asignar'], ['Cliente', detail.customer.name], ['Nodo', c.node?.name ?? 'Sin asignar'], ['IP de gestión CPE', c.cpe_management_ip || 'No asignada'], ['Modelo de CPE actual', c.cpe_model?.name ?? 'Sin asignar'], ['Tipo de servicio', c.service_type?.name ?? 'Sin asignar'], ['Descripción', c.description], ['Estado administrativo', c.active ? 'Activo' : 'Inactivo'], ['Fecha de creación', formatDate(c.created_at, ticketynTimezone)], ['Capacidad inicial', capacityLabel(c.initial_capacity, c.initial_capacity_unit)], ['Capacidad actual', capacityLabel(detail.current_capacity, detail.current_capacity_unit)]]
+  const info = [['Código', c.circuit_code], ['Sector', c.sector?.name ?? 'Sin asignar'], ['Cliente', detail.customer.name], ['Nodo', c.node?.name ?? 'Sin asignar'], ['IP de gestión CPE', c.cpe_management_ip || 'No asignada'], ['Modelo de CPE actual', c.cpe_model?.name ?? 'Sin asignar'], ['Tipo de servicio', c.service_type?.name ?? 'Sin asignar'], ['Descripción', c.description], ['Estado en Ticketyn', c.active ? 'Activo' : 'Dado de baja del sistema'], ['Fecha de creación', formatDate(c.created_at, ticketynTimezone)], ['Capacidad inicial', capacityLabel(c.initial_capacity, c.initial_capacity_unit)], ['Capacidad actual', capacityLabel(detail.current_capacity, detail.current_capacity_unit)]]
   async function toggle() {
     if (actionSending.current || (c.active && !confirmDeactivation())) return
     const request = new AbortController(); actionRequest.current = request
@@ -54,14 +63,20 @@ export function CircuitDetail() {
     try {
       const saved = await updateCircuit(c.id, { active: !c.active }, request.signal)
       if (!request.signal.aborted) { setDetail((old) => old ? { ...old, circuit: saved } : old); setActionNotice(saved.active ? 'Registro activado correctamente.' : 'Registro desactivado. Los tickets históricos conservan su referencia.') }
-    } catch (failure) { if (!request.signal.aborted) setActionError(failure instanceof Error ? failure.message : 'No se pudo cambiar el estado administrativo.') }
+    } catch (failure) { if (!request.signal.aborted) setActionError(failure instanceof Error ? failure.message : 'No se pudo cambiar el estado en Ticketyn.') }
     finally { if (actionRequest.current === request) { actionSending.current = false; if (!request.signal.aborted) setActionBusy(false) } }
   }
   return <>
     <PageHeading
       title={c.circuit_code}
       description="Información e historial operativo del circuito."
-      action={<div className="flex flex-wrap justify-end gap-2"><CircuitActions circuit={c} disabled={actionBusy || loading || editing || deleting || Boolean(modal)} onEdit={() => { setActionError(null); setEditing(true) }} onToggle={() => void toggle()} onDelete={() => setDeleting(true)} /></div>}
+      action={<div className="flex flex-wrap justify-end gap-2"><CircuitActions
+        circuit={c}
+        disabled={actionBusy || loading || editing || deleting || Boolean(modal)}
+        onEdit={() => { setActionError(null); setEditing(true) }}
+        onToggle={() => void toggle()}
+        onDelete={() => setDeleting(true)}
+      /></div>}
     />
     <RequestState compact className="workspace-caption" loading={loading} error={error} onRetry={() => setRefresh(refresh + 1)} />
     {actionError && <FeedbackMessage variant="error" className="mb-3">{actionError}</FeedbackMessage>}
@@ -84,7 +99,7 @@ export function CircuitDetail() {
                   <span className="text-sky-400 font-mono font-bold tracking-wide">{value}</span>
                 ) : label === 'Capacidad actual' || label === 'Capacidad inicial' ? (
                   <span className="font-mono text-sky-300 font-semibold">{value}</span>
-                ) : label === 'Estado administrativo' ? (
+                ) : label === 'Estado en Ticketyn' ? (
                   <span className={`status-badge ${c.active ? 'status-active' : 'status-neutral'}`}>{value}</span>
                 ) : (
                   value
@@ -163,20 +178,56 @@ export function CircuitDetail() {
         <Can permission="capacity_changes.view"><button className="segment-button" aria-pressed={currentTab === 'capacity-changes'} onClick={() => setTab('capacity-changes')}>Capacidad</button></Can>
         <Can permission="lifecycle.view"><button className="segment-button" aria-pressed={currentTab === 'circuit-lifecycle'} onClick={() => setTab('circuit-lifecycle')}>Bajas / Reactivaciones</button></Can>
         <Can permission="cpe.view"><button className="segment-button" aria-pressed={currentTab === 'cpe'} onClick={() => setTab('cpe')}>Configuración CPE</button></Can>
+        <Can permission="technical_visits.view"><button className="segment-button" aria-pressed={currentTab === 'technical-visits'} onClick={() => setTab('technical-visits')}>Visitas técnicas</button></Can>
       </div>
-      {currentTab && currentTab !== 'cpe' && (currentTab==='capacity-changes'?access.can('capacity_changes.execute'):access.any('lifecycle.deactivate','lifecycle.reactivate')) && (
-        <button ref={fallbackFocus} type="button" className="button-primary button-primary--blue rounded-full shadow-sm" disabled={actionBusy || loading} onClick={() => setModal(currentTab!)}>
+      {operationTab && (operationTab==='capacity-changes'?access.can('capacity_changes.execute'):access.any('lifecycle.deactivate','lifecycle.reactivate')) && (
+        <button
+          ref={fallbackFocus}
+          type="button"
+          className="button-primary button-primary--blue rounded-full shadow-sm"
+          disabled={actionBusy || loading}
+          onClick={() => setModal(operationTab)}
+        >
           <Plus size={14} aria-hidden="true" />
           Nueva operación
         </button>
       )}
     </div>
-    {!currentTab ? null : currentTab === 'cpe' ? <CpeConfiguration key={id} circuitId={id} /> : <>
-    {historyLoading || historyError || !items.length ? <RequestState className="rounded-2xl bg-[#0b1426] border border-slate-800/80 shadow-xl p-8 text-center" loading={historyLoading} error={historyError} empty={!items.length} emptyTitle="Sin operaciones registradas." onRetry={() => setRefresh(refresh + 1)} /> : <OperationsTable showAssignments={false} kind={currentTab} items={items} />}
-    <PaginationBar page={Math.floor(offset / 10) + 1} info={<p className="text-xs">Página {Math.floor(offset / 10) + 1} · 10 registros por página</p>} previousDisabled={historyLoading || offset === 0} nextDisabled={historyLoading || Boolean(historyError) || items.length < 10} onPrevious={() => setOffsets({ ...offsets, [currentTab]: Math.max(0, offset - 10) })} onNext={() => setOffsets({ ...offsets, [currentTab]: offset + 10 })} />
+    {!currentTab ? null : currentTab === 'cpe' ? <CpeConfiguration key={id} circuitId={id} /> : currentTab === 'technical-visits' ? <TechnicalVisits key={id} circuitId={id} /> : <>
+    {historyLoading || historyError || !items.length ? <RequestState
+      className="rounded-2xl bg-[#0b1426] border border-slate-800/80 shadow-xl p-8 text-center"
+      loading={historyLoading}
+      error={historyError}
+      empty={!items.length}
+      emptyTitle="Sin operaciones registradas."
+      onRetry={() => setRefresh(refresh + 1)}
+    /> : <OperationsTable showAssignments={false} kind={currentTab} items={items} />}
+    <PaginationBar
+      page={Math.floor(offset / 10) + 1}
+      info={<p className="text-xs">Página {Math.floor(offset / 10) + 1} · 10 registros por página</p>}
+      previousDisabled={historyLoading || offset === 0}
+      nextDisabled={historyLoading || Boolean(historyError) || items.length < 10}
+      onPrevious={() => setOffsets({ ...offsets, [currentTab]: Math.max(0, offset - 10) })}
+      onNext={() => setOffsets({ ...offsets, [currentTab]: offset + 10 })}
+    />
     </>}
-    {editing && access.can("circuits.edit") && <CircuitEditModal circuit={c} onCancel={() => setEditing(false)} onSaved={(saved) => { setEditing(false); setDetail((old) => old ? { ...old, circuit: saved } : old); setActionNotice('Cambios guardados correctamente.'); setRefresh(refresh + 1) }} />}
-    {deleting && access.can("circuits.delete") && <CatalogDeleteConfirmation item={c} fallbackFocus={fallbackFocus} onCancel={() => setDeleting(false)} onBusyChange={setActionBusy} onDeleted={() => navigate('/circuits', { state: { deletedCircuitCode: c.circuit_code } })} />}
-    {modal && <OperationModal kind={modal} circuit={c} onCancel={() => setModal(null)} onSaved={() => { const savedKind = modal; setModal(null); setSuccess(true); if (savedKind === 'capacity-changes' || savedKind === 'circuit-lifecycle') setOffsets((current) => ({ ...current, [savedKind]: 0 })); setRefresh(refresh + 1) }} />}
+    {editing && access.can("circuits.edit") && <CircuitEditModal
+      circuit={c}
+      onCancel={() => setEditing(false)}
+      onSaved={(saved) => { setEditing(false); setDetail((old) => old ? { ...old, circuit: saved } : old); setActionNotice('Cambios guardados correctamente.'); setRefresh(refresh + 1) }}
+    />}
+    {deleting && access.can("circuits.delete") && <CatalogDeleteConfirmation
+      item={c}
+      fallbackFocus={fallbackFocus}
+      onCancel={() => setDeleting(false)}
+      onBusyChange={setActionBusy}
+      onDeleted={() => navigate('/circuits', { state: { deletedCircuitCode: c.circuit_code } })}
+    />}
+    {modal && <OperationModal
+      kind={modal}
+      circuit={c}
+      onCancel={() => setModal(null)}
+      onSaved={() => { const savedKind = modal; setModal(null); setSuccess(true); if (savedKind === 'capacity-changes' || savedKind === 'circuit-lifecycle') setOffsets((current) => ({ ...current, [savedKind]: 0 })); setRefresh(refresh + 1) }}
+    />}
   </>
 }

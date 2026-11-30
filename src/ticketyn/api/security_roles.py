@@ -11,10 +11,12 @@ from ticketyn.security.permissions import PERMISSIONS
 router = APIRouter(prefix='/api/security', tags=['security-roles'], route_class=SafeAuthRoute)
 Id = Annotated[int, Path(gt=0)]
 
+
 class CreateRole(BaseModel):
     model_config = ConfigDict(extra='forbid', str_strip_whitespace=True)
     name: str = Field(min_length=1, max_length=200)
     description: str | None = Field(default=None, max_length=5000)
+
 
 class UpdateRole(BaseModel):
     model_config = ConfigDict(extra='forbid', str_strip_whitespace=True)

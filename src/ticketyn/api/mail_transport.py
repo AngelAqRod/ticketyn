@@ -11,9 +11,24 @@ from ticketyn.core.config import get_settings
 from ticketyn.core.secret_store import SecretError
 from ticketyn.notifications.delivery import transport_credentials
 from ticketyn.notifications import oauth
-from ticketyn.notifications.coordination import claim_test, ensure_idle, locked_transport, release_test
-from ticketyn.notifications.smtp import TransportSettings, build_message, send_message, MailFailure
-from ticketyn.schemas.mail_transport import TestMailRequest, TestMailResponse, OAuthUpdate, OAuthResponse
+from ticketyn.notifications.coordination import (
+    claim_test,
+    ensure_idle,
+    locked_transport,
+    release_test,
+)
+from ticketyn.notifications.smtp import (
+    TransportSettings,
+    build_message,
+    send_message,
+    MailFailure,
+)
+from ticketyn.schemas.mail_transport import (
+    TestMailRequest,
+    TestMailResponse,
+    OAuthUpdate,
+    OAuthResponse,
+)
 from ticketyn.schemas.mail_notifications import email_address
 
 

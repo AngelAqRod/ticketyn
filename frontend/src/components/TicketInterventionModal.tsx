@@ -101,24 +101,78 @@ export function TicketInterventionModal({ ticketId, onCreated, onCancel, interna
     onCancel={(event) => { event.preventDefault(); event.stopPropagation(); if (!sending.current) onCancel() }}>
     <header className="quick-dialog-header"><h2 id="intervention-heading" className="text-lg font-semibold">Nueva intervención</h2></header>
     <form aria-label="Registrar actualización" noValidate onSubmit={(event) => void submit(event)} className="mt-4">
-      <RequestState compact loading={catalogLoading} error={catalogError} loadingText="Cargando responsables..." errorTitle="" onRetry={() => setCatalogRetry(catalogRetry + 1)} retryText="Reintentar responsables" />
+      <RequestState
+        compact
+        loading={catalogLoading}
+        error={catalogError}
+        loadingText="Cargando responsables..."
+        errorTitle=""
+        onRetry={() => setCatalogRetry(catalogRetry + 1)}
+        retryText="Reintentar responsables"
+      />
       <fieldset disabled={saving} className="min-w-0 space-y-3">
         <FormField id="follow-up-content" label="Descripción de la intervención" required {...fieldProps('content')}>
-          <textarea ref={initialFocus} id="follow-up-content" className="form-input" rows={3} required value={content} onChange={(event) => setContent(event.target.value)} />
+          <textarea
+            ref={initialFocus}
+            id="follow-up-content"
+            className="form-input"
+            rows={3}
+            required
+            value={content}
+            onChange={(event) => setContent(event.target.value)}
+          />
         </FormField>
-        <FormField id="follow-up-escalation" label="Escalamiento relacionado (opcional)"><SearchableSelect id="follow-up-escalation" label="Escalamiento relacionado" value={escalationId} onChange={setEscalationId} options={escalations.map((item) => ({ value: String(item.id), label: `#${item.id} · ${item.recipient?.name ?? 'Pendiente de asignación'} · ${item.reason.name}` }))} placeholder="Sin escalamiento" emptyMessage="Este ticket no tiene escalamientos." noMatchMessage="Sin coincidencias." /></FormField>
+        <FormField id="follow-up-escalation" label="Escalamiento relacionado (opcional)"><SearchableSelect
+          id="follow-up-escalation"
+          label="Escalamiento relacionado"
+          value={escalationId}
+          onChange={setEscalationId}
+          options={escalations.map((item) => ({ value: String(item.id), label: `#${item.id} · ${item.recipient?.name ?? 'Pendiente de asignación'} · ${item.reason.name}` }))}
+          placeholder="Sin escalamiento"
+          emptyMessage="Este ticket no tiene escalamientos."
+          noMatchMessage="Sin coincidencias."
+        /></FormField>
         <div className="grid min-w-0 gap-3 sm:grid-cols-2">
           <FormField id="follow-up-responsible" label="Responsable de la intervención" {...fieldProps('responsible_id')}>
-            <SearchableSelect id="follow-up-responsible" label="Responsable de la intervención" value={responsibleId} options={responsibles.filter(p => operationalChoice(p)).map((item) => ({ value: String(item.id), label: item.name, disabled: !item.active }))} onChange={setResponsibleId} disabled={saving || catalogLoading || Boolean(catalogError)} placeholder="Sin asignar" emptyMessage="No hay responsables activos." noMatchMessage="Sin coincidencias." />
+            <SearchableSelect
+              id="follow-up-responsible"
+              label="Responsable de la intervención"
+              value={responsibleId}
+              options={responsibles.filter(p => operationalChoice(p)).map((item) => ({ value: String(item.id), label: item.name, disabled: !item.active }))}
+              onChange={setResponsibleId}
+              disabled={saving || catalogLoading || Boolean(catalogError)}
+              placeholder="Sin asignar"
+              emptyMessage="No hay responsables activos."
+              noMatchMessage="Sin coincidencias."
+            />
           </FormField>
           {!internal && <FormField id="follow-up-visibility" label="Visibilidad" {...fieldProps('visibility')}>
-            <select id="follow-up-visibility" className="form-input" value={visibility} onChange={(event) => setVisibility(event.target.value as TicketUpdateVisibility)}><option value="INTERNAL">Interna</option><option value="PUBLIC">Pública</option></select>
+            <select
+              id="follow-up-visibility"
+              className="form-input"
+              value={visibility}
+              onChange={(event) => setVisibility(event.target.value as TicketUpdateVisibility)}
+            ><option value="INTERNAL">Interna</option><option value="PUBLIC">Pública</option></select>
           </FormField>}
           <FormField id="follow-up-date" label="Fecha de intervención" required {...fieldProps('occurred_at')}>
-            <input id="follow-up-date" type="date" className="form-input" required value={intervention[0]} onChange={(event) => setIntervention([event.target.value, intervention[1]])} />
+            <input
+              id="follow-up-date"
+              type="date"
+              className="form-input"
+              required
+              value={intervention[0]}
+              onChange={(event) => setIntervention([event.target.value, intervention[1]])}
+            />
           </FormField>
           <FormField id="follow-up-time" label="Hora de intervención" required {...fieldProps('occurred_at')}>
-            <input id="follow-up-time" type="time" className="form-input" required value={intervention[1]} onChange={(event) => setIntervention([intervention[0], event.target.value])} />
+            <input
+              id="follow-up-time"
+              type="time"
+              className="form-input"
+              required
+              value={intervention[1]}
+              onChange={(event) => setIntervention([intervention[0], event.target.value])}
+            />
           </FormField>
         </div>
       </fieldset>

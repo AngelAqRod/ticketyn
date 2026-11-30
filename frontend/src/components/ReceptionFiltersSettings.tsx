@@ -1,12 +1,19 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { getReceptionFilters, installationError, saveReceptionFilters } from '../api/installationOrders'
+import {
+  getReceptionFilters,
+  installationError,
+  saveReceptionFilters,
+} from '../api/installationOrders'
 
 const lines = (text: string) => text.split('\n').map(line => line.trim()).filter(Boolean)
 
 export function ReceptionFiltersSettings() {
-  const [senders, setSenders] = useState(''), [subjects, setSubjects] = useState('')
-  const [loading, setLoading] = useState(true), [saving, setSaving] = useState(false)
-  const [error, setError] = useState<string | null>(null), [success, setSuccess] = useState(false)
+  const [senders, setSenders] = useState(''),
+    [subjects, setSubjects] = useState('')
+  const [loading, setLoading] = useState(true),
+    [saving, setSaving] = useState(false)
+  const [error, setError] = useState<string | null>(null),
+    [success, setSuccess] = useState(false)
   useEffect(() => {
     const controller = new AbortController()
     getReceptionFilters(controller.signal).then(value => {
@@ -34,10 +41,24 @@ export function ReceptionFiltersSettings() {
       Los demás correos no se tratan como solicitudes de orden: quedan como «Descartada» en la bandeja.
     </p>
     <label className="block text-xs font-mono font-semibold text-slate-300">Remitentes permitidos (uno por línea)
-      <textarea className="form-input font-mono mt-1.5 text-xs" rows={4} value={senders} disabled={saving} placeholder={'ventas@cliente.com\n@empresa.com'} onChange={e => { setSenders(e.target.value); setSuccess(false) }} />
+      <textarea
+        className="form-input font-mono mt-1.5 text-xs"
+        rows={4}
+        value={senders}
+        disabled={saving}
+        placeholder={'ventas@cliente.com\n@empresa.com'}
+        onChange={e => { setSenders(e.target.value); setSuccess(false) }}
+      />
     </label>
     <label className="block text-xs font-mono font-semibold text-slate-300">Palabras del asunto (una por línea; basta que aparezca una)
-      <textarea className="form-input font-mono mt-1.5 text-xs" rows={4} value={subjects} disabled={saving} placeholder="instalación" onChange={e => { setSubjects(e.target.value); setSuccess(false) }} />
+      <textarea
+        className="form-input font-mono mt-1.5 text-xs"
+        rows={4}
+        value={subjects}
+        disabled={saving}
+        placeholder="instalación"
+        onChange={e => { setSubjects(e.target.value); setSuccess(false) }}
+      />
     </label>
     <p className="text-xs font-mono text-slate-500">Vacío acepta todo. Un dominio se escribe como @empresa.com. El remitente de un correo puede falsificarse.</p>
     {error && <p role="alert" className="text-xs font-mono text-red-300">{error}</p>}

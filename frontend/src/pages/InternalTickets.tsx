@@ -373,7 +373,13 @@ export function InternalTickets() {
           <form className="flex items-end gap-2.5" onSubmit={(e) => { e.preventDefault(); change({ search }) }}>
             <div className="flex-1 min-w-0">
               <FormField id="internal-search" label="Buscar">
-                <input id="internal-search" className="form-input" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Correlativo, título o descripción" />
+                <input
+                  id="internal-search"
+                  className="form-input"
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  placeholder="Correlativo, título o descripción"
+                />
               </FormField>
             </div>
             <button type="submit" className="button-secondary rounded-full shrink-0">Buscar</button>
@@ -383,8 +389,18 @@ export function InternalTickets() {
           <div key={key} className="filter-bar-quick"><FormField id={`filter-${key}`} label={label}>{relationSelect(key)}</FormField></div>
         ))}
         primary={<>
-          <FilterSegment label="Estado" options={[['', 'Todos'], ['OPEN', 'Abierto'], ['CLOSED', 'Cerrado']]} value={params.get('status') ?? ''} onChange={(status) => change({ status })} />
-          <PeriodShortcuts includeAll label="Período" value={params.get('period') ?? 'all'} onChange={(period) => change({ period, from: '', to: '' })} />
+          <FilterSegment
+            label="Estado"
+            options={[['', 'Todos'], ['OPEN', 'Abierto'], ['CLOSED', 'Cerrado']]}
+            value={params.get('status') ?? ''}
+            onChange={(status) => change({ status })}
+          />
+          <PeriodShortcuts
+            includeAll
+            label="Período"
+            value={params.get('period') ?? 'all'}
+            onChange={(period) => change({ period, from: '', to: '' })}
+          />
         </>}
         panel={<>
           <FilterPanelGroup title="Clasificación">
@@ -393,7 +409,13 @@ export function InternalTickets() {
           {params.get('period') === 'custom' && <FilterPanelGroup title="Fechas">
             {(['from', 'to'] as const).map((key) => (
               <FormField key={key} id={`internal-${key}`} label={key === 'from' ? 'Desde' : 'Hasta'}>
-                <input id={`internal-${key}`} type="date" className="form-input" value={params.get(key) ?? ''} onChange={(e) => change({ [key]: e.target.value })} />
+                <input
+                  id={`internal-${key}`}
+                  type="date"
+                  className="form-input"
+                  value={params.get(key) ?? ''}
+                  onChange={(e) => change({ [key]: e.target.value })}
+                />
               </FormField>
             ))}
           </FilterPanelGroup>}

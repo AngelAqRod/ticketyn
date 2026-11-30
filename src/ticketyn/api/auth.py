@@ -10,9 +10,15 @@ from sqlalchemy.orm import Session
 from sqlalchemy.exc import SQLAlchemyError
 from ticketyn.models import Responsible
 from ticketyn.models.security import SecurityConfig
-from ticketyn.security.passwords import verify_password, hash_password, validate_password, PasswordBusy
+from ticketyn.security.passwords import (
+    verify_password,
+    hash_password,
+    validate_password,
+    PasswordBusy,
+)
 from ticketyn.security.service import principal, audit, lock_security
 from ticketyn.security.memory import SessionLimit
+
 
 class SafeAuthRoute(APIRoute):
     def get_route_handler(self):
@@ -38,13 +44,17 @@ class SafeAuthRoute(APIRoute):
                 raise HTTPException(503, 'No se pudo completar la operación de seguridad') from None
         return handler
 
+
 router = APIRouter(prefix='/api/auth', tags=['authentication'], route_class=SafeAuthRoute)
+
 
 def security_db(request: Request):
     with request.app.state.security_session_factory() as session:
         yield session
 
+
 DB = Annotated[Session, Depends(security_db)]
+
 
 class Login(BaseModel):
     model_config = ConfigDict(extra='forbid')
@@ -54,6 +64,7 @@ class Login(BaseModel):
     @classmethod
     def password_size(cls, value):
         return validate_password(value)
+
 
 class ChangePassword(BaseModel):
     model_config = ConfigDict(extra='forbid')

@@ -54,7 +54,14 @@ export function CatalogDeleteConfirmation({ item, onCancel, onDeleted, onBusyCha
     }
   }
 
-  return <dialog ref={dialog} className="quick-dialog fixed inset-0 m-auto max-h-[90vh] w-[calc(100%_-_2rem)] max-w-lg overflow-y-auto bg-[#0b1426] text-white border border-red-500/30 rounded-2xl shadow-2xl backdrop:bg-slate-950/70 p-0" aria-modal="true" aria-labelledby="delete-catalog-title" aria-describedby="delete-catalog-record delete-catalog-description" onCancel={(event) => { event.preventDefault(); if (!sending.current) onCancel() }}>
+  return <dialog
+    ref={dialog}
+    className="quick-dialog fixed inset-0 m-auto max-h-[90vh] w-[calc(100%_-_2rem)] max-w-lg overflow-y-auto bg-[#0b1426] text-white border border-red-500/30 rounded-2xl shadow-2xl backdrop:bg-slate-950/70 p-0"
+    aria-modal="true"
+    aria-labelledby="delete-catalog-title"
+    aria-describedby="delete-catalog-record delete-catalog-description"
+    onCancel={(event) => { event.preventDefault(); if (!sending.current) onCancel() }}
+  >
     <div className="p-6 space-y-4">
       <div className="flex items-center gap-2.5 border-b border-red-500/20 pb-3">
         <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-red-500/10 border border-red-500/30 text-red-400" aria-hidden="true">

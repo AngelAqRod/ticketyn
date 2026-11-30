@@ -2,8 +2,17 @@ import '../styles/distribution.css'
 import { useEffect, useId, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { createPortal } from 'react-dom'
-import { listPortNomenclatures, previewPorts, createPortRange } from '../api/portNomenclatures'
-import type { NumberFormat, PortGeneration, PortNomenclature, PortPreview } from '../api/portNomenclatures'
+import {
+  listPortNomenclatures,
+  previewPorts,
+  createPortRange,
+} from '../api/portNomenclatures'
+import type {
+  NumberFormat,
+  PortGeneration,
+  PortNomenclature,
+  PortPreview,
+} from '../api/portNomenclatures'
 import { createDistributionPort } from '../api/distribution'
 import { usePermissions } from '../auth/permissions'
 import { useDistributionDialog } from '../hooks/useDistributionDialog'
@@ -27,13 +36,20 @@ export function PortCreateDialog({ deviceId, deviceName, initialMode = 'single',
   const id = useId(), dialog = useDistributionDialog(true), access = usePermissions()
   const allowed = access.can('distribution_ports.create')
   const [catalog, setCatalog] = useState<PortNomenclature[]>([])
-  const [loading, setLoading] = useState(true), [loadError, setLoadError] = useState<string | null>(null)
-  const [nomenclatureId, setNomenclatureId] = useState(''), [format, setFormat] = useState<NumberFormat>('N')
+  const [loading, setLoading] = useState(true),
+    [loadError, setLoadError] = useState<string | null>(null)
+  const [nomenclatureId, setNomenclatureId] = useState(''),
+    [format, setFormat] = useState<NumberFormat>('N')
   const [positions, setPositions] = useState<string[]>(['0', '0', '0'])
-  const [start, setStart] = useState('1'), [end, setEnd] = useState('24'), [description, setDescription] = useState('')
-  const [mode, setMode] = useState(initialMode), [retry, setRetry] = useState(0)
-  const [checking, setChecking] = useState(false), [checked, setChecked] = useState<{ key: string; value: PortPreview } | null>(null)
-  const [error, setError] = useState<string | null>(null), [saving, setSaving] = useState(false)
+  const [start, setStart] = useState('1'),
+    [end, setEnd] = useState('24'),
+    [description, setDescription] = useState('')
+  const [mode, setMode] = useState(initialMode),
+    [retry, setRetry] = useState(0)
+  const [checking, setChecking] = useState(false),
+    [checked, setChecked] = useState<{ key: string; value: PortPreview } | null>(null)
+  const [error, setError] = useState<string | null>(null),
+    [saving, setSaving] = useState(false)
   const sending = useRef(false), mutation = useRef<AbortController | null>(null)
   useEffect(() => () => mutation.current?.abort(), [])
   useEffect(() => {
@@ -92,29 +108,77 @@ export function PortCreateDialog({ deviceId, deviceName, initialMode = 'single',
     <h2 id={`${id}-title`} className="text-xl font-bold text-purple-200">{title}</h2>
     <p className="mt-2 text-sm">Equipo: <strong>{deviceName}</strong></p>
     {circuitContext && <p className="mt-2 text-sm text-slate-300">Los puertos confirmados permanecen registrados aunque canceles el circuito. El circuito se guarda por separado.</p>}
-    <RequestState compact loading={loading} error={loadError} loadingText="Consultando nomenclaturas..." onRetry={() => setRetry(value => value + 1)} />
+    <RequestState
+      compact
+      loading={loading}
+      error={loadError}
+      loadingText="Consultando nomenclaturas..."
+      onRetry={() => setRetry(value => value + 1)}
+    />
     {!allowed && <FeedbackMessage variant="error">Sin permiso para crear puertos.</FeedbackMessage>}
     {!loading && !loadError && catalog.length === 0 && <p className="mt-4 text-slate-300">No hay nomenclaturas activas. Solicita a Administración que configure una en Catálogos → Nomenclaturas de puertos.</p>}
     <form aria-label="Crear puertos de distribución" onSubmit={submit} noValidate className="mt-5 space-y-4">
       <fieldset disabled={saving || loading || Boolean(loadError) || !allowed} className="space-y-4">
         <legend className="sr-only">Nomenclatura y numeración de puertos</legend>
-        <FormField id={`${id}-mode`} label="Modalidad de creación"><select id={`${id}-mode`} className="form-input" value={mode} onChange={event => { setMode(event.target.value as typeof mode); setError(null) }}>
+        <FormField id={`${id}-mode`} label="Modalidad de creación"><select
+          id={`${id}-mode`}
+          className="form-input"
+          value={mode}
+          onChange={event => { setMode(event.target.value as typeof mode); setError(null) }}
+        >
           <option value="single">Individual</option><option value="complete">Crear rango completo</option><option value="missing">Completar puertos faltantes</option>
         </select></FormField>
         <div className="grid gap-4 sm:grid-cols-2">
           <FormField id={`${id}-nomenclature`} label="Nomenclatura" required><SearchableSelect id={`${id}-nomenclature`} label="Nomenclatura" value={nomenclatureId} onChange={value => {
             setNomenclatureId(value); setFormat(catalog.find(row => String(row.id) === value)?.formats[0] ?? 'N'); setError(null)
           }} options={catalog.filter(row => row.active).map(row => ({ value: String(row.id), label: `${row.name} (${row.prefix})` }))} placeholder="Selecciona una nomenclatura" emptyMessage="No hay nomenclaturas activas." noMatchMessage="No se encontraron nomenclaturas." /></FormField>
-          <FormField id={`${id}-format`} label="Formato numérico" required><select id={`${id}-format`} className="form-input" disabled={!selected} value={format} onChange={event => { setFormat(event.target.value as NumberFormat); setError(null) }}>
+          <FormField id={`${id}-format`} label="Formato numérico" required><select
+            id={`${id}-format`}
+            className="form-input"
+            disabled={!selected}
+            value={format}
+            onChange={event => { setFormat(event.target.value as NumberFormat); setError(null) }}
+          >
             {(selected?.formats ?? []).map(value => <option key={value} value={value}>{value}</option>)}</select></FormField>
         </div>
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
-          {fixed.map((value, index) => <FormField key={index} id={`${id}-position-${index}`} label={`Posición ${format.split('/')[index]}`} required><input id={`${id}-position-${index}`} type="number" min="0" step="1" className="form-input" value={value} onChange={event => { setPositions(current => current.map((old, i) => i === index ? event.target.value : old)); setError(null) }} /></FormField>)}
-          <FormField id={`${id}-start`} label={mode === 'single' ? 'Número del puerto' : 'Número inicial'} required><input id={`${id}-start`} className="form-input" type="number" min="0" step="1" value={start} onChange={event => { setStart(event.target.value); setError(null) }} /></FormField>
-          {mode !== 'single' && <FormField id={`${id}-end`} label="Número final" required><input id={`${id}-end`} className="form-input" type="number" min="0" step="1" value={end} onChange={event => { setEnd(event.target.value); setError(null) }} /></FormField>}
+          {fixed.map((value, index) => <FormField key={index} id={`${id}-position-${index}`} label={`Posición ${format.split('/')[index]}`} required><input
+            id={`${id}-position-${index}`}
+            type="number"
+            min="0"
+            step="1"
+            className="form-input"
+            value={value}
+            onChange={event => { setPositions(current => current.map((old, i) => i === index ? event.target.value : old)); setError(null) }}
+          /></FormField>)}
+          <FormField id={`${id}-start`} label={mode === 'single' ? 'Número del puerto' : 'Número inicial'} required><input
+            id={`${id}-start`}
+            className="form-input"
+            type="number"
+            min="0"
+            step="1"
+            value={start}
+            onChange={event => { setStart(event.target.value); setError(null) }}
+          /></FormField>
+          {mode !== 'single' && <FormField id={`${id}-end`} label="Número final" required><input
+            id={`${id}-end`}
+            className="form-input"
+            type="number"
+            min="0"
+            step="1"
+            value={end}
+            onChange={event => { setEnd(event.target.value); setError(null) }}
+          /></FormField>}
         </div>
         {!validRange && <FeedbackMessage variant="error">Usa enteros no negativos y un rango ordenado de hasta 256 nombres solicitados.</FeedbackMessage>}
-        <FormField id={`${id}-description`} label="Descripción (opcional)"><textarea id={`${id}-description`} rows={2} maxLength={10000} className="form-input" value={description} onChange={event => setDescription(event.target.value)} /></FormField>
+        <FormField id={`${id}-description`} label="Descripción (opcional)"><textarea
+          id={`${id}-description`}
+          rows={2}
+          maxLength={10000}
+          className="form-input"
+          value={description}
+          onChange={event => setDescription(event.target.value)}
+        /></FormField>
       </fieldset>
       <div aria-live="polite" aria-busy={checking}>
         {checking && <p className="text-sm text-slate-300">Comprobando nombres con el servidor...</p>}
@@ -131,9 +195,18 @@ export function PortCreateDialog({ deviceId, deviceName, initialMode = 'single',
       </div>
       {error && <FeedbackMessage variant="error">{error}</FeedbackMessage>}
       <div className="flex flex-wrap justify-end gap-3 border-t border-purple-500/20 pt-4">
-        <button type="button" className="button-secondary rounded-full" disabled={saving || checking || !valid} onClick={() => { setError(null); setRetry(value => value + 1) }}>Comprobar de nuevo</button>
+        <button
+          type="button"
+          className="button-secondary rounded-full"
+          disabled={saving || checking || !valid}
+          onClick={() => { setError(null); setRetry(value => value + 1) }}
+        >Comprobar de nuevo</button>
         <button type="button" className="button-secondary rounded-full" disabled={saving} onClick={onClose}>Cancelar</button>
-        <button type="submit" className="button-primary button-primary--blue rounded-full" disabled={saving || checking || !preview || preview.blocked || preview.create_count === 0}>{saving ? 'Creando...' : 'Crear puertos'}</button>
+        <button
+          type="submit"
+          className="button-primary button-primary--blue rounded-full"
+          disabled={saving || checking || !preview || preview.blocked || preview.create_count === 0}
+        >{saving ? 'Creando...' : 'Crear puertos'}</button>
       </div>
     </form>
   </dialog>, document.body)

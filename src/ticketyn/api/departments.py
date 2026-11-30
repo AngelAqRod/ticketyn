@@ -4,7 +4,11 @@ from fastapi import APIRouter, Path, Query
 
 from ticketyn.api.crud import DBSession, get_or_404, list_items, save_item, update_item
 from ticketyn.models import Department
-from ticketyn.schemas.department import DepartmentCreate, DepartmentResponse, DepartmentUpdate
+from ticketyn.schemas.department import (
+    DepartmentCreate,
+    DepartmentResponse,
+    DepartmentUpdate,
+)
 
 router = APIRouter(prefix="/api/departments", tags=["departments"])
 

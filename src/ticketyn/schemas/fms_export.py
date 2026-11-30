@@ -23,6 +23,10 @@ class OperationExportFilters(BaseModel):
         return self
 
 
+class ActivationExportFilters(OperationExportFilters):
+    sector_id: PositiveId | None = None
+
+
 class CapacityExportFilters(OperationExportFilters):
     operation_type: Literal['INCREASE', 'DECREASE'] | None = None
 

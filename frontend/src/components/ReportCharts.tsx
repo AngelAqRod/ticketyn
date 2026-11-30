@@ -1,4 +1,16 @@
-import { ResponsiveContainer, LineChart, Line, BarChart, Bar, CartesianGrid, XAxis, YAxis, Tooltip, LabelList, Cell } from 'recharts'
+import {
+  ResponsiveContainer,
+  LineChart,
+  Line,
+  BarChart,
+  Bar,
+  CartesianGrid,
+  XAxis,
+  YAxis,
+  Tooltip,
+  LabelList,
+  Cell,
+} from 'recharts'
 import { categoryColor, chartPalette, chartTheme } from './chartTheme'
 import type { ReportSummary, ReportRanking } from '../types/report'
 
@@ -29,20 +41,60 @@ export function TrendChart({ trend, granularity, title = 'Evolución de incidenc
   const formatter = new Intl.DateTimeFormat('es', granularity === 'hour' ? { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', timeZoneName: 'short', timeZone } : { ...(granularity === 'month' ? {} : { day: '2-digit' as const }), month: 'short', year: '2-digit', timeZone })
   const data = trend.map((bucket) => ({ label: formatter.format(new Date(bucket.start_at)), count: bucket.count }))
   return <div aria-label={`Gráfica de ${title.toLocaleLowerCase()}`} role="img" className="report-chart h-56 w-full min-w-0">
-    <ResponsiveContainer width="100%" height="100%"><LineChart data={data} margin={{ left: 0, right: 16, top: 12, bottom: 5 }}><CartesianGrid stroke={chartTheme.grid} strokeOpacity={0.65} strokeDasharray="3 5" vertical={false} /><XAxis dataKey="label" minTickGap={32} tick={chartTick} axisLine={false} tickLine={false} /><YAxis allowDecimals={false} width={35} tick={chartTick} axisLine={false} tickLine={false} /><Tooltip contentStyle={tooltipSurface} labelStyle={tooltipLabel} itemStyle={tooltipValue} cursor={chartCursor} /><Line type="linear" dataKey="count" name={countLabel} stroke={chartPalette[0]} strokeWidth={2.75} dot={RelevantPoint} activeDot={activePoint} isAnimationActive={false} /></LineChart></ResponsiveContainer>
+    <ResponsiveContainer width="100%" height="100%"><LineChart data={data} margin={{ left: 0, right: 16, top: 12, bottom: 5 }}><CartesianGrid stroke={chartTheme.grid} strokeOpacity={0.65} strokeDasharray="3 5" vertical={false} /><XAxis dataKey="label" minTickGap={32} tick={chartTick} axisLine={false} tickLine={false} /><YAxis allowDecimals={false} width={35} tick={chartTick} axisLine={false} tickLine={false} /><Tooltip contentStyle={tooltipSurface} labelStyle={tooltipLabel} itemStyle={tooltipValue} cursor={chartCursor} /><Line
+      type="linear"
+      dataKey="count"
+      name={countLabel}
+      stroke={chartPalette[0]}
+      strokeWidth={2.75}
+      dot={RelevantPoint}
+      activeDot={activePoint}
+      isAnimationActive={false}
+    /></LineChart></ResponsiveContainer>
   </div>
 }
 export function RankingChart({ rows, title, countLabel = 'Incidencias' }: { rows: (Omit<ReportRanking, 'id'> & { id: number | null })[]; title: string; countLabel?: string }) {
   const data = rows.slice(0, 10)
   return <div role="img" aria-label={`Gráfica ${title}`} className="report-chart" style={{ height: Math.max(72, data.length * 28 + 28) }}>
-    <ResponsiveContainer width="100%" height="100%"><BarChart data={data} layout="vertical" margin={{ right: 32, left: 0 }}><CartesianGrid stroke={chartTheme.grid} strokeOpacity={0.65} strokeDasharray="3 5" horizontal={false} /><XAxis type="number" allowDecimals={false} tick={chartTick} axisLine={false} tickLine={false} /><YAxis type="category" dataKey="label" interval={0} width={150} tick={<RankingAxisTick />} axisLine={false} tickLine={false} /><Tooltip contentStyle={tooltipSurface} labelStyle={tooltipLabel} itemStyle={tooltipValue} cursor={chartCursor} /><Bar dataKey="count" name={countLabel} fill={chartPalette[0]} activeBar={{ fillOpacity: 0.85 }} barSize={13} radius={chartTheme.horizontalRadius} isAnimationActive={false}>{data.map((row, index) => <Cell key={row.id ?? row.label} fill={categoryColor(index)} />)}<LabelList dataKey="count" position="right" fill="var(--text-primary)" fontSize={11} /></Bar></BarChart></ResponsiveContainer>
+    <ResponsiveContainer width="100%" height="100%"><BarChart data={data} layout="vertical" margin={{ right: 32, left: 0 }}><CartesianGrid stroke={chartTheme.grid} strokeOpacity={0.65} strokeDasharray="3 5" horizontal={false} /><XAxis type="number" allowDecimals={false} tick={chartTick} axisLine={false} tickLine={false} /><YAxis type="category" dataKey="label" interval={0} width={150} tick={<RankingAxisTick />} axisLine={false} tickLine={false} /><Tooltip contentStyle={tooltipSurface} labelStyle={tooltipLabel} itemStyle={tooltipValue} cursor={chartCursor} /><Bar
+      dataKey="count"
+      name={countLabel}
+      fill={chartPalette[0]}
+      activeBar={{ fillOpacity: 0.85 }}
+      barSize={13}
+      radius={chartTheme.horizontalRadius}
+      isAnimationActive={false}
+    >{data.map((row, index) => <Cell key={row.id ?? row.label} fill={categoryColor(index)} />)}<LabelList dataKey="count" position="right" fill="var(--text-primary)" fontSize={11} /></Bar></BarChart></ResponsiveContainer>
   </div>
 }
 
 export function ActivityChart({ rows, title = 'iniciadas vs cerradas', firstLabel = 'Iniciadas', secondLabel = 'Cerradas', timeZone, granularity, secondColor = chartTheme.closed }: { secondColor?: string; rows: NonNullable<ReportSummary['activity']>; title?: string; firstLabel?: string; secondLabel?: string; timeZone?: string; granularity?: string }) {
   const data = rows.map((row) => ({ ...row, label: new Intl.DateTimeFormat('es', { ...(granularity === 'month' ? { year: 'numeric' as const } : { day: '2-digit' as const }), month: 'short', ...(granularity ? {} : { hour: '2-digit' as const }), timeZone }).format(new Date(row.start_at)) }))
-  return <div role="img" aria-label={`Gráfica ${title}`} className="report-chart h-56"><ResponsiveContainer width="100%" height="100%"><LineChart data={data} margin={{ left: 0, right: 16, top: 12, bottom: 5 }}><CartesianGrid stroke={chartTheme.grid} strokeOpacity={0.65} strokeDasharray="3 5" vertical={false} /><XAxis dataKey="label" minTickGap={40} tick={chartTick} axisLine={false} tickLine={false} /><YAxis allowDecimals={false} tick={chartTick} axisLine={false} tickLine={false} /><Tooltip contentStyle={tooltipSurface} labelStyle={tooltipLabel} itemStyle={tooltipValue} cursor={chartCursor} /><Line dataKey="started" name={firstLabel} stroke={chartPalette[0]} strokeWidth={2.5} dot={RelevantPoint} activeDot={activePoint} isAnimationActive={false} /><Line dataKey="closed" name={secondLabel} stroke={secondColor} strokeWidth={2.5} dot={RelevantPoint} activeDot={activePoint} isAnimationActive={false} /></LineChart></ResponsiveContainer></div>
+  return <div role="img" aria-label={`Gráfica ${title}`} className="report-chart h-56"><ResponsiveContainer width="100%" height="100%"><LineChart data={data} margin={{ left: 0, right: 16, top: 12, bottom: 5 }}><CartesianGrid stroke={chartTheme.grid} strokeOpacity={0.65} strokeDasharray="3 5" vertical={false} /><XAxis dataKey="label" minTickGap={40} tick={chartTick} axisLine={false} tickLine={false} /><YAxis allowDecimals={false} tick={chartTick} axisLine={false} tickLine={false} /><Tooltip contentStyle={tooltipSurface} labelStyle={tooltipLabel} itemStyle={tooltipValue} cursor={chartCursor} /><Line
+    dataKey="started"
+    name={firstLabel}
+    stroke={chartPalette[0]}
+    strokeWidth={2.5}
+    dot={RelevantPoint}
+    activeDot={activePoint}
+    isAnimationActive={false}
+  /><Line
+    dataKey="closed"
+    name={secondLabel}
+    stroke={secondColor}
+    strokeWidth={2.5}
+    dot={RelevantPoint}
+    activeDot={activePoint}
+    isAnimationActive={false}
+  /></LineChart></ResponsiveContainer></div>
 }
 export function DistributionChart({ rows, title, integerCounts = false }: { rows: { id?: number | null; label: string; count: number; color?: string }[]; title: string; integerCounts?: boolean }) {
-  return <div role="img" aria-label={`Gráfica ${title}`} className="report-chart h-48"><ResponsiveContainer width="100%" height="100%"><BarChart data={rows} margin={{ left: 0, right: 16, top: 12, bottom: 5 }}><CartesianGrid stroke={chartTheme.grid} strokeOpacity={0.65} strokeDasharray="3 5" vertical={false} /><XAxis dataKey="label" tick={{ ...chartTick, fontSize: 9 }} axisLine={false} tickLine={false} /><YAxis allowDecimals={!integerCounts} tick={chartTick} axisLine={false} tickLine={false} /><Tooltip contentStyle={tooltipSurface} labelStyle={tooltipLabel} itemStyle={tooltipValue} cursor={chartCursor} /><Bar dataKey="count" name={title} fill={chartPalette[0]} radius={chartTheme.verticalRadius} activeBar={{ fillOpacity: 0.85 }} isAnimationActive={false}>{rows.map((row, index) => <Cell key={row.id ?? row.label} fill={row.color ?? categoryColor(index)} />)}</Bar></BarChart></ResponsiveContainer></div>
+  return <div role="img" aria-label={`Gráfica ${title}`} className="report-chart h-48"><ResponsiveContainer width="100%" height="100%"><BarChart data={rows} margin={{ left: 0, right: 16, top: 12, bottom: 5 }}><CartesianGrid stroke={chartTheme.grid} strokeOpacity={0.65} strokeDasharray="3 5" vertical={false} /><XAxis dataKey="label" tick={{ ...chartTick, fontSize: 9 }} axisLine={false} tickLine={false} /><YAxis allowDecimals={!integerCounts} tick={chartTick} axisLine={false} tickLine={false} /><Tooltip contentStyle={tooltipSurface} labelStyle={tooltipLabel} itemStyle={tooltipValue} cursor={chartCursor} /><Bar
+    dataKey="count"
+    name={title}
+    fill={chartPalette[0]}
+    radius={chartTheme.verticalRadius}
+    activeBar={{ fillOpacity: 0.85 }}
+    isAnimationActive={false}
+  >{rows.map((row, index) => <Cell key={row.id ?? row.label} fill={row.color ?? categoryColor(index)} />)}</Bar></BarChart></ResponsiveContainer></div>
 }

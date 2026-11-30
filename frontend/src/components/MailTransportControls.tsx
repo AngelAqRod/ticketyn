@@ -1,7 +1,13 @@
 import { Can, usePermissions } from '../auth/permissions'
 import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
-import { authorizeMailOAuth, disconnectMailOAuth, getMailOAuth, saveMailOAuth, testMailTransport } from '../api/mailNotifications'
+import {
+  authorizeMailOAuth,
+  disconnectMailOAuth,
+  getMailOAuth,
+  saveMailOAuth,
+  testMailTransport,
+} from '../api/mailNotifications'
 import type { OAuthChanges, OAuthConfig, SmtpConfig } from '../api/mailNotifications'
 import { FormField } from './FormField'
 import { KeyRound, Link2, RefreshCw, Save, Send, Unlink } from 'lucide-react'
@@ -12,9 +18,16 @@ export function MailTransportControls({ config }: { config: SmtpConfig }) {
   const oauth = config.auth_method.startsWith('OAUTH2') && access.can('mail.oauth.view')
   const service = config.auth_method === 'OAUTH2_APPLICATION' && config.provider === 'GOOGLE_WORKSPACE'
   const [settings, setSettings] = useState<OAuthConfig | null>(null)
-  const [clientId, setClientId] = useState(''), [tenantId, setTenantId] = useState(''), [clientSecret, setClientSecret] = useState(''), [serviceAccount, setServiceAccount] = useState('')
+  const [clientId, setClientId] = useState(''),
+    [tenantId, setTenantId] = useState(''),
+    [clientSecret, setClientSecret] = useState(''),
+    [serviceAccount, setServiceAccount] = useState('')
   const [testStatus, setTestStatus] = useState('')
-  const [recipient, setRecipient] = useState(''), [busy, setBusy] = useState(false), [error, setError] = useState(''), [message, setMessage] = useState(''), [retry, setRetry] = useState(0)
+  const [recipient, setRecipient] = useState(''),
+    [busy, setBusy] = useState(false),
+    [error, setError] = useState(''),
+    [message, setMessage] = useState(''),
+    [retry, setRetry] = useState(0)
   const running = useRef(false), alive = useRef(true), currentConfig = useRef(config)
   useEffect(() => { alive.current = true; return () => { alive.current = false } }, [])
   useEffect(() => { currentConfig.current = config; setTestStatus(''); setError(''); setMessage('') }, [config])
@@ -83,31 +96,92 @@ export function MailTransportControls({ config }: { config: SmtpConfig }) {
     {error && <p role="alert" className="text-xs font-mono p-3.5 rounded-xl border border-red-900/60 bg-red-950/30 text-red-300">{error}</p>}
     {message && <p role="status" className="text-xs font-mono p-3.5 rounded-xl border border-emerald-900/60 bg-emerald-950/30 text-emerald-300">{message}</p>}
     {oauth && <section aria-label="Conexión OAuth2" className="rounded-xl border border-slate-800 bg-[#091122] p-5"><div className="flex items-center gap-2.5 pb-3 mb-4 border-b border-slate-800"><KeyRound size={16} className="text-slate-400" /><h3 className="noc-section-title">Autenticación OAuth2</h3></div>
-      {!settings ? <button type="button" className="button-secondary rounded-full shadow-xs font-mono text-xs inline-flex items-center gap-2" disabled={busy} onClick={() => setRetry(retry + 1)}><RefreshCw size={13} /><span>Consultar configuración OAuth2</span></button> : <>
+      {!settings ? <button
+        type="button"
+        className="button-secondary rounded-full shadow-xs font-mono text-xs inline-flex items-center gap-2"
+        disabled={busy}
+        onClick={() => setRetry(retry + 1)}
+      ><RefreshCw size={13} /><span>Consultar configuración OAuth2</span></button> : <>
         <form aria-label="Credenciales OAuth2" onSubmit={e => submit(e, 'save')}>
           <fieldset className="grid gap-4 sm:grid-cols-2" disabled={busy||!access.can("mail.oauth.edit")}>
-            {!service && <FormField id="mail-oauth-client" label="Identificador de aplicación" required><input className="form-input" id="mail-oauth-client" maxLength={254} value={clientId} onChange={e => { setClientId(e.target.value); changed() }} /></FormField>}
-            {config.provider === 'MICROSOFT_365' && <FormField id="mail-oauth-tenant" label="Identificador de tenant" required><input className="form-input" id="mail-oauth-tenant" maxLength={36} value={tenantId} onChange={e => { setTenantId(e.target.value); changed() }} /></FormField>}
-            {!service && <FormField id="mail-oauth-secret" label="Secreto de aplicación" required={!settings.client_secret_configured}><input className="form-input" id="mail-oauth-secret" type="password" autoComplete="new-password" maxLength={4096} value={clientSecret} onChange={e => { setClientSecret(e.target.value); changed() }} placeholder={settings.client_secret_configured ? 'Dejar vacío para conservar el secreto guardado' : ''} /></FormField>}
-            {service && <FormField id="mail-oauth-service" label="JSON de cuenta de servicio" required={!settings.service_account_configured}><textarea className="form-input" id="mail-oauth-service" autoComplete="off" rows={4} maxLength={20000} value={serviceAccount} onChange={e => { setServiceAccount(e.target.value); changed() }} placeholder={settings.service_account_configured ? 'Dejar vacío para conservar la credencial guardada' : ''} /></FormField>}
+            {!service && <FormField id="mail-oauth-client" label="Identificador de aplicación" required><input
+              className="form-input"
+              id="mail-oauth-client"
+              maxLength={254}
+              value={clientId}
+              onChange={e => { setClientId(e.target.value); changed() }}
+            /></FormField>}
+            {config.provider === 'MICROSOFT_365' && <FormField id="mail-oauth-tenant" label="Identificador de tenant" required><input
+              className="form-input"
+              id="mail-oauth-tenant"
+              maxLength={36}
+              value={tenantId}
+              onChange={e => { setTenantId(e.target.value); changed() }}
+            /></FormField>}
+            {!service && <FormField id="mail-oauth-secret" label="Secreto de aplicación" required={!settings.client_secret_configured}><input
+              className="form-input"
+              id="mail-oauth-secret"
+              type="password"
+              autoComplete="new-password"
+              maxLength={4096}
+              value={clientSecret}
+              onChange={e => { setClientSecret(e.target.value); changed() }}
+              placeholder={settings.client_secret_configured ? 'Dejar vacío para conservar el secreto guardado' : ''}
+            /></FormField>}
+            {service && <FormField id="mail-oauth-service" label="JSON de cuenta de servicio" required={!settings.service_account_configured}><textarea
+              className="form-input"
+              id="mail-oauth-service"
+              autoComplete="off"
+              rows={4}
+              maxLength={20000}
+              value={serviceAccount}
+              onChange={e => { setServiceAccount(e.target.value); changed() }}
+              placeholder={settings.service_account_configured ? 'Dejar vacío para conservar la credencial guardada' : ''}
+            /></FormField>}
           </fieldset>
           <div className="mt-3 space-y-1.5">
             <p className="text-xs font-mono text-slate-400">Credencial: {(service ? settings.service_account_configured : settings.client_secret_configured) ? 'guardada; no se muestra su contenido' : 'sin configurar'}.</p>
             {service && <p className="text-xs font-mono text-slate-400">Requiere delegación de dominio de Google Workspace para el buzón guardado como Usuario SMTP.</p>}
             {config.provider === 'MICROSOFT_365' && config.auth_method === 'OAUTH2_APPLICATION' && <p className="text-xs font-mono text-slate-400">Requiere SMTP.SendAsApp, consentimiento administrativo y autorización del buzón en Exchange Online.</p>}
           </div>
-          <div className="mt-4"><Can permission="mail.oauth.edit"><button type="submit" className="button-primary button-primary--slate rounded-full shadow-sm font-mono text-xs px-5 py-2 inline-flex items-center gap-2" disabled={busy}><Save size={14} /><span>Guardar credenciales OAuth2</span></button></Can></div>
+          <div className="mt-4"><Can permission="mail.oauth.edit"><button
+            type="submit"
+            className="button-primary button-primary--slate rounded-full shadow-sm font-mono text-xs px-5 py-2 inline-flex items-center gap-2"
+            disabled={busy}
+          ><Save size={14} /><span>Guardar credenciales OAuth2</span></button></Can></div>
         </form>
-        {config.auth_method === 'OAUTH2_DELEGATED' && <div className="mt-5 pt-4 border-t border-slate-800"><p className="text-xs font-mono text-slate-400 break-words">URL de retorno: <span className="text-slate-300">{settings.redirect_uri ?? 'No configurada en el servidor'}</span></p><div className="mt-3"><Can permission="mail.oauth.authorize"><button type="button" className="button-primary button-primary--slate rounded-full shadow-sm font-mono text-xs px-5 py-2 inline-flex items-center gap-2" disabled={busy || !settings.redirect_uri || !settings.client_secret_configured} onClick={() => void execute('authorize')}><Link2 size={14} /><span>Autorizar cuenta de correo</span></button></Can></div></div>}
-        <div className="mt-3"><Can permission="mail.oauth.authorize"><button type="button" className="button-secondary rounded-full shadow-xs font-mono text-xs px-4 py-2 inline-flex items-center gap-2" disabled={busy} onClick={() => void execute('disconnect')}><Unlink size={14} /><span>Desconectar cuenta</span></button></Can></div>
+        {config.auth_method === 'OAUTH2_DELEGATED' && <div className="mt-5 pt-4 border-t border-slate-800"><p className="text-xs font-mono text-slate-400 break-words">URL de retorno: <span className="text-slate-300">{settings.redirect_uri ?? 'No configurada en el servidor'}</span></p><div className="mt-3"><Can permission="mail.oauth.authorize"><button
+          type="button"
+          className="button-primary button-primary--slate rounded-full shadow-sm font-mono text-xs px-5 py-2 inline-flex items-center gap-2"
+          disabled={busy || !settings.redirect_uri || !settings.client_secret_configured}
+          onClick={() => void execute('authorize')}
+        ><Link2 size={14} /><span>Autorizar cuenta de correo</span></button></Can></div></div>}
+        <div className="mt-3"><Can permission="mail.oauth.authorize"><button
+          type="button"
+          className="button-secondary rounded-full shadow-xs font-mono text-xs px-4 py-2 inline-flex items-center gap-2"
+          disabled={busy}
+          onClick={() => void execute('disconnect')}
+        ><Unlink size={14} /><span>Desconectar cuenta</span></button></Can></div>
       </>}
     </section>}
     <Can permission="mail.transport.test"><form aria-label="Prueba SMTP" onSubmit={e => submit(e, 'test')} className="rounded-xl border border-slate-800 bg-[#091122] p-5">
       <div className="flex items-center gap-2.5 pb-3 mb-4 border-b border-slate-800"><Send size={16} className="text-slate-400" /><h3 className="noc-section-title">Enviar correo de prueba</h3></div>
       <fieldset disabled={busy || !config.configured} className="space-y-3">
-        <FormField id="mail-test-recipient" label="Destinatario temporal" required><input className="form-input font-mono" id="mail-test-recipient" type="email" maxLength={254} value={recipient} onChange={e => { setRecipient(e.target.value); changed() }} placeholder="ejemplo@dominio.com" /></FormField>
+        <FormField id="mail-test-recipient" label="Destinatario temporal" required><input
+          className="form-input font-mono"
+          id="mail-test-recipient"
+          type="email"
+          maxLength={254}
+          value={recipient}
+          onChange={e => { setRecipient(e.target.value); changed() }}
+          placeholder="ejemplo@dominio.com"
+        /></FormField>
         <p className="text-xs font-mono text-slate-400 leading-relaxed">Utiliza el transporte guardado. Una sola dirección, sin destinatarios ni plantillas FMS. Espera 30 segundos entre pruebas; aceptación SMTP no garantiza entrega.</p>
-        <div className="pt-1"><button type="submit" className="button-primary button-primary--slate rounded-full shadow-sm font-mono text-xs px-5 py-2 inline-flex items-center gap-2" disabled={busy || !recipient || !config.configured}><Send size={14} /><span>{busy ? 'Procesando correo…' : 'Enviar correo de prueba'}</span></button></div>
+        <div className="pt-1"><button
+          type="submit"
+          className="button-primary button-primary--slate rounded-full shadow-sm font-mono text-xs px-5 py-2 inline-flex items-center gap-2"
+          disabled={busy || !recipient || !config.configured}
+        ><Send size={14} /><span>{busy ? 'Procesando correo…' : 'Enviar correo de prueba'}</span></button></div>
       </fieldset>
     </form></Can>
   </div>

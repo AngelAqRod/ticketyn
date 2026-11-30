@@ -1,11 +1,18 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { usePermissions } from '../auth/permissions'
-import { getInstallationOrder, installationError, uploadInstallationDocument } from '../api/installationOrders'
+import {
+  getInstallationOrder,
+  installationError,
+  uploadInstallationDocument,
+} from '../api/installationOrders'
 import type { InstallationOrder } from '../types/installationOrders'
 import { PageHeading } from '../components/PageHeading'
 import { RequestState } from '../components/RequestState'
-import { InstallationDocuments, InstallationHistory } from '../components/installation/Documents'
+import {
+  InstallationDocuments,
+  InstallationHistory,
+} from '../components/installation/Documents'
 import { OrderCircuit } from '../components/installation/OrderCircuit'
 import { OrderTechnicalData } from '../components/installation/OrderTechnical'
 import { CircuitLocationData } from '../components/CircuitLocationData'
@@ -19,7 +26,12 @@ export function InstallationOrderDetail(){
  async function upload(){if(busy)return;setBusy(true);setError(null);try{for(const file of files){await uploadInstallationDocument(id,file);setFiles(current=>current.filter(row=>row!==file))}setRetry(v=>v+1)}catch(cause){setError(installationError(cause))}finally{setBusy(false)}}
  if(!order)return <RequestState loading={!error} error={error} onRetry={()=>setRetry(v=>v+1)}/>
  const data=[['Cliente',order.customer?.name],...(order.order_type==='EXTRAORDINARY'?[['Descripción',order.description]]:[]),...(order.order_type===null?[['Servicio solicitado (registro anterior)',order.service],['Ubicación (registro anterior)',order.location]]:[]),['Referencia externa',order.external_reference],['Contacto',order.contact],['Teléfono',order.phone],['Fecha de solicitud',formatDate(order.requested_at,ticketynTimezone)],['Registrada por',order.author?.name],['Observaciones',order.notes]]
- return <><PageHeading title={order.reference} description={order.source_request_id?'Orden registrada a partir de una solicitud por correo.':'Orden registrada manualmente.'} theme="emerald" action={<div className="flex gap-3 flex-wrap"><Link className="button-secondary" to="/installation-orders?tab=orders">Volver a órdenes</Link>{access.can('installation_orders.edit') && <Link className="button-primary button-primary--emerald" to={`/installation-orders/${id}/edit`}>Editar orden</Link>}</div>}/>
+ return <><PageHeading
+   title={order.reference}
+   description={order.source_request_id?'Orden registrada a partir de una solicitud por correo.':'Orden registrada manualmente.'}
+   theme="emerald"
+   action={<div className="flex gap-3 flex-wrap"><Link className="button-secondary" to="/installation-orders?tab=orders">Volver a órdenes</Link>{access.can('installation_orders.edit') && <Link className="button-primary button-primary--emerald" to={`/installation-orders/${id}/edit`}>Editar orden</Link>}</div>}
+ />
  <RequestState compact error={error}/><section className="panel installation-section"><h2>Solicitud de instalación <span className={`status-badge ${order.order_type==='EXTRAORDINARY'?'status-warning':'status-neutral'}`}>{order.order_type?`Orden ${orderTypeLabels[order.order_type].toLowerCase()}`:'Orden sin clasificar'}</span></h2><dl className="installation-data">{data.map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value || 'No indicado'}</dd></div>)}</dl></section>
  {order.technical && <section className="panel installation-section"><OrderTechnicalData technical={order.technical} title={order.order_type==='NORMAL'?'Datos técnicos del circuito':'Servicio, nodo y sector solicitados'}/>{order.circuit_location && <div className="mt-5"><CircuitLocationData site={order.circuit_location} title="Ubicación del circuito"/></div>}</section>}
  <OrderCircuit order={order} onChange={setOrder}/>

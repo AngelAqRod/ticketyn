@@ -1,8 +1,41 @@
 import type { DeviceCreateInput } from '../types/distribution'
-import type { NamedCatalog, DistributionDevice, DistributionPort } from '../types/catalog'
-import { getJson, getJsonWithTotal, postJson, patchJson, deleteResource, ApiError } from './client'
-import type { Ticket, TicketCreateInput, TicketStats, TicketQuery, OpenOverview } from '../types/ticket'
-import type { ServiceType, Position, PositionInput, ResponsibleInput, EscalationReason, Node, Responsible, Circuit, Customer, Department, IncidentType, Sector, CustomerInput, CircuitInput, NamedCatalogInput } from '../types/catalog'
+import type {
+  NamedCatalog,
+  DistributionDevice,
+  DistributionPort,
+} from '../types/catalog'
+import {
+  getJson,
+  getJsonWithTotal,
+  postJson,
+  patchJson,
+  deleteResource,
+  ApiError,
+} from './client'
+import type {
+  Ticket,
+  TicketCreateInput,
+  TicketStats,
+  TicketQuery,
+  OpenOverview,
+} from '../types/ticket'
+import type {
+  ServiceType,
+  Position,
+  PositionInput,
+  ResponsibleInput,
+  EscalationReason,
+  Node,
+  Responsible,
+  Circuit,
+  Customer,
+  Department,
+  IncidentType,
+  Sector,
+  CustomerInput,
+  CircuitInput,
+  NamedCatalogInput,
+} from '../types/catalog'
 
 async function catalogList<T>(path: string, signal?: AbortSignal, filters: Record<string, string> = {}, includeInactive = false): Promise<T[]> {
   const items: T[] = []

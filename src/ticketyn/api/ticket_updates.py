@@ -4,7 +4,11 @@ from fastapi import APIRouter, HTTPException, Path, Query
 
 from ticketyn.api.crud import DBSession
 from ticketyn.api.ticket_update_data import create_update, list_updates, page_updates
-from ticketyn.schemas.ticket_update import TicketUpdateCreate, TicketUpdateResponse, TicketUpdatePage
+from ticketyn.schemas.ticket_update import (
+    TicketUpdateCreate,
+    TicketUpdateResponse,
+    TicketUpdatePage,
+)
 
 router = APIRouter(prefix="/api/tickets", tags=["ticket-updates"])
 

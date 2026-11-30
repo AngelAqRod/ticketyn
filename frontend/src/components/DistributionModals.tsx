@@ -1,4 +1,10 @@
-import { DeviceTemplateChoice, manualTemplate, templatePayload, templateReady, type TemplateChoice } from './DeviceTemplateChoice'
+import {
+  DeviceTemplateChoice,
+  manualTemplate,
+  templatePayload,
+  templateReady,
+  type TemplateChoice,
+} from './DeviceTemplateChoice'
 import '../styles/distribution.css'
 import { useEffect, useId, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
@@ -262,7 +268,12 @@ export function PortFormModal({
   }, [isOpen, port])
 
   if (!isOpen) return null
-  if (!port) return <PortCreateDialog deviceId={device.id} deviceName={device.name} onCreated={rows => { if (rows[0]) onSaved(rows[0]); else onClose() }} onClose={onClose} />
+  if (!port) return <PortCreateDialog
+    deviceId={device.id}
+    deviceName={device.name}
+    onCreated={rows => { if (rows[0]) onSaved(rows[0]); else onClose() }}
+    onClose={onClose}
+  />
 
   async function submit(event: FormEvent) {
     event.preventDefault()

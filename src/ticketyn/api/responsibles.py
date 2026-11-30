@@ -3,9 +3,19 @@ from typing import Annotated
 from fastapi import APIRouter, Path, Query, HTTPException, Request
 from sqlalchemy import select
 
-from ticketyn.api.crud import DBSession, get_or_404, filtered_items, save_item, update_item
+from ticketyn.api.crud import (
+    DBSession,
+    get_or_404,
+    filtered_items,
+    save_item,
+    update_item,
+)
 from ticketyn.models import Responsible, Department, Position
-from ticketyn.schemas.responsible import ResponsibleCreate, ResponsibleResponse, ResponsibleUpdate
+from ticketyn.schemas.responsible import (
+    ResponsibleCreate,
+    ResponsibleResponse,
+    ResponsibleUpdate,
+)
 
 router = APIRouter(prefix="/api/responsibles", tags=["responsibles"])
 
@@ -60,6 +70,7 @@ def list_responsibles(
     search: str | None = None,
     include_inactive: bool = False,
     operational_only: bool = False,
+    department_id: Annotated[int | None, Query(gt=0)] = None,
     limit: Annotated[int, Query(ge=1, le=200)] = 50,
     offset: Annotated[int, Query(ge=0)] = 0,
 ):
@@ -69,6 +80,8 @@ def list_responsibles(
     )
     if operational_only:
         query = query.where(Responsible.operational_selectable.is_(True), Responsible.active.is_(True))
+    if department_id is not None:
+        query = query.where(Responsible.department_id == department_id)
     return [operational_view(session, item, request.state.principal)
             for item in session.scalars(query.limit(limit).offset(offset))]
 

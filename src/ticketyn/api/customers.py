@@ -2,7 +2,14 @@ from typing import Annotated
 
 from fastapi import Request, APIRouter, Path, Query, Response
 
-from ticketyn.api.crud import DBSession, delete_unreferenced, get_or_404, list_items, save_item, update_item
+from ticketyn.api.crud import (
+    DBSession,
+    delete_unreferenced,
+    get_or_404,
+    list_items,
+    save_item,
+    update_item,
+)
 from ticketyn.models import Circuit, Customer, Ticket
 from ticketyn.schemas.customer import CustomerCreate, CustomerResponse, CustomerUpdate
 

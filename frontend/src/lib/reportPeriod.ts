@@ -1,4 +1,8 @@
-import { ticketynDateTimeValue, ticketynDateTimeToIso, ticketynTimezone } from './datetime'
+import {
+  ticketynDateTimeValue,
+  ticketynDateTimeToIso,
+  ticketynTimezone,
+} from './datetime'
 function periodBoundary(value: string, nextDay = false) {
   const begin = ticketynDateTimeToIso(`${value}T00:00`)
   if (!nextDay) return begin

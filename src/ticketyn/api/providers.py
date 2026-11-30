@@ -4,7 +4,11 @@ from fastapi import APIRouter, Path, Query
 
 from ticketyn.api.crud import DBSession, get_or_404, list_items, save_item, update_item
 from ticketyn.models import Provider
-from ticketyn.schemas.internal_ticket import ProviderCreate, ProviderResponse, ProviderPatch
+from ticketyn.schemas.internal_ticket import (
+    ProviderCreate,
+    ProviderResponse,
+    ProviderPatch,
+)
 
 router = APIRouter(prefix="/api/providers", tags=["providers"])
 

@@ -2,9 +2,20 @@ from typing import Annotated
 from fastapi import APIRouter, Path, Query
 from sqlalchemy import select
 from ticketyn.api.crud import DBSession, get_or_404
-from ticketyn.api.escalation_data import create_escalation, finish_escalation, list_escalations, change_escalation
+from ticketyn.api.escalation_data import (
+    create_escalation,
+    finish_escalation,
+    list_escalations,
+    change_escalation,
+)
 from ticketyn.models import Ticket, TicketEscalation, EscalationAudit
-from ticketyn.schemas.escalation import EscalationCreate, EscalationResponse, EscalationEdit, EscalationFinish, EscalationAuditResponse
+from ticketyn.schemas.escalation import (
+    EscalationCreate,
+    EscalationResponse,
+    EscalationEdit,
+    EscalationFinish,
+    EscalationAuditResponse,
+)
 
 router = APIRouter(prefix='/api/tickets', tags=['escalations'])
 

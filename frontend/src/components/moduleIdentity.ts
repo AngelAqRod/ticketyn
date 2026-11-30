@@ -12,6 +12,7 @@ export const moduleIdentity: Omit<ModuleDefinition, 'number'>[] = [
   { path: '/', title: 'Dashboard', group: 'Operación', theme: 'cyan', badge: 'RESUMEN NOC' },
   { path: '/tickets', title: 'Tickets', group: 'Operación', theme: 'blue', badge: 'CLIENTES' },
   { path: '/internal-tickets', title: 'Tickets internos', group: 'Operación', theme: 'purple', badge: 'INFRAESTRUCTURA NOC' },
+  { path: '/technical-visits', title: 'Visitas técnicas', group: 'Operación', theme: 'blue', badge: 'ACTAS' },
   { path: '/changes', title: 'Control de cambios', group: 'Operación', theme: 'cyan', badge: 'MANTENIMIENTOS' },
   { path: '/customers', title: 'Clientes', group: 'Operación', theme: 'blue', badge: 'CATÁLOGO' },
   { path: '/circuits', title: 'Circuitos', group: 'Operación', theme: 'blue', badge: 'RED Y ENLACES' },

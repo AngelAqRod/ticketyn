@@ -5,16 +5,34 @@ from fastapi import Request, APIRouter, HTTPException, Path, Query, Response
 from sqlalchemy import select
 from sqlalchemy.exc import SQLAlchemyError
 
-from ticketyn.api.crud import DBSession, delete_unreferenced, get_or_404, list_items, update_item
+from ticketyn.api.crud import (
+    DBSession,
+    delete_unreferenced,
+    get_or_404,
+    list_items,
+    update_item,
+)
 from ticketyn.models import Circuit, Customer, Ticket, ServiceType, CpeModel
 from ticketyn.api.fms_data import validate_active, validate_initial_capacity
 from ticketyn.models.fms import Activation, CapacityChange, CircuitLifecycleOperation
-from ticketyn.schemas.circuit import gps_error, CircuitCreate, CircuitResponse, CircuitUpdate, CpeConfigurationInput, CpeConfigurationResponse
+from ticketyn.schemas.circuit import (
+    gps_error,
+    CircuitCreate,
+    CircuitResponse,
+    CircuitUpdate,
+    CpeConfigurationInput,
+    CpeConfigurationResponse,
+)
 
 from ticketyn.api.circuit_sector import locked_circuit, validate_sector, validate_node
 from ticketyn.api.circuit_ticket_nodes import synchronize_recent_ticket_nodes
 from ticketyn.api.circuit_ticket_sectors import synchronize_recent_ticket_sectors
-from ticketyn.api.distribution_data import distribution_write, record, snapshot, validate_circuit_distribution
+from ticketyn.api.distribution_data import (
+    distribution_write,
+    record,
+    snapshot,
+    validate_circuit_distribution,
+)
 
 router = APIRouter(prefix="/api/circuits", tags=["circuits"])
 

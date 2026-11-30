@@ -1,6 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { AlertTriangle, BellOff, CheckCircle2, ShieldAlert, X } from 'lucide-react'
-import { getTicketRecommendations, createTicketAck, revokeTicketAck } from '../api/recommendations'
+import {
+  getTicketRecommendations,
+  createTicketAck,
+  revokeTicketAck,
+} from '../api/recommendations'
 import type { TicketRecommendationsResponse } from '../types/recommendation'
 import { formatDate } from '../lib/format'
 import { ticketynTimezone } from '../lib/datetime'

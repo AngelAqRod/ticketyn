@@ -19,7 +19,7 @@ from ticketyn.api.documents import (
 )
 from ticketyn.api.fms_data import operation_query, distribution_labels
 from ticketyn.api.reports import read_snapshot
-from ticketyn.models import Circuit, Customer
+from ticketyn.models import Circuit, Customer, Sector
 from ticketyn.models.fms import Activation, CapacityChange, CircuitLifecycleOperation
 
 TITLES = {'activations': 'Activaciones', 'capacity-changes': 'Cambios de capacidad', 'circuit-lifecycle': 'Bajas y Reactivaciones'}
@@ -61,6 +61,10 @@ def friendly_filters(session, filters):
             item = session.get(model, id)
             value = ('No disponible' if item is None else f'{item.customer_code} — {item.name}' if model is Customer else item.circuit_code)
             labels.append(f'{title}: {value}')
+    sector_id = getattr(filters, 'sector_id', None)
+    if sector_id is not None:
+        sector = session.get(Sector, sector_id)
+        labels.append('Sector: ' + (sector.name if sector else 'No disponible'))
     operation_type = getattr(filters, 'operation_type', None)
     if operation_type:
         labels.append('Tipo: ' + LABELS[operation_type])

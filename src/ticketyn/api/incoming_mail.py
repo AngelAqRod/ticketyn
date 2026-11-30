@@ -7,12 +7,14 @@ from ticketyn.incoming.receiver import reception_filters
 from ticketyn.models.installation_orders import InstallationReceptionFilter
 from ticketyn.schemas.installation_orders import ReceptionFilterInput
 
-router=APIRouter(prefix='/api/incoming-mail',tags=['incoming-mail'])
+router=APIRouter(prefix='/api/incoming-mail', tags=['incoming-mail'])
+
 
 @router.get('/status')
 def status():
     settings=IncomingSettings.from_env()
-    return {'configured':bool(settings.host and settings.username and settings.password),'enabled':settings.enabled,'folder':settings.folder}
+    return {'configured':bool(settings.host and settings.username and settings.password), 'enabled':settings.enabled, 'folder':settings.folder}
+
 
 @router.post('/poll')
 def poll_mail(session:DBSession):
@@ -20,12 +22,13 @@ def poll_mail(session:DBSession):
     try: return poll(session)
     except Exception:
         session.rollback()
-        raise HTTPException(503,'No se pudo consultar el correo entrante. Revisa la configuración y los registros del receptor.') from None
+        raise HTTPException(503, 'No se pudo consultar el correo entrante. Revisa la configuración y los registros del receptor.') from None
 
 
 @router.get('/filters')
 def get_filters(session: DBSession):
     return reception_filters(session)
+
 
 @router.patch('/filters')
 def save_filters(payload: ReceptionFilterInput, session: DBSession, request: Request):

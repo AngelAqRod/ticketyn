@@ -3,11 +3,39 @@ from functools import partial
 
 from sqlalchemy import select, func
 from ticketyn.api.crud import get_or_404
-from ticketyn.api.documents import build_branded_pdf, fonts, modern_table, paragraph, section, MUTED, PURPLE, BLUE, EMERALD, AMBER, CYAN, MODULAR_WIDTH, ModularHeading, identification, metadata_modules, timeline_entry
-from ticketyn.api.ticket_reports import date_text, timing_rows, intervention_block, append_escalations
+from ticketyn.api.documents import (
+    build_branded_pdf,
+    fonts,
+    modern_table,
+    paragraph,
+    section,
+    MUTED,
+    PURPLE,
+    BLUE,
+    EMERALD,
+    AMBER,
+    CYAN,
+    MODULAR_WIDTH,
+    ModularHeading,
+    identification,
+    metadata_modules,
+    timeline_entry,
+)
+from ticketyn.api.ticket_reports import (
+    date_text,
+    timing_rows,
+    intervention_block,
+    append_escalations,
+)
 from ticketyn.api.ticket_update_data import list_updates
 from ticketyn.api.escalation_data import list_escalations
-from ticketyn.models import InternalTicket, InternalTicketUpdate, InternalEscalation, Ticket, Customer
+from ticketyn.models import (
+    InternalTicket,
+    InternalTicketUpdate,
+    InternalEscalation,
+    Ticket,
+    Customer,
+)
 
 
 def internal_ticket_pdf(session, ticket_id, output, zone, issued):

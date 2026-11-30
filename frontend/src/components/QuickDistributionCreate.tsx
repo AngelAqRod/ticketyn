@@ -1,4 +1,10 @@
-import { DeviceTemplateChoice, manualTemplate, templatePayload, templateReady, type TemplateChoice } from './DeviceTemplateChoice'
+import {
+  DeviceTemplateChoice,
+  manualTemplate,
+  templatePayload,
+  templateReady,
+  type TemplateChoice,
+} from './DeviceTemplateChoice'
 import { useEffect, useId, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { createPortal } from 'react-dom'
@@ -27,10 +33,14 @@ export function QuickDistributionCreate({ kind, parentId, parentName, onCreated,
   const access = usePermissions(), id = useId(), dialog = useRef<HTMLDialogElement>(null)
   const sending = useRef(false), request = useRef<AbortController | null>(null)
   const [template, setTemplate] = useState<TemplateChoice>(manualTemplate)
-  const [name, setName] = useState(''), [description, setDescription] = useState('')
-  const [rows, setRows] = useState<Resource[]>([]), [loading, setLoading] = useState(true)
-  const [loadError, setLoadError] = useState<string | null>(null), [retry, setRetry] = useState(0)
-  const [error, setError] = useState<string | null>(null), [fields, setFields] = useState<string[]>([])
+  const [name, setName] = useState(''),
+    [description, setDescription] = useState('')
+  const [rows, setRows] = useState<Resource[]>([]),
+    [loading, setLoading] = useState(true)
+  const [loadError, setLoadError] = useState<string | null>(null),
+    [retry, setRetry] = useState(0)
+  const [error, setError] = useState<string | null>(null),
+    [fields, setFields] = useState<string[]>([])
   const [saving, setSaving] = useState(false)
   const device = kind === 'device', noun = device ? 'equipo' : 'puerto'
   const module = device ? 'distribution_devices' : 'distribution_ports'
@@ -86,7 +96,14 @@ export function QuickDistributionCreate({ kind, parentId, parentName, onCreated,
     <h2 id={`${id}-title`} className="text-xl font-bold text-white">Nuevo {noun} de distribución</h2>
     <p id={`${id}-description`} className="mt-2 text-xs text-slate-300">Se creará un registro activo. El circuito se guarda por separado.</p>
     <p className="my-4 break-words text-sm text-slate-300">{device ? 'Nodo' : 'Equipo'}: <strong className="text-white">{parentName}</strong></p>
-    <RequestState compact loading={loading} loadingText={`Consultando ${device ? 'equipos del nodo' : 'puertos del equipo'}...`} error={loadError} errorTitle="" onRetry={() => setRetry(value => value + 1)} />
+    <RequestState
+      compact
+      loading={loading}
+      loadingText={`Consultando ${device ? 'equipos del nodo' : 'puertos del equipo'}...`}
+      error={loadError}
+      errorTitle=""
+      onRetry={() => setRetry(value => value + 1)}
+    />
     {!loading && !loadError && <div className="mb-4 text-xs text-slate-300">
       <p>{device ? 'Equipos' : 'Puertos'} ya registrados:</p>
       {rows.length ? <ul className="mt-1 max-h-28 overflow-y-auto space-y-1">{rows.map(item => <li key={item.id} className="break-words">{item.name}{!item.active && ' (Inactivo)'}</li>)}</ul> : <p>No hay {device ? 'equipos' : 'puertos'} registrados.</p>}
@@ -99,15 +116,30 @@ export function QuickDistributionCreate({ kind, parentId, parentName, onCreated,
           <input autoFocus id={`${id}-name`} required className="form-input" value={name} onChange={event => setName(event.target.value)} />
           <p className="mt-1 text-xs text-slate-300">Hasta 255 caracteres.</p>
         </FormField>
-        <FormField id={`${id}-description-input`} label="Descripción (opcional)" invalid={fields.includes('description')} describedBy={error ? `${id}-error` : undefined}>
-          <textarea id={`${id}-description-input`} rows={3} className="form-input" value={description} onChange={event => setDescription(event.target.value)} />
+        <FormField
+          id={`${id}-description-input`}
+          label="Descripción (opcional)"
+          invalid={fields.includes('description')}
+          describedBy={error ? `${id}-error` : undefined}
+        >
+          <textarea
+            id={`${id}-description-input`}
+            rows={3}
+            className="form-input"
+            value={description}
+            onChange={event => setDescription(event.target.value)}
+          />
           <p className="mt-1 text-xs text-slate-300">Hasta 10000 caracteres.</p>
         </FormField>
       </fieldset>
       {error && <FeedbackMessage id={`${id}-error`} variant="error" className="mt-3">{error}</FeedbackMessage>}
       <div className="mt-5 flex justify-end gap-3">
         <button type="button" className="button-secondary rounded-full" disabled={saving} onClick={onCancel}>Cancelar</button>
-        <button type="submit" className="button-primary button-primary--blue rounded-full" disabled={!templateReady(template) || saving || loading || Boolean(loadError) || !canCreate}>{saving ? 'Creando...' : 'Crear'}</button>
+        <button
+          type="submit"
+          className="button-primary button-primary--blue rounded-full"
+          disabled={!templateReady(template) || saving || loading || Boolean(loadError) || !canCreate}
+        >{saving ? 'Creando...' : 'Crear'}</button>
       </div>
     </form>
   </dialog>, document.body)

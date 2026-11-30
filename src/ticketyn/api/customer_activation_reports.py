@@ -6,7 +6,15 @@ from decimal import Decimal
 from fastapi import HTTPException
 from sqlalchemy import select
 
-from ticketyn.api.documents import EMERALD, ModularHeading, build_branded_pdf, fonts, identification, metadata_modules, paragraph
+from ticketyn.api.documents import (
+    EMERALD,
+    ModularHeading,
+    build_branded_pdf,
+    fonts,
+    identification,
+    metadata_modules,
+    paragraph,
+)
 from ticketyn.api.fms_exports import capacity_text
 from ticketyn.api.ticket_reports import date_text, intervention_block
 from ticketyn.models.fms import Activation

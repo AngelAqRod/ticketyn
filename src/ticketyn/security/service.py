@@ -5,8 +5,14 @@ from sqlalchemy.orm import lazyload
 from sqlalchemy.dialects.postgresql import insert
 from fastapi import HTTPException
 from ticketyn.models import Responsible
-from ticketyn.models.security import SecurityRole, SecurityConfig, SecurityAudit, DEFAULT_ROLES
+from ticketyn.models.security import (
+    SecurityRole,
+    SecurityConfig,
+    SecurityAudit,
+    DEFAULT_ROLES,
+)
 from ticketyn.security.passwords import hash_password, validate_password
+
 
 @dataclass(frozen=True)
 class Principal:

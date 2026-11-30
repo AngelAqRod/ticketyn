@@ -6,6 +6,7 @@ export function useUrlFilters(keys: readonly string[]) {
     setParams((current) => {
       const next = new URLSearchParams(current)
       for (const [key, value] of Object.entries(values)) value ? next.set(key, value) : next.delete(key)
+      // La página anterior puede no existir después de aplicar los filtros.
       if (resetPage) next.delete('offset')
       return next
     })

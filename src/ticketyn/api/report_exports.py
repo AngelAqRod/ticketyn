@@ -240,7 +240,7 @@ def export_pdf(session, filters, summary, output):
         number += 1
     if getattr(summary, 'report_kind', None) == 'internal':
         from ticketyn.api.internal_ticket_exports import export_rows
-        table = modern_table(['Correlativo', 'Incidencia', 'Estado', 'Sector', 'Nodo', 'Depto.', 'Responsable', 'Tipo interno', 'Proveedor', 'Inicio', 'Duración', 'Tickets de clientes'], export_rows(session, filters), [width * fraction for fraction in [.10,.13,.06,.07,.07,.07,.09,.09,.09,.085,.065,.08]], reference=True, light=True, accent=PURPLE)
+        table = modern_table(['Correlativo', 'Incidencia', 'Estado', 'Sector', 'Nodo', 'Depto.', 'Responsable', 'Tipo interno', 'Proveedor', 'Inicio', 'Duración', 'Tickets de clientes'], export_rows(session, filters), [width * fraction for fraction in [.10, .13, .06, .07, .07, .07, .09, .09, .09, .085, .065, .08]], reference=True, light=True, accent=PURPLE)
     else:
         table = ticket_pdf_table(report_tickets(session, filters), zone, width, light=True, accent=BLUE)
     story.extend([PageBreak(), ModularHeading('Detalle de tickets — todos los iniciados en el período', accent=accent, size=11, keep=False), table])

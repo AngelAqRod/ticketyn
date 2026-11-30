@@ -1,6 +1,19 @@
 """Infrastructure tickets: no customer/circuit or customer-facing content."""
 from datetime import datetime
-from sqlalchemy import CheckConstraint, DateTime, ForeignKey, ForeignKeyConstraint, Identity, Index, JSON, String, Text, UniqueConstraint, func, text
+from sqlalchemy import (
+    CheckConstraint,
+    DateTime,
+    ForeignKey,
+    ForeignKeyConstraint,
+    Identity,
+    Index,
+    JSON,
+    String,
+    Text,
+    UniqueConstraint,
+    func,
+    text,
+)
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from ticketyn.db.base import Base
 from ticketyn.models.common import CommonFields
@@ -8,17 +21,21 @@ from ticketyn.models.responsible import Responsible
 from ticketyn.models.position import Position
 from ticketyn.models.escalation import EscalationReason
 
+
 class InternalIncidentType(CommonFields, Base):
     __tablename__ = 'internal_incident_types'
     name: Mapped[str] = mapped_column(String, unique=True)
+
 
 class Provider(CommonFields, Base):
     __tablename__ = 'providers'
     name: Mapped[str] = mapped_column(String, unique=True)
     description: Mapped[str | None] = mapped_column(Text)
 
+
 for model in (InternalIncidentType, Provider):
     Index(f'uq_{model.__tablename__}_name_normalized', func.lower(func.btrim(model.name).collate('C.utf8')), unique=True)
+
 
 class InternalTicketNumberConfig(Base):
     __tablename__ = 'internal_ticket_number_config'
@@ -28,6 +45,7 @@ class InternalTicketNumberConfig(Base):
     separator: Mapped[str] = mapped_column(String, server_default=text("'-'"))
     next_number: Mapped[int] = mapped_column(server_default=text('1'))
     padding: Mapped[int] = mapped_column(server_default=text('7'))
+
 
 class InternalTicket(Base):
     __tablename__ = 'internal_tickets'
@@ -63,6 +81,7 @@ class InternalTicket(Base):
         return None if self.end_at is None else (self.end_at - self.start_at).total_seconds()
     acks: Mapped[list['InternalTicketEscalationAck']] = relationship(back_populates='ticket', lazy='raise', passive_deletes='all')
 
+
 class InternalEscalation(Base):
     __tablename__ = 'internal_escalations'
     __table_args__ = (UniqueConstraint('id', 'ticket_id', name='uq_internal_escalations_id_ticket_id'), CheckConstraint("status IN ('ACTIVE', 'FINISHED')", name='status_values'), CheckConstraint("(status = 'ACTIVE' AND finished_at IS NULL) OR (status = 'FINISHED' AND finished_at IS NOT NULL AND finished_at >= started_at)", name='finish_consistency'), CheckConstraint('department_id IS NOT NULL OR legacy_destination', name='destination_required'), CheckConstraint('length(btrim(description)) > 0 AND length(description) <= 10000', name='description_content'), Index('ix_internal_escalations_chronology', 'ticket_id', 'started_at', 'id'))
@@ -88,6 +107,7 @@ class InternalEscalation(Base):
     position: Mapped[Position | None] = relationship(foreign_keys=[position_id], lazy='joined')
     reason: Mapped[EscalationReason] = relationship(lazy='joined')
 
+
 class InternalEscalationAudit(Base):
     __tablename__ = 'internal_escalation_audit'
     id: Mapped[int] = mapped_column(Identity(), primary_key=True)
@@ -96,6 +116,7 @@ class InternalEscalationAudit(Base):
     actor: Mapped[str | None] = mapped_column(Text)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.clock_timestamp())
     changes: Mapped[dict] = mapped_column(JSON)
+
 
 class InternalTicketUpdate(Base):
     __tablename__ = 'internal_ticket_updates'

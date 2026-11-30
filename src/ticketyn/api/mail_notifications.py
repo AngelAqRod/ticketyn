@@ -16,9 +16,19 @@ from ticketyn.core.secret_store import SecretError, get_secret_cipher
 from ticketyn.models.mail_notifications import MailEventConfig, MailTransportConfig
 from ticketyn.notifications.coordination import ensure_idle
 from ticketyn.notifications.fields import EVENTS, FIELD_REGISTRY
-from ticketyn.schemas.mail_notifications import DynamicFieldResponse, EventResponse, EventUpdate, SmtpResponse, SmtpUpdate
+from ticketyn.schemas.mail_notifications import (
+    DynamicFieldResponse,
+    EventResponse,
+    EventUpdate,
+    SmtpResponse,
+    SmtpUpdate,
+)
 
-from ticketyn.schemas.mail_templates import MailTemplate, PreviewRequest, PreviewResponse
+from ticketyn.schemas.mail_templates import (
+    MailTemplate,
+    PreviewRequest,
+    PreviewResponse,
+)
 from ticketyn.notifications.templates import render_template, validate_template
 from ticketyn.api.fms_data import operation_query
 from ticketyn.api.reports import read_snapshot

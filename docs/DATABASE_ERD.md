@@ -619,6 +619,7 @@ erDiagram
         string reference UK
         int request_type_id FK
         int responsible_id FK
+        int executor_id FK
         int customer_id FK
         int circuit_id FK
         string requester_name

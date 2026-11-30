@@ -15,7 +15,10 @@ from ticketyn.notifications.fields import ACTIVATION_EVENT
 from ticketyn.notifications.requests import ACTIVE, control_row, request_notification
 from ticketyn.notifications.smtp import MailFailure, build_message
 from ticketyn.notifications.templates import render_template
-from ticketyn.schemas.activation_notifications import ActivationNotificationStatus, RequestActivationNotification
+from ticketyn.schemas.activation_notifications import (
+    ActivationNotificationStatus,
+    RequestActivationNotification,
+)
 from ticketyn.schemas.mail_templates import MailTemplate
 
 router = APIRouter(prefix='/api/activations', tags=['activation-notifications'], route_class=SafeMailRoute)

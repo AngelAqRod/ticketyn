@@ -1,6 +1,15 @@
 import { operationalChoice } from '../lib/responsibles'
 import { Can, usePermissions } from '../auth/permissions'
-import { Check, Clock, FileText, Link2, Pencil, Tag, Ticket as TicketIcon, Users } from 'lucide-react'
+import {
+  Check,
+  Clock,
+  FileText,
+  Link2,
+  Pencil,
+  Tag,
+  Ticket as TicketIcon,
+  Users,
+} from 'lucide-react'
 import { InternalTicketSelect } from './InternalTicketSelect'
 import { circuitLabel } from '../lib/circuitLabel'
 import { CircuitAssignmentField } from './CircuitAssignmentField'
@@ -11,8 +20,26 @@ import { ApiError } from '../api/client'
 import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router'
-import { createTicket, updateTicket, getTicketCatalogs, listCircuits, listCustomers, listDepartments, listIncidentTypes, listSectors, listResponsibles, listNodes } from '../api'
-import type { Circuit, Customer, Department, IncidentType, Sector, Responsible } from '../types/catalog'
+import {
+  createTicket,
+  updateTicket,
+  getTicketCatalogs,
+  listCircuits,
+  listCustomers,
+  listDepartments,
+  listIncidentTypes,
+  listSectors,
+  listResponsibles,
+  listNodes,
+} from '../api'
+import type {
+  Circuit,
+  Customer,
+  Department,
+  IncidentType,
+  Sector,
+  Responsible,
+} from '../types/catalog'
 import type { Ticket, TicketStatus } from '../types/ticket'
 import { localDateTimeToIso, localDateTimeValue } from '../lib/datetime'
 import { FormField } from '../components/FormField'
@@ -224,9 +251,23 @@ export function TicketForm({ ticket }: { ticket?: Ticket }) {
 
     {quickNotice && <FeedbackMessage variant="success" className="mb-4">{quickNotice}</FeedbackMessage>}
     {catalogLoading && <RequestState loading compact loadingText="Cargando catálogos..." className="mb-3" />}
-    {catalogError && <RequestState compact error={catalogError} errorTitle="Error al cargar catálogos" retryText="Reintentar catálogos" onRetry={() => setCatalogRetry(catalogRetry + 1)} className="mb-3" />}
+    {catalogError && <RequestState
+      compact
+      error={catalogError}
+      errorTitle="Error al cargar catálogos"
+      retryText="Reintentar catálogos"
+      onRetry={() => setCatalogRetry(catalogRetry + 1)}
+      className="mb-3"
+    />}
 
-    <form onSubmit={submit} noValidate className="ticket-noc-form" aria-label={ticket ? "Editar ticket" : "Crear ticket"} aria-busy={submitting} aria-describedby={submitError ? "ticket-submit-error" : undefined}>
+    <form
+      onSubmit={submit}
+      noValidate
+      className="ticket-noc-form"
+      aria-label={ticket ? "Editar ticket" : "Crear ticket"}
+      aria-busy={submitting}
+      aria-describedby={submitError ? "ticket-submit-error" : undefined}
+    >
       <fieldset disabled={submitting} className="min-w-0">
         <legend className="sr-only">Datos del ticket</legend>
 
@@ -242,11 +283,40 @@ export function TicketForm({ ticket }: { ticket?: Ticket }) {
                 </div>
                 <span className="text-[11px] font-mono text-slate-500">Datos primarios</span>
               </div>
-              <FormField describedBy={submitError ? "ticket-submit-error" : undefined} invalid={(submitError === "Completa los campos obligatorios antes de guardar." && !title.trim()) || apiInvalidFields.includes("title")} id="title" label="Título" required>
-                <input readOnly={!editable} id="title" className="form-input" required value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Ej. Corte de fibra en enlace troncal" />
+              <FormField
+                describedBy={submitError ? "ticket-submit-error" : undefined}
+                invalid={(submitError === "Completa los campos obligatorios antes de guardar." && !title.trim()) || apiInvalidFields.includes("title")}
+                id="title"
+                label="Título"
+                required
+              >
+                <input
+                  readOnly={!editable}
+                  id="title"
+                  className="form-input"
+                  required
+                  value={title}
+                  onChange={(e) => setTitle(e.target.value)}
+                  placeholder="Ej. Corte de fibra en enlace troncal"
+                />
               </FormField>
-              <FormField describedBy={submitError ? "ticket-submit-error" : undefined} invalid={(submitError === "Completa los campos obligatorios antes de guardar." && !description.trim()) || apiInvalidFields.includes("description")} id="description" label="Descripción" required>
-                <textarea readOnly={!editable} id="description" className="form-input resize-y" rows={4} required value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Detalle técnico de la falla o interrupción observada..." />
+              <FormField
+                describedBy={submitError ? "ticket-submit-error" : undefined}
+                invalid={(submitError === "Completa los campos obligatorios antes de guardar." && !description.trim()) || apiInvalidFields.includes("description")}
+                id="description"
+                label="Descripción"
+                required
+              >
+                <textarea
+                  readOnly={!editable}
+                  id="description"
+                  className="form-input resize-y"
+                  rows={4}
+                  required
+                  value={description}
+                  onChange={(e) => setDescription(e.target.value)}
+                  placeholder="Detalle técnico de la falla o interrupción observada..."
+                />
               </FormField>
             </section>
 
@@ -260,7 +330,13 @@ export function TicketForm({ ticket }: { ticket?: Ticket }) {
                 <span className="text-[11px] font-mono text-slate-500">Relación operativa</span>
               </div>
               <div className="grid gap-4 sm:grid-cols-2">
-                <FormField describedBy={submitError ? "ticket-submit-error" : undefined} invalid={(submitError === "Completa los campos obligatorios antes de guardar." && !customerId.trim()) || apiInvalidFields.includes("customer_id")} id="customer" label="Cliente" required>
+                <FormField
+                  describedBy={submitError ? "ticket-submit-error" : undefined}
+                  invalid={(submitError === "Completa los campos obligatorios antes de guardar." && !customerId.trim()) || apiInvalidFields.includes("customer_id")}
+                  id="customer"
+                  label="Cliente"
+                  required
+                >
                   <div className="flex items-start gap-2">
                     <div className="min-w-0 flex-1">
                       <SearchableSelect id="customer" label="Cliente" required disabled={!editable || submitting || catalogLoading || Boolean(catalogError)} value={customerId} onChange={changeCustomer}
@@ -268,11 +344,24 @@ export function TicketForm({ ticket }: { ticket?: Ticket }) {
                         placeholder="Selecciona un cliente" emptyMessage="No se encontraron clientes." noMatchMessage="No se encontraron clientes." />
                     </div>
                     <Can anyOf={["customers.create","context.customers.create"]}>
-                      <button type="button" className="button-secondary rounded-full shrink-0" aria-label="Nuevo cliente" title="Nuevo cliente" disabled={!editable || submitting || catalogLoading || Boolean(catalogError)} onClick={() => setQuickCreate('customer')}>+</button>
+                      <button
+                        type="button"
+                        className="button-secondary rounded-full shrink-0"
+                        aria-label="Nuevo cliente"
+                        title="Nuevo cliente"
+                        disabled={!editable || submitting || catalogLoading || Boolean(catalogError)}
+                        onClick={() => setQuickCreate('customer')}
+                      >+</button>
                     </Can>
                   </div>
                 </FormField>
-                <FormField describedBy={[submitError ? "ticket-submit-error" : "", circuitError ? "ticket-circuit-error" : ""].filter(Boolean).join(" ") || undefined} invalid={(submitError === "Completa los campos obligatorios antes de guardar." && !circuitId.trim()) || apiInvalidFields.includes("circuit_id")} id="circuit" label="Circuito" required>
+                <FormField
+                  describedBy={[submitError ? "ticket-submit-error" : "", circuitError ? "ticket-circuit-error" : ""].filter(Boolean).join(" ") || undefined}
+                  invalid={(submitError === "Completa los campos obligatorios antes de guardar." && !circuitId.trim()) || apiInvalidFields.includes("circuit_id")}
+                  id="circuit"
+                  label="Circuito"
+                  required
+                >
                   <div className="flex items-start gap-2">
                     <div className="min-w-0 flex-1">
                       <SearchableSelect id="circuit" label="Circuito" required disabled={!editable || submitting || !customerId || circuitLoading || Boolean(circuitError)} value={circuitId} onChange={chooseCircuit}
@@ -280,11 +369,26 @@ export function TicketForm({ ticket }: { ticket?: Ticket }) {
                         placeholder={!customerId ? 'Selecciona primero un cliente.' : circuitLoading ? 'Cargando circuitos...' : 'Selecciona un circuito'} emptyMessage="Este cliente no tiene circuitos activos." noMatchMessage="No se encontraron circuitos." />
                     </div>
                     <Can anyOf={["circuits.create","context.circuits.create"]}>
-                      <button type="button" className="button-secondary rounded-full shrink-0" aria-label="Nuevo circuito" title="Nuevo circuito" disabled={!editable || submitting || !selectedCustomer || catalogLoading || Boolean(catalogError) || circuitLoading || Boolean(circuitError)} onClick={() => setQuickCreate('circuit')}>+</button>
+                      <button
+                        type="button"
+                        className="button-secondary rounded-full shrink-0"
+                        aria-label="Nuevo circuito"
+                        title="Nuevo circuito"
+                        disabled={!editable || submitting || !selectedCustomer || catalogLoading || Boolean(catalogError) || circuitLoading || Boolean(circuitError)}
+                        onClick={() => setQuickCreate('circuit')}
+                      >+</button>
                     </Can>
                   </div>
                   {customerId && !circuitLoading && !circuitError && !circuits.some((item) => item.active) && !circuitId && <p className="mt-2 text-xs text-amber-400">Este cliente no tiene circuitos activos.</p>}
-                  {circuitError && <RequestState id="ticket-circuit-error" compact error={`Error al cargar circuitos: ${circuitError}`} errorTitle="" retryText="Reintentar circuitos" onRetry={() => setCircuitRetry(circuitRetry + 1)} className="mt-2" />}
+                  {circuitError && <RequestState
+                    id="ticket-circuit-error"
+                    compact
+                    error={`Error al cargar circuitos: ${circuitError}`}
+                    errorTitle=""
+                    retryText="Reintentar circuitos"
+                    onRetry={() => setCircuitRetry(circuitRetry + 1)}
+                    className="mt-2"
+                  />}
                 </FormField>
                 <CircuitAssignmentField
                   field="node"
@@ -298,8 +402,23 @@ export function TicketForm({ ticket }: { ticket?: Ticket }) {
                   describedBy={submitError ? "ticket-submit-error" : undefined}
                   invalid={Boolean(submitError && !effectiveNodeId) || apiInvalidFields.includes("node_id")}
                 />
-                <FormField describedBy={submitError ? "ticket-submit-error" : undefined} invalid={apiInvalidFields.includes("responsible_id")} id="responsible" label="Responsable">
-                  <SearchableSelect id="responsible" label="Responsable" value={responsibleId} onChange={setResponsibleId} disabled={!editable || catalogLoading || Boolean(catalogError)} options={(catalogs?.responsibles ?? []).filter(p => operationalChoice(p, ticket?.responsible_id ? [ticket.responsible_id] : [])).map((item) => ({ value: String(item.id), label: item.name, disabled: !item.active }))} placeholder="Sin asignar" emptyMessage="No hay responsables activos." noMatchMessage="No se encontraron responsables." />
+                <FormField
+                  describedBy={submitError ? "ticket-submit-error" : undefined}
+                  invalid={apiInvalidFields.includes("responsible_id")}
+                  id="responsible"
+                  label="Responsable"
+                >
+                  <SearchableSelect
+                    id="responsible"
+                    label="Responsable"
+                    value={responsibleId}
+                    onChange={setResponsibleId}
+                    disabled={!editable || catalogLoading || Boolean(catalogError)}
+                    options={(catalogs?.responsibles ?? []).filter(p => operationalChoice(p, ticket?.responsible_id ? [ticket.responsible_id] : [])).map((item) => ({ value: String(item.id), label: item.name, disabled: !item.active }))}
+                    placeholder="Sin asignar"
+                    emptyMessage="No hay responsables activos."
+                    noMatchMessage="No se encontraron responsables."
+                  />
                 </FormField>
                 <CircuitSectorField
                   describedBy={submitError ? "ticket-submit-error" : undefined}
@@ -312,20 +431,58 @@ export function TicketForm({ ticket }: { ticket?: Ticket }) {
                   persistedName={ticket && String(ticket.circuit_id) === circuitId ? (historical?.sector?.name ?? catalogs?.sectors.find(item => item.id === ticket.sector_id)?.name) : undefined}
                   disabled={!editable || catalogLoading || Boolean(catalogError) || submitting}
                 />
-                <FormField describedBy={submitError ? "ticket-submit-error" : undefined} invalid={(submitError === "Completa los campos obligatorios antes de guardar." && !departmentId.trim()) || apiInvalidFields.includes("department_id")} id="department" label="Departamento" required>
-                  <select id="department" className="form-input" required disabled={!editable || catalogLoading || Boolean(catalogError)} value={departmentId} onChange={(e) => setDepartmentId(e.target.value)}>
+                <FormField
+                  describedBy={submitError ? "ticket-submit-error" : undefined}
+                  invalid={(submitError === "Completa los campos obligatorios antes de guardar." && !departmentId.trim()) || apiInvalidFields.includes("department_id")}
+                  id="department"
+                  label="Departamento"
+                  required
+                >
+                  <select
+                    id="department"
+                    className="form-input"
+                    required
+                    disabled={!editable || catalogLoading || Boolean(catalogError)}
+                    value={departmentId}
+                    onChange={(e) => setDepartmentId(e.target.value)}
+                  >
                     <option value="">Selecciona un departamento</option>
                     {catalogs?.departments.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
                   </select>
                 </FormField>
-                <FormField describedBy={submitError ? "ticket-submit-error" : undefined} invalid={(submitError === "Completa los campos obligatorios antes de guardar." && !incidentTypeId.trim()) || apiInvalidFields.includes("incident_type_id")} id="incident-type" label="Tipo de incidencia" required>
-                  <select id="incident-type" className="form-input" required disabled={!editable || catalogLoading || Boolean(catalogError)} value={incidentTypeId} onChange={(e) => setIncidentTypeId(e.target.value)}>
+                <FormField
+                  describedBy={submitError ? "ticket-submit-error" : undefined}
+                  invalid={(submitError === "Completa los campos obligatorios antes de guardar." && !incidentTypeId.trim()) || apiInvalidFields.includes("incident_type_id")}
+                  id="incident-type"
+                  label="Tipo de incidencia"
+                  required
+                >
+                  <select
+                    id="incident-type"
+                    className="form-input"
+                    required
+                    disabled={!editable || catalogLoading || Boolean(catalogError)}
+                    value={incidentTypeId}
+                    onChange={(e) => setIncidentTypeId(e.target.value)}
+                  >
                     <option value="">Selecciona un tipo de incidencia</option>
                     {catalogs?.incidentTypes.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
                   </select>
                 </FormField>
-                <FormField describedBy={submitError ? "ticket-submit-error" : undefined} invalid={apiInvalidFields.includes("status")} id="status" label="Estado" required>
-                  <select id="status" disabled={!access.can("tickets.close")} className="form-input" value={status} onChange={(e) => setStatus(e.target.value === 'CLOSED' ? 'CLOSED' : 'OPEN')}>
+                <FormField
+                  describedBy={submitError ? "ticket-submit-error" : undefined}
+                  invalid={apiInvalidFields.includes("status")}
+                  id="status"
+                  label="Estado"
+                  required
+                >
+                  <select
+                    id="status"
+                    disabled={!access.can("tickets.close")}
+                    className="form-input"
+                    value={status}
+                    onChange={(e) => setStatus(e.target.value === 'CLOSED' ? 'CLOSED' : 'OPEN')}
+                  >
                     <option value="OPEN">Abierto</option>
                     <option value="CLOSED">Cerrado</option>
                   </select>
@@ -343,8 +500,22 @@ export function TicketForm({ ticket }: { ticket?: Ticket }) {
                 <span className="text-[11px] font-mono text-emerald-400/80">Cierre operativo</span>
               </div>
               <p className="text-xs text-slate-400 leading-relaxed m-0">Opcional. Explica cómo se resolvió el incidente; puedes completarla o corregirla después del cierre. Los cambios quedan registrados como seguimiento interno, sin identificar al editor.</p>
-              <FormField id="resolution" label="Resolución interna" describedBy={submitError ? 'ticket-submit-error' : undefined} invalid={apiInvalidFields.includes('resolution')}>
-                <textarea readOnly={!mayResolve} id="resolution" className="form-input resize-y" rows={3} maxLength={10000} value={resolution} onChange={(event) => setResolution(event.target.value)} placeholder="Descripción técnica de la solución aplicada..." />
+              <FormField
+                id="resolution"
+                label="Resolución interna"
+                describedBy={submitError ? 'ticket-submit-error' : undefined}
+                invalid={apiInvalidFields.includes('resolution')}
+              >
+                <textarea
+                  readOnly={!mayResolve}
+                  id="resolution"
+                  className="form-input resize-y"
+                  rows={3}
+                  maxLength={10000}
+                  value={resolution}
+                  onChange={(event) => setResolution(event.target.value)}
+                  placeholder="Descripción técnica de la solución aplicada..."
+                />
               </FormField>
             </section>
 
@@ -363,11 +534,39 @@ export function TicketForm({ ticket }: { ticket?: Ticket }) {
                   Al guardar estos textos autorizas su inclusión en el PDF para cliente. Revisa que no contengan IP internas, comentarios privados ni información sensible. Nunca se copia automáticamente la descripción ni la resolución interna. Vaciar un campo retira ese texto del reporte.
                 </p>
               </div>
-              <FormField id="customer-description" label="Descripción del incidente" describedBy={['customer-report-help', submitError ? 'ticket-submit-error' : ''].filter(Boolean).join(' ')} invalid={apiInvalidFields.includes('customer_description')}>
-                <textarea readOnly={!editable} id="customer-description" className="form-input resize-y" rows={3} maxLength={10000} value={customerDescription} onChange={(event) => setCustomerDescription(event.target.value)} placeholder="Descripción autorizada para el reporte formal al cliente..." />
+              <FormField
+                id="customer-description"
+                label="Descripción del incidente"
+                describedBy={['customer-report-help', submitError ? 'ticket-submit-error' : ''].filter(Boolean).join(' ')}
+                invalid={apiInvalidFields.includes('customer_description')}
+              >
+                <textarea
+                  readOnly={!editable}
+                  id="customer-description"
+                  className="form-input resize-y"
+                  rows={3}
+                  maxLength={10000}
+                  value={customerDescription}
+                  onChange={(event) => setCustomerDescription(event.target.value)}
+                  placeholder="Descripción autorizada para el reporte formal al cliente..."
+                />
               </FormField>
-              <FormField id="customer-resolution" label="Resolución del incidente" describedBy={['customer-report-help', submitError ? 'ticket-submit-error' : ''].filter(Boolean).join(' ')} invalid={apiInvalidFields.includes('customer_resolution')}>
-                <textarea readOnly={!editable} id="customer-resolution" className="form-input resize-y" rows={3} maxLength={10000} value={customerResolution} onChange={(event) => setCustomerResolution(event.target.value)} placeholder="Resolución autorizada para el reporte formal al cliente..." />
+              <FormField
+                id="customer-resolution"
+                label="Resolución del incidente"
+                describedBy={['customer-report-help', submitError ? 'ticket-submit-error' : ''].filter(Boolean).join(' ')}
+                invalid={apiInvalidFields.includes('customer_resolution')}
+              >
+                <textarea
+                  readOnly={!editable}
+                  id="customer-resolution"
+                  className="form-input resize-y"
+                  rows={3}
+                  maxLength={10000}
+                  value={customerResolution}
+                  onChange={(event) => setCustomerResolution(event.target.value)}
+                  placeholder="Resolución autorizada para el reporte formal al cliente..."
+                />
               </FormField>
             </section>
           </div>
@@ -395,16 +594,56 @@ export function TicketForm({ ticket }: { ticket?: Ticket }) {
               )}
               <p className="text-[11px] text-slate-400 leading-normal m-0">Fechas y horas de tu navegador. Puedes registrar una incidencia anterior; “Ahora” es solo un atajo.</p>
               <div className="space-y-3">
-                <FormField describedBy={submitError ? "ticket-submit-error" : undefined} invalid={(submitError === "Completa los campos obligatorios antes de guardar." && !startAt.trim()) || apiInvalidFields.includes("start_at")} id="start-at" label="Inicio" required>
+                <FormField
+                  describedBy={submitError ? "ticket-submit-error" : undefined}
+                  invalid={(submitError === "Completa los campos obligatorios antes de guardar." && !startAt.trim()) || apiInvalidFields.includes("start_at")}
+                  id="start-at"
+                  label="Inicio"
+                  required
+                >
                   <div className="flex items-center gap-2">
-                    <input disabled={!editable} id="start-at" type="datetime-local" step="60" className="form-input min-w-0" required value={startAt} onChange={(e) => setStartAt(e.target.value)} />
-                    <button type="button" className="button-secondary rounded-full shrink-0" disabled={!editable} aria-label="Ahora de Inicio" onClick={() => setStartAt(localDateTimeValue())}>Ahora</button>
+                    <input
+                      disabled={!editable}
+                      id="start-at"
+                      type="datetime-local"
+                      step="60"
+                      className="form-input min-w-0"
+                      required
+                      value={startAt}
+                      onChange={(e) => setStartAt(e.target.value)}
+                    />
+                    <button
+                      type="button"
+                      className="button-secondary rounded-full shrink-0"
+                      disabled={!editable}
+                      aria-label="Ahora de Inicio"
+                      onClick={() => setStartAt(localDateTimeValue())}
+                    >Ahora</button>
                   </div>
                 </FormField>
-                <FormField describedBy={submitError ? "ticket-submit-error" : undefined} invalid={submitError === "Fin debe ser igual o posterior a Inicio." || apiInvalidFields.includes("end_at")} id="end-at" label="Fin">
+                <FormField
+                  describedBy={submitError ? "ticket-submit-error" : undefined}
+                  invalid={submitError === "Fin debe ser igual o posterior a Inicio." || apiInvalidFields.includes("end_at")}
+                  id="end-at"
+                  label="Fin"
+                >
                   <div className="flex items-center gap-2">
-                    <input disabled={!mayResolve} id="end-at" type="datetime-local" step="60" className="form-input min-w-0" value={endAt} onChange={(e) => setEndAt(e.target.value)} />
-                    <button type="button" className="button-secondary rounded-full shrink-0" disabled={!mayResolve} aria-label="Ahora de Fin" onClick={() => setEndAt(localDateTimeValue())}>Ahora</button>
+                    <input
+                      disabled={!mayResolve}
+                      id="end-at"
+                      type="datetime-local"
+                      step="60"
+                      className="form-input min-w-0"
+                      value={endAt}
+                      onChange={(e) => setEndAt(e.target.value)}
+                    />
+                    <button
+                      type="button"
+                      className="button-secondary rounded-full shrink-0"
+                      disabled={!mayResolve}
+                      aria-label="Ahora de Fin"
+                      onClick={() => setEndAt(localDateTimeValue())}
+                    >Ahora</button>
                   </div>
                 </FormField>
               </div>

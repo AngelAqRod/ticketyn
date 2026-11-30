@@ -205,6 +205,25 @@ it('integra Configuración CPE como tercera pestaña sin cargar operaciones ni p
   expect(screen.getByRole('button',{name:'Siguiente'})).toBeInTheDocument()
 })
 
+it('integra Visitas técnicas como cuarta pestaña con el historial del circuito y sin cargar operaciones', async () => {
+  const visit = { id: 5, reference: 'VT-2026-001', ticket_id: 1, ticket_reference: 'TCK-1', circuit_id: 1, circuit_code: 'C-1.01', customer_name: 'Cliente', branch: 'Sucursal', address: null, equipment: null, visit_date: '2026-11-10', responsible: { id: 11, name: 'Técnico Uno' }, client_representative: null, description: 'Cambio de CPE', revision: 0, created_at: '2026-11-10T10:00:00Z', created_by: { id: 1, name: 'Admin' }, updated_at: null, updated_by: null }
+  const mock = mockApi(); const base = mock.getMockImplementation()!
+  mock.mockImplementation((path: string, init?: RequestInit) => path === '/api/circuits/1/technical-visits?limit=200' ? Promise.resolve(jsonResponse([visit, { ...visit, id: 6, reference: 'VT-2026-002', ticket_id: 2, ticket_reference: 'TCK-2' }])) : base(path, init))
+  render(<MemoryRouter initialEntries={['/circuits/1']}><App /></MemoryRouter>)
+  await screen.findByRole('heading', { name: 'FMS-1' })
+  const operations = () => mock.mock.calls.filter(([path]) => String(path).startsWith('/api/capacity-changes')).length
+  const before = operations()
+  fireEvent.click(screen.getByRole('button', { name: 'Visitas técnicas' }))
+  expect(await screen.findByText('VT-2026-001')).toBeInTheDocument()
+  expect(screen.getByRole('link', { name: 'Ticket TCK-1' })).toHaveAttribute('href', '/tickets/1')
+  expect(screen.getByRole('link', { name: 'Ticket TCK-2' })).toHaveAttribute('href', '/tickets/2')
+  expect(screen.queryByRole('button', { name: 'Nueva operación' })).not.toBeInTheDocument()
+  expect(screen.queryByRole('button', { name: /Nueva visita/ })).not.toBeInTheDocument()  // visits are registered from the ticket
+  expect(operations()).toBe(before)
+  fireEvent.click(screen.getByRole('button', { name: 'Capacidad' }))
+  expect(await screen.findByRole('button', { name: 'Nueva operación' })).toBeInTheDocument()
+})
+
 describe('barra de filtros de Operaciones', () => {
   const lists = (mock: ReturnType<typeof mockApi>) => mock.mock.calls.map(([path]) => String(path)).filter((path) => path.startsWith('/api/capacity-changes?'))
   it('usa el tema esmeralda, muestra chips de la URL y los quita uno a uno', async () => {

@@ -33,6 +33,7 @@
 - **Referencias:** Consultar `docs/SYSTEM_MAP.md` para la lista completa de archivos.
 
 ## Contratos y seguridad
+- **Filtro Sector en Activaciones:** `GET /api/activations` y `GET /api/activations/export/{format}` (`pdf`/`xlsx`) aceptan `sector_id` opcional, entero positivo. La consulta utiliza `activations.circuit_id → circuits.id → circuits.sector_id`; el sector histórico de la activación no se modifica ni se sustituye en las columnas exportadas. Se combina con cliente, circuito y fechas efectivas; mantiene orden y paginación del listado. Sin filtro se incluyen circuitos sin sector. Un identificador inválido devuelve 422; uno positivo inexistente devuelve resultados vacíos, como los filtros existentes. PDF/Excel exportan todos los resultados y el resumen identifica el sector aplicado. No cambia los permisos, los reportes individuales/estadísticos ni los filtros de Cambios de capacidad o Bajas y Reactivaciones.
 - **Endpoints clave:** `GET/POST /api/fms/activations`, `GET /api/fms/activations/{id}`, `POST /api/fms/activations/{id}/updates`, `POST /api/fms/capacity-changes`, `POST /api/fms/circuit-lifecycle`, `GET /api/fms/reports`, `POST /api/fms/activations/{id}/notify`.
 - **Permisos requeridos:** `activations.view`, `activations.create`, `activations.followup`, `activations.notify`, `activations.export`, `capacity_changes.view`, `capacity_changes.execute`, `capacity_changes.export`, `lifecycle.view`, `lifecycle.deactivate`, `lifecycle.reactivate`, `lifecycle.export`.
 - **Separación de roles:** El rol Operador tiene facultades completas de ejecución en FMS, mientras que el rol Auditor únicamente puede consultar y exportar.
@@ -40,7 +41,7 @@
 ## Validaciones
 - **Pruebas backend:**
   ```bash
-  .venv/bin/pytest tests/test_fms.py tests/test_fms_exports.py tests/test_activation_reports.py tests/test_activation_distribution.py tests/test_activation_notifications.py -q
+  .venv/bin/pytest tests/test_activation_sector_filter.py tests/test_fms.py tests/test_fms_exports.py tests/test_activation_reports.py tests/test_activation_distribution.py tests/test_activation_notifications.py -q
   ```
 - **Pruebas frontend:**
   ```bash

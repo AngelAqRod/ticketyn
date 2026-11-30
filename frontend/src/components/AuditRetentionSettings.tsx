@@ -7,10 +7,14 @@ import { Clock, RotateCw } from 'lucide-react'
 export function AuditRetentionSettings({ onSaved }: { onSaved: () => void }) {
   const access = usePermissions(), allowed = access.can('security.configure')
   const permissionKey = access.permissions.join('\0')
-  const [current, setCurrent] = useState<number | null>(null), [days, setDays] = useState('')
-  const [confirmed, setConfirmed] = useState(false), [loading, setLoading] = useState(false)
-  const [saving, setSaving] = useState(false), [retry, setRetry] = useState(0)
-  const [error, setError] = useState<string | null>(null), [success, setSuccess] = useState<string | null>(null)
+  const [current, setCurrent] = useState<number | null>(null),
+    [days, setDays] = useState('')
+  const [confirmed, setConfirmed] = useState(false),
+    [loading, setLoading] = useState(false)
+  const [saving, setSaving] = useState(false),
+    [retry, setRetry] = useState(0)
+  const [error, setError] = useState<string | null>(null),
+    [success, setSuccess] = useState<string | null>(null)
   const busy = useRef(false), pending = useRef<AbortController | null>(null)
   useEffect(() => {
     const controller = new AbortController()
@@ -68,14 +72,24 @@ export function AuditRetentionSettings({ onSaved }: { onSaved: () => void }) {
       {current !== null && <p className="mt-2 text-xs font-mono text-slate-400">Valor actual: <span className="text-slate-200 font-semibold">{current} días</span>.</p>}
       <p className="mt-1 text-xs font-mono text-slate-500">Entre 1 y 3650 días. Guardar no elimina registros en este momento.</p>
       {current !== null && Number(days) < current && <label className="mt-3 flex items-start gap-2.5 p-3 rounded-xl bg-amber-950/30 border border-amber-800/60 text-xs font-mono text-amber-200">
-        <input type="checkbox" className="mt-0.5 rounded border-amber-700 bg-[#070d1a] text-amber-500 focus:ring-0" checked={confirmed} disabled={saving} onChange={e => setConfirmed(e.target.checked)} />
+        <input
+          type="checkbox"
+          className="mt-0.5 rounded border-amber-700 bg-[#070d1a] text-amber-500 focus:ring-0"
+          checked={confirmed}
+          disabled={saving}
+          onChange={e => setConfirmed(e.target.checked)}
+        />
         <span>Confirmo reducir la conservación de {current} a {days} días. La próxima limpieza automática podrá eliminar registros adicionales.</span>
       </label>}
       <div className="mt-4 flex flex-wrap gap-2">
         <button className="button-primary button-primary--slate rounded-full shadow-sm font-mono text-xs px-5 py-2 inline-flex items-center gap-1.5" disabled={saving || current === null}>
           {saving ? 'Guardando…' : 'Guardar'}
         </button>
-        {current === null && <button type="button" className="button-secondary rounded-full shadow-xs font-mono text-xs px-4 py-2 inline-flex items-center gap-1.5" onClick={() => setRetry(value => value + 1)}>
+        {current === null && <button
+          type="button"
+          className="button-secondary rounded-full shadow-xs font-mono text-xs px-4 py-2 inline-flex items-center gap-1.5"
+          onClick={() => setRetry(value => value + 1)}
+        >
           <RotateCw size={13} />Actualizar conservación
         </button>}
       </div>

@@ -4,14 +4,21 @@ Bitácora operativa de requerimientos recibidos. No es un CRM, no tiene aprobaci
 
 ## Invariantes
 
-- **Estado** (`status`, manual, inicial `REGISTERED`; las filas existentes migran a `REGISTERED`):
-  `REGISTERED` Registrada (recibida y documentada, sin ejecución), `IN_PROGRESS` En ejecución
-  (atendida por el NOC), `COMPLETED` Completada, `CANCELLED` Cancelada. Transiciones permitidas
-  (`TRANSITIONS` en `api/admin_requests.py`): `REGISTERED`→`IN_PROGRESS`|`CANCELLED`;
-  `IN_PROGRESS`→`REGISTERED`|`COMPLETED`|`CANCELLED`; `COMPLETED`|`CANCELLED`→`REGISTERED`|`IN_PROGRESS`
-  (reapertura). Otra transición o el mismo estado responde 422. Solo cambia con
-  `POST /api/admin-requests/{id}/status` (`PATCH` lo rechaza) y cada cambio crea un evento `STATUS` con
-  `detail {from, to}`, el actor y la fecha. Ninguna fecha cambia el estado automáticamente.
+- **Estado** (`status`, inicial `REGISTERED`): nunca se elige de un selector, es consecuencia de una acción.
+  `REGISTERED` Registrada (sin responsable), `ASSIGNED` Asignada (con responsable, puede esperar en cola),
+  `IN_PROGRESS` En ejecución, `COMPLETED` Completada, `CANCELLED` Cancelada.
+- **Responsable de ejecución** (`executor_id`, opcional, un `responsibles` activo y seleccionable): se envía
+  en `POST`/`PATCH`. Asignarlo pasa `REGISTERED`→`ASSIGNED`; quitarlo pasa `ASSIGNED`→`REGISTERED`;
+  cambiarlo no mueve el estado. No se cambia en completadas o canceladas, ni se quita en ejecución (422).
+- **Acciones** (`POST /api/admin-requests/{id}/status`; la respuesta lista las permitidas en
+  `allowed_statuses`): Iniciar (`ASSIGNED`→`IN_PROGRESS`); Completar desde `ASSIGNED` o `IN_PROGRESS`, exige
+  responsable y `note` (solo admitida ahí); Cancelar desde cualquier estado abierto; regresar
+  `IN_PROGRESS`→`ASSIGNED`; reabrir `COMPLETED`→el estado desde el que se completó, y `CANCELLED`→`ASSIGNED`
+  o `REGISTERED` según haya responsable. `PATCH` rechaza `status`. Ninguna fecha cambia el estado.
+- **Historial:** `STATUS` con `detail {from, to, note?}` y `ASSIGN` con `detail {executor}` (nombre o `null`),
+  con actor y fecha. La nota de completado vive solo en el historial y se conserva al reabrir.
+- **Solicitudes anteriores a `0050`:** conservan su estado y quedan sin responsable; una en ejecución sin
+  responsable puede regresar a Registrada o cancelarse, y necesita responsable para completarse.
 - **Período de aplicación** (`application_start`, `application_end`, `DATE` opcionales e informativos):
   pueden faltar uno o ambos; si están los dos, fin ≥ inicio (422 en API, CHECK `period_valid` y
   validación en el formulario). Es independiente del estado: una solicitud puede completarse antes de
@@ -40,10 +47,10 @@ Bitácora operativa de requerimientos recibidos. No es un CRM, no tiene aprobaci
 
 | Área | Archivos |
 |---|---|
-| Persistencia | `src/ticketyn/models/admin_request.py`, `alembic/versions/0044_admin_requests.py`, `0047_admin_request_status.py` |
+| Persistencia | `src/ticketyn/models/admin_request.py`, `alembic/versions/0044_admin_requests.py`, `0047_admin_request_status.py`, `0050_admin_request_executor.py` |
 | API | `src/ticketyn/api/admin_requests.py`, `src/ticketyn/schemas/admin_request.py` |
 | Permisos | `src/ticketyn/security/permissions.py`, `src/ticketyn/security/routes.py` |
-| Interfaz | `frontend/src/pages/AdminRequests.tsx`, `frontend/src/pages/AdminRequestForm.tsx`, `frontend/src/pages/AdminRequestDetail.tsx`, `frontend/src/components/AdminRequestLinks.tsx` |
+| Interfaz | `frontend/src/pages/AdminRequests.tsx`, `frontend/src/pages/AdminRequestForm.tsx`, `frontend/src/pages/AdminRequestDetail.tsx`, `frontend/src/components/AdminRequestExecution.tsx`, `AdminRequestLinks.tsx` |
 
 ## Autorización
 
@@ -56,4 +63,4 @@ contexto desde `admin_requests`.
 
 ## Pruebas
 
-`tests/test_admin_requests.py` y `frontend/src/pages/AdminRequests.test.tsx`.
+`tests/test_admin_requests.py`, `tests/test_admin_request_executor_migration.py` y `frontend/src/pages/AdminRequests.test.tsx`.

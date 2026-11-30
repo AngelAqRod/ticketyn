@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor, within } from '../test/render'
+import { act, fireEvent, render, screen, waitFor, within } from '../test/render'
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import { TicketEscalations } from './TicketEscalations'
 import { TicketFollowUp } from './TicketFollowUp'
@@ -33,7 +33,12 @@ function mockApi(rows: Escalation[] = [], options: { failSave?: boolean; failFin
       if (url.includes('escalation_id')) return Promise.resolve(jsonResponse([{ id: 1, content: 'Intervención relacionada', occurred_at: person.created_at, responsible: recipient, visibility: 'INTERNAL' }]))
       return Promise.resolve(jsonResponse({ items: [], next_cursor: null }))
     }
-    if (url.endsWith('/finish')) return Promise.resolve(jsonResponse(options.failFinish ? { detail: 'No se pudo finalizar.' } : { ...escalation, status: 'FINISHED', finished_at: '2026-10-09T13:00:00Z' }, options.failFinish ? 409 : 200))
+    if (url.endsWith('/finish')) {
+      if (options.failFinish) return Promise.resolve(jsonResponse({ detail: 'No se pudo finalizar.' }, 409))
+      const finished: Escalation = { ...escalation, status: 'FINISHED', finished_at: '2026-10-09T13:00:00Z' }
+      rows = rows.map(row => row.id === finished.id ? finished : row)
+      return Promise.resolve(jsonResponse(finished))
+    }
     if (init?.method === 'PATCH') {
       rows = [{ ...rows[0], ...JSON.parse(String(init.body)), updated_at: '2026-10-12T18:00:00Z' }]
       return Promise.resolve(jsonResponse(rows[0]))
@@ -101,9 +106,13 @@ describe('Escalamientos', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Ver intervenciones' }))
     expect(await screen.findByText('Intervención relacionada')).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Finalizar escalamiento' }))
-    fireEvent.click(screen.getByRole('button', { name: 'Confirmar finalización' }))
-    expect(await screen.findByText('Finalizado')).toBeInTheDocument()
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Confirmar finalización' }))
+    })
+    expect(mock.mock.calls.filter(([url]) => url.startsWith('/api/tickets/1/escalations?'))).toHaveLength(2)
+    expect(screen.getByText('Finalizado')).toBeInTheDocument()
     expect(screen.getByText('Pedro → Ángel · N3')).toBeInTheDocument()
+    expect(screen.getByText('Intervención relacionada')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Finalizar escalamiento' })).not.toBeInTheDocument()
     await waitFor(() => expect(mock.mock.calls.filter(([url]) => url.endsWith('/recommendations'))).toHaveLength(2))
   })

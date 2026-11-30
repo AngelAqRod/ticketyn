@@ -1,6 +1,11 @@
 import { ticketynTimezone } from '../lib/datetime'
 import { getJson, postJson, downloadFile } from './client'
-import type { ActivationIntervention, CircuitOperationalDetail, FmsKind, Operation } from '../types/fms'
+import type {
+  ActivationIntervention,
+  CircuitOperationalDetail,
+  FmsKind,
+  Operation,
+} from '../types/fms'
 export const listOperations = (kind: FmsKind, query: URLSearchParams, signal?: AbortSignal) => getJson<Operation[]>(`/api/${kind}?${query}`, signal)
 export const createOperation = (kind: FmsKind, payload: Record<string, unknown>) => postJson<Operation>(`/api/${kind}`, payload)
 export const getCircuitDetail = (id: number, signal?: AbortSignal) => getJson<CircuitOperationalDetail>(`/api/circuits/${id}/operational-detail`, signal)

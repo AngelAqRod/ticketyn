@@ -4,7 +4,12 @@ from typing import Annotated
 from fastapi import APIRouter, Query, Request
 
 from ticketyn.api.auth import DB, SafeAuthRoute
-from ticketyn.schemas.security_audit import AuditFilters, AuditPage, AuditRetention, AuditRetentionUpdate
+from ticketyn.schemas.security_audit import (
+    AuditFilters,
+    AuditPage,
+    AuditRetention,
+    AuditRetentionUpdate,
+)
 from ticketyn.security.audit import audit_page
 from ticketyn.security.retention import retention_days, update_retention
 

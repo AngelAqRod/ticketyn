@@ -3,7 +3,14 @@ import ipaddress
 import re
 from typing import Annotated, Literal
 from email_validator import EmailNotValidError, validate_email
-from pydantic import AfterValidator, BaseModel, ConfigDict, Field, SecretStr, field_validator
+from pydantic import (
+    AfterValidator,
+    BaseModel,
+    ConfigDict,
+    Field,
+    SecretStr,
+    field_validator,
+)
 
 Security = Literal['STARTTLS', 'IMPLICIT_TLS', 'NONE']
 AuthMethod = Literal['NONE', 'PASSWORD', 'OAUTH2_DELEGATED', 'OAUTH2_APPLICATION']

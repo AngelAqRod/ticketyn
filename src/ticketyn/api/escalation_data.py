@@ -2,7 +2,15 @@ from datetime import datetime, timezone
 from fastapi import HTTPException
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
-from ticketyn.models import Ticket, Responsible, EscalationReason, TicketEscalation, Position, Department, EscalationAudit
+from ticketyn.models import (
+    Ticket,
+    Responsible,
+    EscalationReason,
+    TicketEscalation,
+    Position,
+    Department,
+    EscalationAudit,
+)
 
 
 def snapshot_destination(session, values, item=None):

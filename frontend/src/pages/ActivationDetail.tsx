@@ -7,10 +7,20 @@ import type { FormEvent } from 'react'
 import { getJson } from '../api/client'
 import { Link, useParams } from 'react-router'
 import { listResponsibles } from '../api'
-import { getActivation, listActivationInterventions, createActivationIntervention, downloadActivationReport, downloadCustomerActivationReport } from '../api/fms'
+import {
+  getActivation,
+  listActivationInterventions,
+  createActivationIntervention,
+  downloadActivationReport,
+  downloadCustomerActivationReport,
+} from '../api/fms'
 import type { ActivationIntervention, Operation } from '../types/fms'
 import type { Customer, NamedCatalog } from '../types/catalog'
-import { ticketynDateTimeValue, ticketynDateTimeToIso, ticketynTimezone } from '../lib/datetime'
+import {
+  ticketynDateTimeValue,
+  ticketynDateTimeToIso,
+  ticketynTimezone,
+} from '../lib/datetime'
 import { capacityLabel, activationDistributionLabel } from '../types/fms'
 import { formatDate } from '../lib/format'
 import { PageHeading } from '../components/PageHeading'
@@ -23,7 +33,8 @@ import { ActivationNotificationActions } from '../components/ActivationNotificat
 export function ActivationDetail() {
   const id = Number(useParams().id), [activation, setActivation] = useState<Operation | null>(null), [items, setItems] = useState<ActivationIntervention[]>([]), [people, setPeople] = useState<NamedCatalog[]>([])
   const exportingRef = useRef(false)
-  const [exporting, setExporting] = useState(false), [exportError, setExportError] = useState<string | null>(null)
+  const [exporting, setExporting] = useState(false),
+    [exportError, setExportError] = useState<string | null>(null)
   async function exportPdf(customer = false) {
     if (exportingRef.current) return
     exportingRef.current = true; setExporting(true); setExportError(null)
@@ -32,7 +43,11 @@ export function ActivationDetail() {
     finally { exportingRef.current = false; setExporting(false) }
   }
   const [customer, setCustomer] = useState<Customer | null>(null)
-  const [offset, setOffset] = useState(0), [loading, setLoading] = useState(true), [error, setError] = useState<string | null>(null), [refresh, setRefresh] = useState(0), [show, setShow] = useState(false)
+  const [offset, setOffset] = useState(0),
+    [loading, setLoading] = useState(true),
+    [error, setError] = useState<string | null>(null),
+    [refresh, setRefresh] = useState(0),
+    [show, setShow] = useState(false)
   useEffect(() => {
     const controller = new AbortController(); setLoading(true); setError(null)
     Promise.all([getActivation(id, controller.signal).then(async (activation) => ({ activation, customer: await getJson<Customer>(`/api/customers/${activation.circuit.customer_id}`, controller.signal) })), listActivationInterventions(id, offset, controller.signal), listResponsibles(controller.signal)]).then(([a, rows, p]) => { if (!controller.signal.aborted) { setActivation(a.activation); setCustomer(a.customer); setItems(rows); setPeople(p); setLoading(false) } }).catch((failure: unknown) => { if (!controller.signal.aborted) { setError(failure instanceof Error ? failure.message : 'No se pudo cargar la activación.'); setLoading(false) } })
@@ -46,7 +61,12 @@ export function ActivationDetail() {
       description="Activación e intervenciones técnicas, independientes de tickets."
       telemetry={<span className="heading-telemetry"><span className="telemetry-value--emerald">{items.length}</span> intervenciones</span>}
       action={<div className="flex flex-wrap items-center gap-2">
-        <Can permission="activations.export"><button type="button" className="button-secondary rounded-full shadow-xs text-xs" disabled={exporting} onClick={() => void exportPdf()}><FileDown size={14} aria-hidden="true" />Descargar PDF interno</button><button type="button" className="button-secondary rounded-full shadow-xs text-xs" disabled={exporting} onClick={() => void exportPdf(true)}><FileDown size={14} aria-hidden="true" />Descargar PDF para cliente</button></Can>
+        <Can permission="activations.export"><button type="button" className="button-secondary rounded-full shadow-xs text-xs" disabled={exporting} onClick={() => void exportPdf()}><FileDown size={14} aria-hidden="true" />Descargar PDF interno</button><button
+          type="button"
+          className="button-secondary rounded-full shadow-xs text-xs"
+          disabled={exporting}
+          onClick={() => void exportPdf(true)}
+        ><FileDown size={14} aria-hidden="true" />Descargar PDF para cliente</button></Can>
         <ActivationNotificationActions key={id} activationId={id} />
       </div>}
     />
@@ -163,7 +183,12 @@ export function ActivationDetail() {
         </Can>
       </div>
       {!items.length ? (
-        <RequestState compact empty emptyTitle="Sin intervenciones registradas." className="rounded-xl bg-[#070d1a] border border-slate-800/80 p-8 text-center text-slate-400 font-mono" />
+        <RequestState
+          compact
+          empty
+          emptyTitle="Sin intervenciones registradas."
+          className="rounded-xl bg-[#070d1a] border border-slate-800/80 p-8 text-center text-slate-400 font-mono"
+        />
       ) : (
         <ol className="space-y-3" aria-label="Intervenciones de activación">
           {items.map((item) => (
@@ -180,17 +205,33 @@ export function ActivationDetail() {
         </ol>
       )}
       <div className="mt-4">
-        <PaginationBar page={Math.floor(offset / 50) + 1} info={<p className="text-xs font-mono text-slate-400">Página {Math.floor(offset / 50) + 1}</p>} previousDisabled={!offset} nextDisabled={items.length < 50} onPrevious={() => setOffset(Math.max(0, offset - 50))} onNext={() => setOffset(offset + 50)} />
+        <PaginationBar
+          page={Math.floor(offset / 50) + 1}
+          info={<p className="text-xs font-mono text-slate-400">Página {Math.floor(offset / 50) + 1}</p>}
+          previousDisabled={!offset}
+          nextDisabled={items.length < 50}
+          onPrevious={() => setOffset(Math.max(0, offset - 50))}
+          onNext={() => setOffset(offset + 50)}
+        />
       </div>
     </section>
 
-    {show && <Can permission="activations.followup"><ActivationInterventionModal id={id} people={people} onCancel={() => setShow(false)} onSaved={() => { setShow(false); setOffset(0); setSuccess(true); setRefresh(refresh + 1) }} /></Can>}
+    {show && <Can permission="activations.followup"><ActivationInterventionModal
+      id={id}
+      people={people}
+      onCancel={() => setShow(false)}
+      onSaved={() => { setShow(false); setOffset(0); setSuccess(true); setRefresh(refresh + 1) }}
+    /></Can>}
   </>
 }
 
 function ActivationInterventionModal({ id, people, onCancel, onSaved }: { id: number; people: NamedCatalog[]; onCancel: () => void; onSaved: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null), sending = useRef(false)
-  const [date, setDate] = useState(ticketynDateTimeValue), [person, setPerson] = useState(''), [content, setContent] = useState(''), [error, setError] = useState<string | null>(null), [saving, setSaving] = useState(false)
+  const [date, setDate] = useState(ticketynDateTimeValue),
+    [person, setPerson] = useState(''),
+    [content, setContent] = useState(''),
+    [error, setError] = useState<string | null>(null),
+    [saving, setSaving] = useState(false)
   useEffect(() => { const element = dialog.current!, previous = document.activeElement; element.showModal(); element.querySelector('input')?.focus(); return () => { element.close(); if (previous instanceof HTMLElement && previous.isConnected) previous.focus() } }, [])
   async function submit(event: FormEvent) {
     event.preventDefault(); if (sending.current) return
@@ -202,23 +243,57 @@ function ActivationInterventionModal({ id, people, onCancel, onSaved }: { id: nu
     } catch (failure) { setError(failure instanceof Error ? failure.message : 'No se pudo registrar la intervención.') }
     finally { sending.current = false; setSaving(false) }
   }
-  return <dialog ref={dialog} className="quick-dialog noc-modal fixed inset-0 m-auto max-h-[90vh] w-[calc(100%_-_2rem)] max-w-lg overflow-y-auto bg-[#0b1426] p-6 text-white border border-emerald-500/30 rounded-2xl shadow-2xl backdrop:bg-slate-950/70" aria-labelledby="activation-intervention-title" onCancel={(event) => { event.preventDefault(); if (!sending.current) onCancel() }}>
+  return <dialog
+    ref={dialog}
+    className="quick-dialog noc-modal fixed inset-0 m-auto max-h-[90vh] w-[calc(100%_-_2rem)] max-w-lg overflow-y-auto bg-[#0b1426] p-6 text-white border border-emerald-500/30 rounded-2xl shadow-2xl backdrop:bg-slate-950/70"
+    aria-labelledby="activation-intervention-title"
+    onCancel={(event) => { event.preventDefault(); if (!sending.current) onCancel() }}
+  >
     <div className="flex items-center gap-2 border-b border-emerald-500/20 pb-3 mb-4">
       <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs" aria-hidden="true">
         <Plus size={14} />
       </span>
       <h2 id="activation-intervention-title" className="text-base font-bold font-mono text-white uppercase tracking-wider">Nueva intervención</h2>
     </div>
-    <form onSubmit={submit} aria-label="Registrar intervención de activación" aria-describedby={error ? 'activation-intervention-error' : undefined}>
+    <form
+      onSubmit={submit}
+      aria-label="Registrar intervención de activación"
+      aria-describedby={error ? 'activation-intervention-error' : undefined}
+    >
       <fieldset disabled={saving} className="space-y-3">
         <FormField id="activation-intervention-date" label="Fecha y hora de intervención" required>
-          <input id="activation-intervention-date" className="form-input" type="datetime-local" required value={date} onChange={(event) => setDate(event.target.value)} />
+          <input
+            id="activation-intervention-date"
+            className="form-input"
+            type="datetime-local"
+            required
+            value={date}
+            onChange={(event) => setDate(event.target.value)}
+          />
         </FormField>
         <FormField id="activation-intervention-person" label="Responsable" required>
-          <SearchableSelect placeholder="Selecciona una opción" emptyMessage="No hay registros disponibles." noMatchMessage="Sin coincidencias." required id="activation-intervention-person" label="Responsable" value={person} onChange={setPerson} options={people.filter(p => operationalChoice(p)).map((item) => ({ value: String(item.id), label: item.name }))} />
+          <SearchableSelect
+            placeholder="Selecciona una opción"
+            emptyMessage="No hay registros disponibles."
+            noMatchMessage="Sin coincidencias."
+            required
+            id="activation-intervention-person"
+            label="Responsable"
+            value={person}
+            onChange={setPerson}
+            options={people.filter(p => operationalChoice(p)).map((item) => ({ value: String(item.id), label: item.name }))}
+          />
         </FormField>
         <FormField id="activation-intervention-content" label="Descripción" required>
-          <textarea id="activation-intervention-content" className="form-input" required maxLength={10000} rows={4} value={content} onChange={(event) => setContent(event.target.value)} />
+          <textarea
+            id="activation-intervention-content"
+            className="form-input"
+            required
+            maxLength={10000}
+            rows={4}
+            value={content}
+            onChange={(event) => setContent(event.target.value)}
+          />
         </FormField>
       </fieldset>
       {error && <FeedbackMessage id="activation-intervention-error" variant="error" className="mt-3">{error}</FeedbackMessage>}

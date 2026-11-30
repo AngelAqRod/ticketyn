@@ -3,8 +3,19 @@ import type { FormEvent } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
 import { PageHeading } from '../components/PageHeading'
 import { RequestState } from '../components/RequestState'
-import { OrderFields, orderPatch, orderPayload, orderValues } from '../components/installation/OrderFields'
-import { createInstallationOrder, getInstallationOrder, installationError, updateInstallationOrder, uploadInstallationDocument } from '../api/installationOrders'
+import {
+  OrderFields,
+  orderPatch,
+  orderPayload,
+  orderValues,
+} from '../components/installation/OrderFields'
+import {
+  createInstallationOrder,
+  getInstallationOrder,
+  installationError,
+  updateInstallationOrder,
+  uploadInstallationDocument,
+} from '../api/installationOrders'
 import type { InstallationOrderInput } from '../types/installationOrders'
 import '../styles/installationOrders.css'
 export function InstallationOrderForm({edit=false}: {edit?:boolean}) {
@@ -15,7 +26,12 @@ export function InstallationOrderForm({edit=false}: {edit?:boolean}) {
  for(const file of files){await uploadInstallationDocument(orderId,file);setFiles(current=>current.filter(row=>row!==file))}
  navigate(`/installation-orders/${orderId}`)
  }catch(cause){setError(installationError(cause))}finally{sending.current=false;setBusy(false)}}
- return <><PageHeading title={edit?'Editar orden de instalación':'Registrar orden de instalación'} description="Orden normal asociada a un circuito, u orden extraordinaria sin circuito." theme="emerald" action={<Link className="button-secondary" to={edit?`/installation-orders/${id}`:'/installation-orders'}>Volver</Link>}/>
+ return <><PageHeading
+   title={edit?'Editar orden de instalación':'Registrar orden de instalación'}
+   description="Orden normal asociada a un circuito, u orden extraordinaria sin circuito."
+   theme="emerald"
+   action={<Link className="button-secondary" to={edit?`/installation-orders/${id}`:'/installation-orders'}>Volver</Link>}
+ />
  <RequestState compact loading={loading} error={error} onRetry={edit?()=>setRetry(v=>v+1):undefined}/>
  {!loading && <form className="panel installation-section max-w-3xl" onSubmit={submit} noValidate aria-label="Registro de orden de instalación"><OrderFields value={values} onChange={setValues} disabled={busy || savedId!==null} locked={edit}/>
  {!edit && <div className="mt-4"><label className="form-label" htmlFor="order-files">Documentos adjuntos</label><input id="order-files" type="file" multiple disabled={busy} onChange={e=>setFiles(Array.from(e.target.files ?? []))}/><ul>{files.map((file,index)=><li key={`${file.name}-${index}`}>{file.name}</li>)}</ul></div>}

@@ -14,6 +14,7 @@ from ticketyn.security.routes import resolve, allowed
 AUTH_PATHS = {'/api/auth/me', '/api/auth/logout', '/api/auth/password', '/api/auth/activity'}
 CALLBACK = '/api/mail-notifications/oauth/callback'
 
+
 @contextmanager
 def default_session():
     from ticketyn.db.session import get_engine

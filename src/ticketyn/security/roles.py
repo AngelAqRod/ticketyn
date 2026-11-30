@@ -3,8 +3,18 @@ from sqlalchemy import select, func, literal, delete
 from sqlalchemy.dialects.postgresql import insert
 from fastapi import HTTPException
 from ticketyn.models import Responsible
-from ticketyn.models.security import SecurityRole, SecurityPermission, SecurityRolePermission
-from ticketyn.security.permissions import PERMISSIONS, DEFAULT_GRANTS, EXCLUSIVE, expanded_context, normalize_permissions
+from ticketyn.models.security import (
+    SecurityRole,
+    SecurityPermission,
+    SecurityRolePermission,
+)
+from ticketyn.security.permissions import (
+    PERMISSIONS,
+    DEFAULT_GRANTS,
+    EXCLUSIVE,
+    expanded_context,
+    normalize_permissions,
+)
 
 
 def seed_permissions(session):

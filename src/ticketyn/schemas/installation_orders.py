@@ -2,7 +2,15 @@
 from datetime import datetime
 import re
 from typing import Annotated, Literal
-from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, StringConstraints, field_validator, model_validator
+from pydantic import (
+    AwareDatetime,
+    BaseModel,
+    ConfigDict,
+    Field,
+    StringConstraints,
+    field_validator,
+    model_validator,
+)
 
 Text = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=20000)]
 
@@ -51,17 +59,21 @@ class OrderPatch(BaseModel):
     node_id: int | None = Field(default=None, gt=0)
     sector_id: int | None = Field(default=None, gt=0)
 
+
 class ProcessInput(OrderInput):
     version: int = Field(default=0, ge=0)
+
 
 class DraftInput(BaseModel):
     model_config = ConfigDict(extra='forbid')
     version: int = Field(ge=0)
     data: dict
 
+
 class DiscardInput(BaseModel):
     model_config = ConfigDict(extra='forbid')
     reason: Text
+
 
 class CircuitLink(BaseModel):
     model_config = ConfigDict(extra='forbid')

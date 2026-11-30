@@ -175,7 +175,13 @@ export function ChangeFilters({
         <form className="flex items-end gap-2.5" onSubmit={(e) => { e.preventDefault(); change({ search }) }}>
           <div className="flex-1 min-w-0">
             <FormField id="change-search" label="Buscar">
-              <input id="change-search" className="form-input" placeholder="Correlativo o título" value={search} onChange={(e) => setSearch(e.target.value)} />
+              <input
+                id="change-search"
+                className="form-input"
+                placeholder="Correlativo o título"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+              />
             </FormField>
           </div>
           <button type="submit" className="button-secondary rounded-full shrink-0">Buscar</button>
@@ -196,18 +202,34 @@ export function ChangeFilters({
           <FilterPanelGroup title="Inicio propuesto">
             {(['from', 'to'] as const).map((key) => (
               <FormField key={key} id={'change-' + key} label={key === 'from' ? 'Desde' : 'Hasta'}>
-                <input id={'change-' + key} type="date" className="form-input" value={params.get(key) ?? ''} onChange={(e) => change({ [key]: e.target.value })} />
+                <input
+                  id={'change-' + key}
+                  type="date"
+                  className="form-input"
+                  value={params.get(key) ?? ''}
+                  onChange={(e) => change({ [key]: e.target.value })}
+                />
               </FormField>
             ))}
           </FilterPanelGroup>
           <FilterPanelGroup title="Orden">
             <FormField id="change-sort" label="Ordenar por">
-              <select id="change-sort" className="form-input" value={params.get('sort') ?? 'proposed_start'} onChange={(e) => change({ sort: e.target.value })}>
+              <select
+                id="change-sort"
+                className="form-input"
+                value={params.get('sort') ?? 'proposed_start'}
+                onChange={(e) => change({ sort: e.target.value })}
+              >
                 {[['proposed_start', 'Inicio propuesto'], ['reference', 'Correlativo'], ['created_at', 'Creación'], ['status', 'Estado'], ['title', 'Título']].map(([value, label]) => <option key={value} value={value}>{label}</option>)}
               </select>
             </FormField>
             <FormField id="change-direction" label="Dirección">
-              <select id="change-direction" className="form-input" value={params.get('direction') ?? 'desc'} onChange={(e) => change({ direction: e.target.value })}>
+              <select
+                id="change-direction"
+                className="form-input"
+                value={params.get('direction') ?? 'desc'}
+                onChange={(e) => change({ direction: e.target.value })}
+              >
                 <option value="desc">Descendente</option>
                 <option value="asc">Ascendente</option>
               </select>

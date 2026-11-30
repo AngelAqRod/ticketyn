@@ -4,10 +4,22 @@ import json
 from fastapi import APIRouter, HTTPException, Query, Request, Response
 from sqlalchemy import select, text
 from ticketyn.api.crud import DBSession, get_or_404
-from ticketyn.api.distribution_data import distribution_write, active_device, locked, snapshot, record
+from ticketyn.api.distribution_data import (
+    distribution_write,
+    active_device,
+    locked,
+    snapshot,
+    record,
+)
 from ticketyn.models import DistributionPort, PortNomenclature
 from ticketyn.models.distribution import normalized_name
-from ticketyn.schemas.port_nomenclature import NomenclatureInput, NomenclatureResponse, PortGeneration, PortPreview, PortBatchResponse
+from ticketyn.schemas.port_nomenclature import (
+    NomenclatureInput,
+    NomenclatureResponse,
+    PortGeneration,
+    PortPreview,
+    PortBatchResponse,
+)
 
 router = APIRouter(prefix='/api', tags=['port-nomenclatures'])
 

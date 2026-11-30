@@ -5,9 +5,22 @@ from fastapi import APIRouter, HTTPException, Query, Request
 from sqlalchemy import select
 from ticketyn.api.crud import DBSession, get_or_404
 from ticketyn.api.distribution_data import distribution_write, locked, record, snapshot
-from ticketyn.api.port_nomenclatures import generated_names, normalized_port_names, insert_ports
-from ticketyn.models import DistributionDeviceTemplate, DistributionDeviceTemplateGroup, PortNomenclature
-from ticketyn.schemas.device_template import TemplateInput, TemplatePreview, TemplateResponse, TemplateGroup
+from ticketyn.api.port_nomenclatures import (
+    generated_names,
+    normalized_port_names,
+    insert_ports,
+)
+from ticketyn.models import (
+    DistributionDeviceTemplate,
+    DistributionDeviceTemplateGroup,
+    PortNomenclature,
+)
+from ticketyn.schemas.device_template import (
+    TemplateInput,
+    TemplatePreview,
+    TemplateResponse,
+    TemplateGroup,
+)
 
 router = APIRouter(prefix='/api/distribution-device-templates', tags=['device-templates'])
 

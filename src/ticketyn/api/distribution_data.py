@@ -7,7 +7,15 @@ from sqlalchemy.dialects.postgresql import ARRAY, aggregate_order_by
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 
 from ticketyn.api.crud import UNIQUE_ERRORS
-from ticketyn.models import Circuit, DistributionAudit, DistributionDevice, DistributionPort, Node, PortNomenclature, DistributionDeviceTemplate
+from ticketyn.models import (
+    Circuit,
+    DistributionAudit,
+    DistributionDevice,
+    DistributionPort,
+    Node,
+    PortNomenclature,
+    DistributionDeviceTemplate,
+)
 
 TOPOLOGY_LOCK = 7808001
 ASSIGNMENT_FIELDS = ('node_id', 'distribution_device_id', 'distribution_port_id')
